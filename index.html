@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Appachchi's Box</title>
+  <meta name="theme-color" content="#ff6b4a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <section id="home">
+      <div class="hero">
+        <div class="giftmini">🎁</div>
+        <h1>Appachchi's Box</h1>
+      </div>
+      <div id="homeBody"></div>
+    </section>
+
+    <section id="closed" class="stage" hidden>
+      <h1>A box from Appachchi is here!</h1>
+      <div class="gift" id="gift" role="img" aria-label="Closed gift box">🎁</div>
+      <p style="font-size:22px;font-weight:700;margin:6px 0 0">Who's here? 👇</p>
+      <p class="muted" style="margin:2px 0 0">When all three tap their own picture, the box opens!</p>
+      <div id="whoList" class="who-list"></div>
+    </section>
+
+    <section id="msg" hidden></section>
+    <section id="card" hidden></section>
+    <section id="end" hidden></section>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/common.js"></script>
+  <script src="js/kids.js"></script>
+</body>
+</html>
