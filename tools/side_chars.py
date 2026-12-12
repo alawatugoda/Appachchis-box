@@ -213,17 +213,37 @@ def s_nettuwa():
 
 
 def s_nilame(J=RED, J2=DRED, pray=False):
-    s = shadow() + side_body(top=J, cloth=J, border=GOLD, sash=None, long=True, fan=GOLD, foot=GOLD)
-    s += f'<path d="M-26 -104 L32 -104" stroke="{GOLD}" stroke-width="5"/>'
-    s += f'<path d="M20 -148 L34 -132 L30 -60 L24 -60 L26 -132Z" fill="{GOLD}" {S2}/>'     # lace scarf
-    s += f'<ellipse cx="0" cy="-138" rx="22" ry="19" fill="{J}" {S}/><circle cx="0" cy="-140" r="10" fill="{GOLD}" {S2}/>'
+    s = shadow() + side_body(top=J, cloth=WHITE, border=GOLD, sash=None, long=True, fan=GOLD, foot=GOLD)
+    # the white puff of the mul anduma at the hips, seen from the side
+    s += f'<path d="M-28 -116 Q-52 -112 -48 -88 Q-44 -66 -20 -70 Q6 -62 32 -70 Q52 -70 50 -92 Q50 -114 30 -116Z" fill="{WHITE}" {S}/>'
+    s += f'<path d="M-44 -86 Q-30 -78 -16 -86 Q0 -78 16 -86 Q32 -78 46 -86" stroke="{GOLD}" stroke-width="3" fill="none"/>'
+    s += f'<path d="M-40 -102 Q-24 -94 -8 -102 Q8 -94 24 -102 Q36 -96 44 -102" stroke="#ddd0b8" stroke-width="2.5" fill="none"/>'
+    s += f'<path d="M-24 -148 Q4 -158 28 -148 L30 -112 L-26 -112Z" fill="{J}" {S}/><path d="M-26 -114 L30 -114" stroke="{GOLD}" stroke-width="5"/>'
+    s += f'<path d="M14 -152 Q24 -140 30 -146 L28 -152Z" fill="{GOLD}" {S2}/>'     # lace collar
+    s += f'<ellipse cx="0" cy="-140" rx="22" ry="19" fill="{J}" {S}/>'
+    s += f'<path d="M-12 -152 Q0 -160 12 -152" stroke="{GOLD}" stroke-width="3" fill="none"/>' + ''.join(f'<circle cx="{x}" cy="-140" r="2.4" fill="{GOLD}"/>' for x in (-10, 0, 10))
     if pray:   # hands together in front of the chest: ayubowan
-        s += arm('M2 -126 Q16 -104 30 -116', J, None, extra=(f'<path d="M22 -108 L28 -120" stroke="{GOLD}" stroke-width="4"/>'
-                 f'<path d="M30 -112 Q28 -134 40 -146 Q46 -132 40 -112Z" fill="{SKIN}" {S}/>'))
+        fore = 'M8 -104 Q20 -104 30 -116'
+        s += arm('M2 -128 Q4 -114 8 -104', J, None, extra=(
+            f'<path d="{fore}" stroke="{INK}" stroke-width="17" stroke-linecap="round" fill="none"/>'
+            f'<path d="{fore}" stroke="{SKIN}" stroke-width="11" stroke-linecap="round" fill="none"/>'
+            f'<path d="M0 -108 L14 -102" stroke="{INK}" stroke-width="8" stroke-linecap="round"/><path d="M0 -108 L14 -102" stroke="{GOLD}" stroke-width="5" stroke-linecap="round"/>'
+            f'<path d="M30 -114 Q28 -136 40 -148 Q46 -134 40 -114Z" fill="{SKIN}" {S}/>'))
     else:
-        s += arm('M2 -126 Q12 -108 10 -96', J, None, extra=f'<circle cx="10" cy="-92" r="9" fill="{SKIN}" {S}/><path d="M2 -102 L18 -100" stroke="{GOLD}" stroke-width="4"/>')
-    s += side_head(eyes='happy', mouth='grin', earring=False)
-    s += f'<path d="M-4 {Y+14} Q0 {Y+44} 30 {Y+44} Q46 {Y+38} 44 {Y+24} Q30 {Y+30} 18 {Y+28} Q4 {Y+26} -4 {Y+14}Z" fill="{HAIR}" {S2}/>'
+        fore = 'M8 -110 Q11 -102 10 -96'
+        s += arm('M2 -128 Q6 -118 8 -110', J, None, extra=(
+            f'<path d="{fore}" stroke="{INK}" stroke-width="17" stroke-linecap="round" fill="none"/>'
+            f'<path d="{fore}" stroke="{SKIN}" stroke-width="11" stroke-linecap="round" fill="none"/>'
+            f'<path d="M0 -112 L16 -110" stroke="{INK}" stroke-width="8" stroke-linecap="round"/><path d="M0 -112 L16 -110" stroke="{GOLD}" stroke-width="5" stroke-linecap="round"/>'
+            f'<circle cx="10" cy="-92" r="9" fill="{SKIN}" {S}/>'))
+    s += side_head(eyes='open', mouth=None, mustache=None, earring=False)
+    # full beard from the sideburn, along the jaw and round the chin
+    s += (f'<path d="M0 {Y-14} Q-8 {Y+14} 0 {Y+38} Q12 {Y+58} 32 {Y+58} Q50 {Y+56} 52 {Y+40} Q52 {Y+32} 48 {Y+28} '
+          f'Q40 {Y+30} 30 {Y+30} Q18 {Y+28} 12 {Y+16} Q8 {Y+4} 8 {Y-12}Z" fill="{HAIR}" {S}/>')
+    s += f'<path d="M10 {Y+36} Q18 {Y+48} 32 {Y+50}" stroke="#4a3a30" stroke-width="2" fill="none"/>'
+    s += f'<path d="M30 {Y+23} Q36 {Y+27} 42 {Y+22}" stroke="#7a1f12" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    s += f'<path d="M30 {Y+14} Q42 {Y+8} 50 {Y+15} Q56 {Y+21} 48 {Y+22} Q40 {Y+18} 30 {Y+19}Z" fill="{HAIR}" {S2}/>'
+    s += f'<path d="M48 {Y+18} Q56 {Y+16} 58 {Y+8}" stroke="{HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>'
     s += side_hat(J, GOLD)
     return s
 

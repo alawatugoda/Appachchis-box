@@ -140,42 +140,83 @@ def thuppottiya(cloth, border, fan=None, top_y=-100):
 
 
 def nilame_hat(color=RED, trim=GOLD):
-    s = ''
+    """Kandyan thoppiya: a velvet crown with four peaked corners, gold embroidery
+    and a golden tree-like ornament rising from the top."""
     y = -182
-    s += f'<path d="M-40 {y-30} L40 {y-30} L46 {y-70} L-46 {y-70}Z" fill="{color}" {S}/>'
-    s += f'<path d="M-42 {y-32} L42 {y-32}" stroke="{trim}" stroke-width="6"/><path d="M-46 {y-68} L46 {y-68}" stroke="{trim}" stroke-width="5"/>'
-    s += f'<path d="M-30 {y-70} L-24 {y-92} L24 {y-92} L30 {y-70}Z" fill="{color}" {S}/><path d="M-26 {y-88} L26 {y-88}" stroke="{trim}" stroke-width="4"/>'
-    s += f'<path d="M-46 {y-70} L-56 {y-80} M46 {y-70} L56 {y-80}" stroke="{INK}" stroke-width="9" stroke-linecap="round"/><path d="M-46 {y-70} L-56 {y-80} M46 {y-70} L56 {y-80}" stroke="{trim}" stroke-width="5" stroke-linecap="round"/>'
-    s += f'<circle cx="0" cy="{y-50}" r="7" fill="{trim}" {S2}/><circle cx="0" cy="{y-96}" r="5" fill="{trim}" {S2}/>'
+    s = ''
+    # velvet body, wider at the top, with three of its four corners seen from the front
+    s += (f'<path d="M-42 {y-24} L-52 {y-84} Q-26 {y-74} 0 {y-92} Q26 {y-74} 52 {y-84} L42 {y-24} Q0 {y-32} -42 {y-24}Z" fill="{color}" {S}/>')
+    s += f'<path d="M-52 {y-84} Q-26 {y-74} 0 {y-92} Q26 {y-74} 52 {y-84}" stroke="{trim}" stroke-width="4" fill="none"/>'
+    s += f'<path d="M-50 {y-80} L-41 {y-28} M0 {y-88} L0 {y-30} M50 {y-80} L41 {y-28}" stroke="{trim}" stroke-width="2.5"/>'
+    # gold embroidery on each panel: a small flower and dots
+    for cx in (-22, 22):
+        s += ''.join(f'<ellipse cx="{cx}" cy="{y-55}" rx="3.2" ry="7" fill="{trim}" transform="rotate({r} {cx} {y-55})"/>' for r in (0, 60, 120))
+        s += f'<circle cx="{cx}" cy="{y-55}" r="3" fill="{RED if color != RED else GOLD2}"/>'
+        s += ''.join(f'<circle cx="{cx + dx}" cy="{y + dy}" r="1.8" fill="{trim}"/>' for dx, dy in ((-12, -38), (12, -38), (-12, -72), (12, -70)))
+    # jewelled band across the forehead
+    s += f'<path d="M-43 {y-26} Q0 {y-36} 43 {y-26} L43 {y-16} Q0 {y-26} -43 {y-16}Z" fill="{trim}" {S2}/>'
+    s += ''.join(f'<circle cx="{x}" cy="{y-24 - (4 if abs(x) < 20 else 2)}" r="2.6" fill="{RED}"/>' for x in (-30, -15, 0, 15, 30))
+    # little gold balls on the corners
+    for x, yy in ((-52, -84), (52, -84)):
+        s += f'<circle cx="{x}" cy="{y+yy-3}" r="4" fill="{trim}" {S2}/>'
+    # the golden tree ornament from the top
+    s += f'<path d="M0 {y-92} L0 {y-128}" stroke="{INK}" stroke-width="5"/><path d="M0 {y-92} L0 {y-128}" stroke="{trim}" stroke-width="2.6"/>'
+    for i, yy in enumerate((y - 100, y - 110, y - 119)):
+        w = 12 - i * 3
+        s += f'<path d="M0 {yy} Q{-w} {yy-2} {-w-2} {yy+6} M0 {yy} Q{w} {yy-2} {w+2} {yy+6}" stroke="{INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+        s += f'<path d="M0 {yy} Q{-w} {yy-2} {-w-2} {yy+6} M0 {yy} Q{w} {yy-2} {w+2} {yy+6}" stroke="{trim}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    s += f'<path d="M0 {y-140} Q6 {y-132} 0 {y-126} Q-6 {y-132} 0 {y-140}Z" fill="{trim}" {S2}/>'
+    return s
+
+
+def mul_anduma_front(trim=GOLD):
+    """the big white pleated puff of cloth around the hips"""
+    s = f'<path d="M-34 -116 Q-74 -114 -68 -86 Q-64 -64 -36 -68 Q-18 -60 0 -66 Q18 -60 36 -68 Q64 -64 68 -86 Q74 -114 34 -116Z" fill="{WHITE}" {S}/>'
+    s += f'<path d="M-60 -100 Q-46 -92 -32 -100 Q-16 -92 0 -100 Q16 -92 32 -100 Q46 -92 60 -100" stroke="#ddd0b8" stroke-width="2.5" fill="none"/>'
+    s += f'<path d="M-64 -84 Q-48 -76 -34 -84 Q-17 -76 0 -84 Q17 -76 34 -84 Q48 -76 64 -84" stroke="{trim}" stroke-width="3" fill="none"/>'
     return s
 
 
 def nilame(J=RED, J2=DRED):
     s = shadow()
-    s += thuppottiya(J, GOLD, GOLD, top_y=-104)
-    # jacket with gold trim
-    s += f'<path d="M-34 -148 Q0 -158 34 -148 L36 -100 L-36 -100Z" fill="{J}" {S}/>'
-    s += f'<path d="M-36 -104 L36 -104" stroke="{GOLD}" stroke-width="5"/>'
-    s += f'<path d="M-20 -150 L-14 -104 M20 -150 L14 -104" stroke="{J2}" stroke-width="2.5"/>'
-    # big puffed shoulders
+    # white thuppottiya to the feet, with the gold-edged front fold, and the white puff at the hips
+    s += thuppottiya(WHITE, GOLD, GOLD, top_y=-104)
+    s += mul_anduma_front()
+    # velvet jacket with gold lace and buttons
+    s += f'<path d="M-34 -150 Q0 -160 34 -150 L36 -112 L-36 -112Z" fill="{J}" {S}/>'
+    s += f'<path d="M-36 -114 L36 -114" stroke="{GOLD}" stroke-width="5"/>'
+    s += f'<path d="M-20 -152 L-14 -114 M20 -152 L14 -114" stroke="{J2}" stroke-width="2.5"/>'
+    # big puffed shoulders with gold embroidery
     for sx in (-1, 1):
-        s += f'<ellipse cx="{sx*42}" cy="-140" rx="20" ry="18" fill="{J}" {S}/>'
-        s += f'<circle cx="{sx*42}" cy="-142" r="10" fill="{GOLD}" {S2}/>'
-        s += f'<path d="M{sx*26} -128 Q{sx*42} -120 {sx*58} -130" stroke="{GOLD}" stroke-width="3.5" fill="none"/>'
+        s += f'<ellipse cx="{sx*42}" cy="-142" rx="20" ry="18" fill="{J}" {S}/>'
+        s += f'<path d="M{sx*30} -152 Q{sx*42} -160 {sx*54} -150" stroke="{GOLD}" stroke-width="3" fill="none"/>'
+        s += ''.join(f'<circle cx="{sx*(34 + i*8)}" cy="{-140 + (2 if i == 1 else 0)}" r="2.4" fill="{GOLD}"/>' for i in range(3))
+        s += f'<path d="M{sx*26} -130 Q{sx*42} -122 {sx*58} -132" stroke="{GOLD}" stroke-width="3.5" fill="none"/>'
+    # lace collar and a gold pendant
+    s += f'<path d="M-22 -152 Q0 -134 22 -152 L16 -156 Q0 -142 -16 -156Z" fill="{GOLD}" {S2}/>'
+    s += ''.join(f'<circle cx="{x}" cy="{-146 + abs(x) * -0.25:.1f}" r="1.8" fill="{WHITE}"/>' for x in (-12, -6, 0, 6, 12))
     # hands joined at the chest (vandinawa)
-    s += arm('M-46 -126 Q-40 -108 -10 -116', J, None) + arm('M46 -126 Q40 -108 10 -116', J, None)
-    s += f'<path d="M-30 -112 L-24 -122 M30 -112 L24 -122" stroke="{GOLD}" stroke-width="4" stroke-linecap="round"/>'
-    # gold lace scarf hanging down the front
-    s += f'<path d="M-16 -150 L0 -132 L16 -150 L10 -152 L0 -140 L-10 -152Z" fill="{GOLD}" {S2}/>'
-    s += f'<path d="M-6 -134 Q-12 -90 -2 -60 L6 -62 Q-2 -94 6 -134Z" fill="{GOLD}" {S2}/>'
-    s += f'<path d="M-11 -112 Q-12 -132 0 -140 Q12 -132 11 -112Z" fill="{SKIN}" {S}/><path d="M0 -138 L0 -114" stroke="{INK}" stroke-width="1.8"/>'
-    s += head(eyes='happy', mouth='grin', mustache=HAIR)
-    # short trimmed beard along the jaw
-    s += f'<path d="M-40 -180 Q-38 -140 0 -136 Q38 -140 40 -180 Q34 -156 18 -152 Q0 -146 -18 -152 Q-34 -156 -40 -180Z" fill="{HAIR}" {S2}/>'
-    # joined hands in front of the chest
-    s += f'<ellipse cx="-7" cy="-118" rx="10" ry="13" fill="{SKIN}" {S}/><ellipse cx="7" cy="-118" rx="10" ry="13" fill="{SKIN}" {S}/>'
-    s += f'<path d="M0 -130 L0 -106" stroke="{INK}" stroke-width="2"/>'
-    s += nilame_hat()
+    # sleeves reach only to the elbow; the forearms are bare, with gold lace at the elbow
+    for sx in (-1, 1):
+        fore = f'M{sx*38} -106 Q{sx*24} -104 {sx*12} -118'
+        s += arm(f'M{sx*46} -128 Q{sx*45} -114 {sx*38} -106', J, None, extra=(
+            f'<path d="{fore}" stroke="{INK}" stroke-width="17" stroke-linecap="round" fill="none"/>'
+            f'<path d="{fore}" stroke="{SKIN}" stroke-width="11" stroke-linecap="round" fill="none"/>'
+            f'<path d="M{sx*46} -112 L{sx*34} -102" stroke="{INK}" stroke-width="8" stroke-linecap="round"/>'
+            f'<path d="M{sx*46} -112 L{sx*34} -102" stroke="{GOLD}" stroke-width="5" stroke-linecap="round"/>'))
+    s += f'<ellipse cx="-7" cy="-120" rx="10" ry="13" fill="{SKIN}" {S}/><ellipse cx="7" cy="-120" rx="10" ry="13" fill="{SKIN}" {S}/>'
+    s += f'<path d="M0 -132 L0 -108" stroke="{INK}" stroke-width="2"/>'
+    # face: open eyes, a full beard from the sideburns round the chin, and a curled moustache
+    s += head(eyes='open', mouth=None, mustache=None)
+    y = -182
+    s += (f'<path d="M-43 {y-10} Q-48 {y+34} -22 {y+52} Q0 {y+64} 22 {y+52} Q48 {y+34} 43 {y-10} '
+          f'Q38 {y+8} 30 {y+14} Q18 {y+30} 0 {y+31} Q-18 {y+30} -30 {y+14} Q-38 {y+8} -43 {y-10}Z" fill="{HAIR}" {S}/>')
+    s += f'<path d="M-30 {y+30} Q-26 {y+42} -16 {y+48} M30 {y+30} Q26 {y+42} 16 {y+48} M0 {y+40} L0 {y+54}" stroke="#4a3a30" stroke-width="2" fill="none"/>'
+    s += f'<path d="M-10 {y+20} Q0 {y+28} 10 {y+20}" stroke="#7a1f12" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    s += (f'<path d="M0 {y+13} Q-10 {y+6} -20 {y+12} Q-27 {y+16} -28 {y+8} Q-30 {y+18} -20 {y+18} Q-9 {y+17} 0 {y+15} '
+          f'Q9 {y+17} 20 {y+18} Q30 {y+18} 28 {y+8} Q27 {y+16} 20 {y+12} Q10 {y+6} 0 {y+13}Z" fill="{HAIR}" {S2}/>')
+    s += f'<path d="M-24 {y+12} Q-34 {y+8} -34 {y+0} M24 {y+12} Q34 {y+8} 34 {y+0}" stroke="{HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    s += nilame_hat(J)
     return s
 
 
