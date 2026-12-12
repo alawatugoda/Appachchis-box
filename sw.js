@@ -1,5 +1,5 @@
 /* Offline cache for the app files. Bump VERSION after changing any file. */
-const VERSION = 'pettiya-v19';
+const VERSION = 'pettiya-v21';
 const FILES = [
   './', 'index.html', 'appachchi.html', 'manifest.json',
   'css/style.css', 'js/common.js', 'js/cards.js', 'js/kids.js', 'js/appachchi.js', 'js/folk.js', 'js/config.js', 'js/cloud.js', 'js/chibi.js', 'js/scene.js', 'js/stroll.js',
