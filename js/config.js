@@ -8,6 +8,6 @@
 
    NEVER put the "service_role" / "secret" key in this file. */
 window.PP_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://bsamlhbjusvgnnuhqjut.supabase.co',
+  supabaseAnonKey: 'sb_publishable_w1gMae36K0oKvZ1cP6U-Xg_tAXjSswA'
 };
