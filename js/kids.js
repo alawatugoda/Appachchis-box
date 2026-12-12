@@ -12,6 +12,37 @@
     }
   };
 
+  /* Cloud (Supabase) mode when js/config.js is filled in; otherwise WhatsApp-link mode */
+  const CLOUD = !!(window.Cloud && Cloud.enabled);
+  const cloud = { ready: false, stars: 0, reward: null, meet: null, current: null, shelf: [] };
+  function H() {
+    if (CLOUD) return cloud;
+    return {
+      ready: true, stars: state.stars, reward: state.reward, meet: state.meet,
+      current: state.current && !state.done[state.current.id] ? state.current : null,
+      shelf: state.shelf
+    };
+  }
+  async function refreshCloud() {
+    if (!CLOUD) return;
+    try {
+      const [fam, current, shelf] = await Promise.all([Cloud.family(), Cloud.latestOpenBox(), Cloud.recentBoxes(30, true)]);
+      const first = !cloud.ready, hadBox = cloud.current ? cloud.current.row : null;
+      cloud.stars = fam.stars || 0;
+      cloud.reward = fam.reward && fam.reward.x ? { x: String(fam.reward.x).slice(0, 120), s: Math.max(1, parseInt(fam.reward.s, 10) || 20) } : null;
+      cloud.meet = fam.meet || null;
+      cloud.current = current;
+      cloud.shelf = shelf.map(b => ({ box: b, earned: b.earned }));
+      cloud.ready = true;
+      if (!$('home').hidden) {
+        renderHome();
+        if (!first && current && current.row !== hadBox) { S.koha(); Folk.petals(25); toast('🎁 A new box from Appachchi!'); }
+      }
+    } catch (e) {
+      toast('No internet? Trying again soon… 📶');
+    }
+  }
+
   const SCREENS = ['home', 'closed', 'msg', 'card', 'end'];
   const $ = id => document.getElementById(id);
   function show(id) { SCREENS.forEach(s => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
@@ -23,37 +54,12 @@
   let earned = 0;
   let groupVideo = null;
 
-  /* ---------------- sounds & effects ---------------- */
-  let actx;
-  function chime(notes) {
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      let t = actx.currentTime;
-      notes.forEach(f => {
-        const o = actx.createOscillator(), gn = actx.createGain();
-        o.type = 'triangle'; o.frequency.value = f;
-        gn.gain.setValueAtTime(0.0001, t);
-        gn.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
-        gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-        o.connect(gn).connect(actx.destination); o.start(t); o.stop(t + 0.4);
-        t += 0.11;
-      });
-    } catch (e) { /* no audio, fine */ }
-  }
-  function confetti(n) {
-    const bits = ['🎉', '⭐', '🎈', '💖', '✨', '🎊', '🌟'];
-    for (let i = 0; i < (n || 60); i++) {
-      const s = el('span', { class: 'confetti' }, bits[i % bits.length]);
-      s.style.left = Math.random() * 100 + 'vw';
-      s.style.animationDuration = 2 + Math.random() * 2.2 + 's';
-      s.style.animationDelay = Math.random() * 0.6 + 's';
-      document.body.append(s);
-      setTimeout(() => s.remove(), 5200);
-    }
-  }
+  /* ---------------- sounds & effects (see folk.js) ---------------- */
+  const S = Folk.Sound;
+  const confetti = n => Folk.petals(n);
   function flyStar(fromEl) {
     const r = (fromEl || document.body).getBoundingClientRect();
-    const s = el('span', { class: 'flystar' }, '⭐');
+    const s = el('span', { class: 'flystar' }, Folk.lampIcon('big'));
     s.style.left = r.left + r.width / 2 - 23 + 'px';
     s.style.top = r.top - 10 + 'px';
     document.body.append(s);
@@ -63,33 +69,36 @@
   /* ---------------- home ---------------- */
   function renderHome() {
     const body = $('homeBody');
+    const h = H();
+    if (typeof scene !== 'undefined' && scene) scene.setNewBox(h.ready && !!h.current);
     body.replaceChildren();
+    if (!h.ready) { body.append(el('div', { class: 'panel center' }, el('p', {}, '⏳ Loading…'))); return; }
 
-    if (state.current && !state.done[state.current.id]) {
+    if (h.current) {
       body.append(el('div', { class: 'panel newbox stack' },
         el('div', { class: 'giftmini', style: 'font-size:64px' }, '🎁'),
         el('h2', {}, 'A new box from Appachchi is here!'),
-        el('button', { class: 'btn', onclick: () => startBox(state.current, false) }, "Let's open it! ➜")
+        el('button', { class: 'btn', onclick: () => startBox(h.current, false) }, "Let's open it! ➜")
       ));
     }
 
     const stats = el('div', { class: 'stats' });
     const starStat = el('div', { class: 'stat' },
-      el('div', { class: 'muted' }, 'Our team stars'),
-      el('div', { class: 'big' }, '⭐ ' + state.stars));
-    if (state.reward) {
-      const pct = Math.min(100, Math.round(state.stars / state.reward.s * 100));
-      const bar = el('div', { class: 'progress' }, el('div'));
-      bar.firstChild.style.width = pct + '%';
+      el('div', { class: 'muted' }, "Our team's pahan"),
+      el('div', { class: 'big' }, Folk.lampIcon('mid'), ' ' + h.stars));
+    if (h.reward) {
+      const total = Math.min(h.reward.s, 10);
+      const lit = Math.min(total, Math.floor(h.stars / h.reward.s * total));
+      const left = h.reward.s - h.stars;
       starStat.append(
-        el('div', { style: 'margin-top:8px;font-weight:700' }, '🎁 ' + state.reward.x),
-        bar,
+        el('div', { style: 'margin-top:8px;font-weight:700' }, '🎁 ' + h.reward.x),
+        Folk.lamps(total, lit),
         el('div', { class: 'muted', style: 'margin-top:6px' },
-          state.stars >= state.reward.s ? '🎉 You won the prize! Tell Appachchi!' : (state.reward.s - state.stars) + ' more stars to go!')
+          left <= 0 ? '🎉 You won the prize! Tell Appachchi!' : left + (left === 1 ? ' more pahana to light!' : ' more pahan to light!'))
       );
     }
     stats.append(starStat);
-    const days = PP.daysUntil(state.meet);
+    const days = PP.daysUntil(h.meet);
     if (days !== null && days >= 0) {
       stats.append(el('div', { class: 'stat' },
         el('div', { class: 'muted' }, 'Until we see Appachchi'),
@@ -97,36 +106,46 @@
     }
     body.append(stats);
 
-    if (!state.current || state.done[state.current.id]) {
+    if (!h.current) {
       body.append(el('div', { class: 'panel center' },
         el('div', { style: 'font-size:56px' }, '📭'),
         el('p', { style: 'font-size:20px;font-weight:700;margin:6px 0' }, "Today's box hasn't arrived yet."),
-        el('p', { class: 'muted', style: 'margin:0' }, 'Appachchi will send a link on WhatsApp. Just tap it!')
+        el('p', { class: 'muted', style: 'margin:0' }, CLOUD ? "When Appachchi sends it, it will pop up right here!" : 'Appachchi will send a link on WhatsApp. Just tap it!')
       ));
     }
 
-    const input = el('input', { type: 'text', placeholder: 'Paste the box link here', inputmode: 'url', 'aria-label': 'Box link' });
-    body.append(el('div', { class: 'panel' },
-      el('label', { class: 'lbl', style: 'margin-top:0' }, "🔗 Link didn't open when you tapped it?"),
-      el('div', { class: 'paste' }, input,
-        el('button', { class: 'btn teal small', onclick: () => {
-          const m = input.value.match(/#b=([A-Za-z0-9_-]+)/) || input.value.trim().match(/^([zj][A-Za-z0-9_-]{10,})$/);
-          if (!m) { toast("That's not a box link 😕"); return; }
-          openCode(m[1]);
-        } }, 'Open'))
-    ));
+    if (!CLOUD) {
+      const input = el('input', { type: 'text', placeholder: 'Paste the box link here', inputmode: 'url', 'aria-label': 'Box link' });
+      body.append(el('div', { class: 'panel' },
+        el('label', { class: 'lbl', style: 'margin-top:0' }, "🔗 Link didn't open when you tapped it?"),
+        el('div', { class: 'paste' }, input,
+          el('button', { class: 'btn teal small', onclick: () => {
+            const m = input.value.match(/#b=([A-Za-z0-9_-]+)/) || input.value.trim().match(/^([zj][A-Za-z0-9_-]{10,})$/);
+            if (!m) { toast("That's not a box link 😕"); return; }
+            openCode(m[1]);
+          } }, 'Open'))
+      ));
+    }
 
-    if (state.shelf.length) {
+    if (h.shelf.length) {
       const shelf = el('div', { class: 'shelf' });
-      state.shelf.forEach(entry => {
+      h.shelf.forEach(entry => {
         shelf.append(el('button', { onclick: () => startBox(entry.box, true) },
           el('div', { class: 'em' }, '📦'),
           el('div', { style: 'font-weight:700' }, PP.prettyDate(entry.box.d)),
-          el('div', { class: 'muted', style: 'font-size:14px' }, '⭐ ' + (entry.earned || 0))));
+          el('div', { class: 'muted', style: 'font-size:14px' }, Folk.lampIcon(), ' ' + (entry.earned || 0))));
       });
       body.append(el('div', { class: 'panel' }, el('h2', {}, '📚 Box shelf'), shelf));
     }
+
+    if (CLOUD) {
+      body.append(el('div', { class: 'center' }, el('button', { class: 'linkbtn', onclick: async () => {
+        if (!confirmSafe('Log out of this tab?')) return;
+        await Cloud.logout(); location.reload();
+      } }, 'Log out')));
+    }
   }
+  function confirmSafe(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
 
   /* ---------------- opening a box ---------------- */
   async function openCode(code) {
@@ -149,8 +168,11 @@
     }
   }
 
+  let reviewReplies = null;
   function startBox(b, isReview) {
-    box = b; review = isReview; step = 0; responses = []; earned = 0; groupVideo = null;
+    box = b; review = isReview; step = 0; responses = []; earned = 0; groupVideo = null; reviewReplies = null;
+    if (CLOUD && b.row && !isReview) Cloud.openBox(b.row).catch(() => {});
+    if (CLOUD && b.row && isReview) reviewReplies = loadReviewReplies(b.row);
     if (isReview) { show('msg'); renderMsg(); return; }
     renderClosed(); show('closed');
   }
@@ -161,12 +183,12 @@
     list.replaceChildren();
     const gift = $('gift');
     gift.classList.remove('opening');
-    gift.onclick = () => { chime([523]); toast('All three of you, tap your pictures below 👇'); };
+    gift.onclick = () => { S.dum(); gift.classList.remove('knock'); void gift.offsetWidth; gift.classList.add('knock'); toast('All three of you, tap your pictures below 👇'); };
     box.k.forEach((k, i) => {
       const b = el('button', { class: 'who', 'aria-pressed': 'false', onclick: () => {
         if (here.has(i)) { here.delete(i); b.classList.remove('here'); b.setAttribute('aria-pressed', 'false'); return; }
         here.add(i); b.classList.add('here'); b.setAttribute('aria-pressed', 'true');
-        chime([440 + i * 120]);
+        S.tap(i); Folk.bounce(b);
         if (here.size === 3) openTheBox();
       } }, el('div', { class: 'face' }, k.e), el('div', { class: 'nm' }, k.n));
       list.append(b);
@@ -175,12 +197,14 @@
 
   function openTheBox() {
     $('gift').classList.add('opening');
-    chime([523, 659, 784, 1047]);
-    setTimeout(() => { confetti(70); show('msg'); renderMsg(); }, 850);
+    S.openFanfare();
+    setTimeout(() => confetti(60), 500);
+    setTimeout(() => { show('msg'); renderMsg(); }, 2300);
   }
 
   function renderMsg() {
     const sec = $('msg');
+    setTimeout(() => S.koha(), 250);
     sec.replaceChildren(
       el('h1', { class: 'center' }, review ? '📦 Box from ' + PP.prettyDate(box.d) : '💌 A message from Appachchi'),
       el('div', { class: 'letter', style: 'margin-top:14px' }, box.m || 'Love you, my little ones! 💕', el('div', { class: 'from' }, '— Appachchi')),
@@ -194,6 +218,7 @@
   /* ---------------- task cards ---------------- */
   function renderCard() {
     const sec = $('card');
+    if (!review) S.turn();
     const isTeam = step === 3;
     const card = isTeam ? box.t : box.c[step];
     const kid = isTeam ? null : box.k[step];
@@ -215,10 +240,20 @@
     doneBtn.onclick = async () => {
       doneBtn.disabled = true;
       const r = await ui.get();
+      if (CLOUD && box.row) {
+        const label = doneBtn.textContent;
+        doneBtn.textContent = '📤 Sending to Appachchi…';
+        try { await Cloud.saveReply(box.row, step, r); }
+        catch (e) {
+          toast("Couldn't send 😕 Check the internet and tap again.");
+          doneBtn.textContent = label; doneBtn.disabled = false;
+          return;
+        }
+      }
       responses[step] = r;
       const gain = (isTeam ? 2 : 1) + (r.bonus ? 1 : 0);
       earned += gain;
-      flyStar(doneBtn); chime([660, 880]);
+      flyStar(doneBtn); S.star();
       setTimeout(nextStep, 500);
     };
 
@@ -226,15 +261,46 @@
       ? el('div', { class: 'row center' },
           el('button', { class: 'btn', onclick: nextStep }, step < 3 ? 'Next card ➜' : 'Done 🏠'))
       : el('div', { class: 'row center' }, doneBtn,
-          el('button', { class: 'linkbtn', onclick: () => { responses[step] = { kind: 'skip' }; nextStep(); } }, 'Not now, maybe later'));
+          el('button', { class: 'linkbtn', onclick: () => {
+            responses[step] = { kind: 'skip' };
+            if (CLOUD && box.row) Cloud.saveReply(box.row, step, { kind: 'skip' }).catch(() => {});
+            nextStep();
+          } }, 'Not now, maybe later'));
 
+    const sent = review && reviewReplies ? el('div', { class: 'sent stack' }, el('p', { class: 'muted' }, '⏳')) : null;
+    if (sent) fillSent(sent, step);
     sec.replaceChildren(dots, el('div', { class: 'panel' },
       head, helper,
       el('span', { class: 'badge' }, PP.TYPE_LABELS[card.y]),
       el('div', { class: 'task' }, card.q || '...'),
-      ui ? ui.node : null,
+      ui ? ui.node : null, sent,
       el('div', { style: 'height:16px' }),
       nav));
+  }
+
+  async function loadReviewReplies(row) {
+    const list = await Cloud.replies([row]);
+    const urls = await Cloud.fileUrls(list.map(r => r.file_path));
+    return { list, urls };
+  }
+  async function fillSent(node, slot) {
+    try {
+      const { list, urls } = await reviewReplies;
+      const mine = list.filter(r => r.slot === slot || (slot === 3 && r.slot === 4));
+      node.replaceChildren(...(mine.length ? mine.map(r => replyView(r, urls)) : [el('p', { class: 'muted' }, 'Nothing was sent for this card.')]));
+    } catch (e) { node.replaceChildren(el('p', { class: 'muted' }, "Couldn't load what you sent 📶")); }
+  }
+  function replyView(r, urls) {
+    const url = r.file_path && urls[r.file_path];
+    let main;
+    if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = el('img', { class: 'preview-img', src: url, alt: r.kind });
+    else if (r.kind === 'voice' && url) main = el('audio', { controls: true, src: url });
+    else if (r.kind === 'video' && url) main = el('video', { controls: true, playsinline: true, src: url });
+    else if (r.kind === 'text') main = el('div', { class: 'said' }, '“' + (r.body || '') + '”');
+    else if (r.kind === 'quiz') main = el('div', { class: 'said' }, '✅ ' + (r.body || ''));
+    else if (r.kind === 'done') main = el('div', { class: 'said' }, '✅ Done!');
+    else main = el('div', { class: 'muted' }, '⏭️ Skipped');
+    return el('div', { class: 'sentitem' }, main, r.reaction ? el('div', { class: 'reaction' }, 'Appachchi: ' + r.reaction) : null);
   }
 
   function nextStep() {
@@ -324,6 +390,8 @@
     let rec = null, chunks = [], blob = null, stream = null, t0 = 0, tick = null, url = null;
     const timer = el('div', { class: 'timer' }, 'Tap 🎙️ to record');
     const audio = el('audio', { controls: true, hidden: true });
+    audio.addEventListener('play', () => S.duck(true));
+    audio.addEventListener('pause', () => S.duck(false));
     const btn = el('button', { class: 'rec', 'aria-label': 'Record' }, '🎙️');
     const fallback = el('input', { type: 'file', accept: 'audio/*', capture: 'user', hidden: true });
 
@@ -346,7 +414,7 @@
 
     btn.onclick = async () => {
       if (rec && rec.state === 'recording') { stopAll(); return; }
-      if (!navigator.mediaDevices || !window.MediaRecorder) { fallback.click(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { S.duckWhileAway(); fallback.click(); return; }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (e) { toast('Please allow the microphone 🎙️'); return; }
@@ -354,10 +422,11 @@
       rec = new MediaRecorder(stream);
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
+        S.duck(false);
         btn.classList.remove('on'); btn.textContent = '🎙️';
         if (chunks.length) { blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); showAudio(); }
       };
-      rec.start();
+      rec.start(); S.duck(true);
       btn.classList.add('on'); btn.textContent = '⏹️';
       t0 = Date.now(); audio.hidden = true; onReady(false);
       tick = setInterval(() => {
@@ -388,11 +457,11 @@
         if (solved) return;
         tries++;
         if (i === card.a) {
-          solved = true; b.classList.add('right'); chime([523, 784]); confetti(18);
-          toast(tries === 1 ? '🎉 Correct! Bonus star!' : '🎉 Correct!');
+          solved = true; b.classList.add('right'); S.correct(); confetti(18);
+          toast(tries === 1 ? '🎉 Correct! A bonus pahana! 🪔' : '🎉 Correct!');
           onReady(true);
         } else {
-          b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+          b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); S.wrong();
           toast('Oops! Try again 🤔');
         }
       } }, t);
@@ -416,47 +485,69 @@
   }
 
   /* ---------------- end ---------------- */
-  function finishBox() {
-    state.stars += earned;
-    state.done[box.id] = true;
-    state.shelf = [{ box, earned, at: Date.now() }].concat(state.shelf.filter(s => s.box.id !== box.id)).slice(0, 60);
-    save();
-    confetti(90); chime([523, 659, 784, 1047, 1319]);
+  async function finishBox() {
+    if (CLOUD && box.row) {
+      try { cloud.stars = await Cloud.finishBox(box.row, earned); }
+      catch (e) { toast("Couldn't save the pahan 😕 They'll be added when the internet is back."); cloud.stars += earned; }
+      cloud.current = null;
+      refreshCloud();
+    } else {
+      state.stars += earned;
+      state.done[box.id] = true;
+      state.shelf = [{ box, earned, at: Date.now() }].concat(state.shelf.filter(s => s.box.id !== box.id)).slice(0, 60);
+      save();
+    }
+    confetti(70); S.celebrate(); setTimeout(() => Folk.parade(), 400);
     renderEnd();
     show('end');
   }
 
   function renderEnd() {
     const sec = $('end');
+    const h = H();
+    const useCloud = CLOUD && box.row;
     const vInput = el('input', { type: 'file', accept: 'video/*', capture: 'user', hidden: true });
     const vPrev = el('video', { controls: true, playsinline: true, hidden: true });
-    vInput.addEventListener('change', () => {
-      if (vInput.files && vInput.files[0]) {
-        groupVideo = vInput.files[0];
-        vPrev.src = URL.createObjectURL(groupVideo); vPrev.hidden = false;
-        vBtn.textContent = '🔄 Record again';
+    const vStatus = el('p', { class: 'center muted', style: 'margin:0' });
+    vPrev.addEventListener('play', () => S.duck(true));
+    vPrev.addEventListener('pause', () => S.duck(false));
+    vInput.addEventListener('change', async () => {
+      if (!(vInput.files && vInput.files[0])) return;
+      groupVideo = vInput.files[0];
+      vPrev.src = URL.createObjectURL(groupVideo); vPrev.hidden = false;
+      vBtn.textContent = '🔄 Record again';
+      if (useCloud) {
+        vStatus.textContent = '📤 Sending the video to Appachchi…';
+        try { await Cloud.saveReply(box.row, 4, { kind: 'video', blob: groupVideo, ext: 'mp4' }); vStatus.textContent = '✅ Appachchi got your video!'; S.star(); }
+        catch (e) { vStatus.textContent = /size|large|exceed/i.test(e.message || '') ? '😕 That video is too long. Try a shorter one!' : "😕 Couldn't send the video. Try again."; }
       }
     });
-    const vBtn = el('button', { class: 'btn ghost', onclick: () => vInput.click() }, '🎥 Record a video of all three');
+    const vBtn = el('button', { class: 'btn ghost', onclick: () => { S.duckWhileAway(); vInput.click(); } }, '🎥 Record a video of all three');
     const files = el('div', { class: 'filelist' });
 
-    let rewardLine = null;
-    if (state.reward) {
-      rewardLine = state.stars >= state.reward.s
-        ? el('p', { class: 'center', style: 'font-size:22px;font-weight:800' }, '🏆 Prize won: ' + state.reward.x + '!')
-        : el('p', { class: 'center muted' }, '🎁 ' + state.reward.x + ' — ' + (state.reward.s - state.stars) + ' more stars to go');
+    let rewardLine = null, lampRow = null;
+    if (h.reward) {
+      const total = Math.min(h.reward.s, 10);
+      const left = h.reward.s - h.stars;
+      lampRow = Folk.lamps(total, Math.min(total, Math.floor(h.stars / h.reward.s * total)));
+      lampRow.style.justifyContent = 'center';
+      rewardLine = left <= 0
+        ? el('p', { class: 'center', style: 'font-size:22px;font-weight:800' }, '🏆 Prize won: ' + h.reward.x + '!')
+        : el('p', { class: 'center muted' }, '🎁 ' + h.reward.x + ' — ' + left + (left === 1 ? ' more pahana to light' : ' more pahan to light'));
     }
 
     sec.replaceChildren(
       el('div', { class: 'panel stack' },
-        el('div', { class: 'starburst' }, '🌟'),
-        el('div', { class: 'earned' }, "Today's stars +" + earned + ' ⭐'),
-        el('p', { class: 'center', style: 'font-size:20px' }, 'Great job, team! You now have ' + state.stars + ' stars.'),
-        rewardLine,
-        el('h2', { class: 'center', style: 'margin-top:22px' }, "💌 Let's send it to Appachchi"),
+        el('div', { class: 'starburst' }, Folk.lampIcon('huge')),
+        el('div', { class: 'earned' }, "Today's pahan +" + earned, ' ', Folk.lampIcon('mid')),
+        el('p', { class: 'center', style: 'font-size:20px' }, 'Great job, team! You have lit ' + h.stars + (h.stars === 1 ? ' pahana.' : ' pahan.')),
+        rewardLine, lampRow,
+        useCloud
+          ? el('h2', { class: 'center', style: 'margin-top:22px' }, '💌 Appachchi can see everything now!')
+          : el('h2', { class: 'center', style: 'margin-top:22px' }, "💌 Let's send it to Appachchi"),
         el('p', { class: 'center muted', style: 'margin:0' }, 'If you like, record a little video message for Appachchi together!'),
-        el('div', { class: 'row center' }, vBtn), vInput, vPrev,
-        el('div', { class: 'row center' },
+        el('div', { class: 'row center' }, vBtn), vInput, vPrev, vStatus,
+        useCloud ? null : el('div', { class: 'row center' },
           el('button', { class: 'btn teal', onclick: () => shareAll(files) }, '📤 Send to Appachchi')),
         files,
         el('div', { class: 'row center' }, el('button', { class: 'btn ghost', onclick: goHome }, '🏠 Home'))
@@ -472,7 +563,7 @@
       const ans = r.kind === 'text' ? '“' + r.text + '”' : r.kind === 'quiz' ? '✅ ' + r.text : (label[r.kind] || '');
       lines.push(who + ': ' + ans);
     });
-    lines.push('', '⭐ Today +' + earned + '  |  Total stars ' + state.stars);
+    lines.push('', '🪔 Today +' + earned + '  |  Total pahan ' + H().stars);
     return lines.join('\n');
   }
 
@@ -515,7 +606,44 @@
     const m = location.hash.match(/^#b=([A-Za-z0-9_-]+)$/);
     if (m) openCode(m[1]); else goHome();
   }
+  Folk.applyTheme();
+  $('gift').innerHTML = Folk.SVG.pettiya();
+  const scene = Scene.mount($('scene'), {
+    onBox() {
+      const h = H();
+      if (h.current) { startBox(h.current, false); return; }
+      S.dum(); toast(CLOUD ? "No new box yet. Appachchi's next box will pop up here! 🎁" : "No new box yet. Tap Appachchi's WhatsApp link when it comes! 🎁");
+    }
+  });
+  Folk.audioButton();
+  Folk.armAudio();
+  // the gate: browsers only allow sound after a tap, so the first tap starts the perahera music
+  const gate = $('gate');
+  const openGate = () => {
+    if (gate.classList.contains('gone')) return;
+    S.unlock(); S.startMusic(); S.drum('geta');
+    gate.classList.add('gone');
+    setTimeout(() => gate.remove(), 700);
+  };
+  gate.addEventListener('click', openGate);
+
   window.addEventListener('hashchange', route);
-  route();
+  if (CLOUD) {
+    show('home'); renderHome();
+    Cloud.ensureLogin($('homeBody'), {
+      title: "🔓 Log in to Appachchi's Box",
+      hint: 'Ask Amma to type the e-mail and password for this tab. You only need to do this once.',
+      role: 'kids',
+      wrongRole: "This is Appachchi's account. Please use the kids' account on this tab."
+    }).then(() => {
+      route();
+      refreshCloud();
+      Cloud.watch(['boxes', 'family'], refreshCloud);
+      setInterval(() => { if (!$('home').hidden && document.visibilityState === 'visible') refreshCloud(); }, 120000);
+    });
+  } else {
+    if (window.PP_CONFIG && PP_CONFIG.supabaseUrl && !(window.Cloud && Cloud.libLoaded)) toast('📶 Database not reachable, using link mode');
+    route();
+  }
   PP.registerSW();
 })();

@@ -69,5 +69,5 @@ window.PP_MESSAGES = [
   'Lots of love to my little team! 💕 Today\'s box has fun things inside. Do them together and help each other!',
   'Good evening, my little ones! 🌇 Appachchi was thinking about you all day. This box is for you!',
   'A little challenge today! 💪 Do it together as a team and show Appachchi. You can do it!',
-  'Appachchi is so proud of you! ⭐ Have a lovely day tomorrow. Be good for Amma, okay? 😄'
+  'Appachchi is so proud of you! 🪔 Have a lovely day tomorrow. Be good for Amma, okay? 😄'
 ];

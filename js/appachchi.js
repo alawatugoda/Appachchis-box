@@ -31,6 +31,7 @@
   if (!s.msg) s.msg = window.PP_MESSAGES[0];
 
   const app = document.getElementById('app');
+  const CLOUD = !!(window.Cloud && Cloud.enabled);
   const slotNodes = [];
 
   /* ---------- 1. kids ---------- */
@@ -124,17 +125,17 @@
     const md = el('input', { type: 'date', oninput: e => { s.md = e.target.value; persist(); } });
     md.value = s.md || '';
     return el('div', { class: 'panel' }, el('h2', {}, '🏆 Prize & meeting day'),
-      el('p', { class: 'muted', style: 'margin-top:0' }, "Leave empty if you don't need them. The kids' star count shows in the message they send you."),
+      el('p', { class: 'muted', style: 'margin-top:0' }, "Leave empty if you don't need them. Each finished card lights a pahana 🪔 for the kids."),
       el('label', { class: 'lbl' }, 'Prize (a real-world treat)'), rx,
       el('div', { class: 'two' },
-        el('div', {}, el('label', { class: 'lbl' }, 'Stars needed ⭐'), rs),
+        el('div', {}, el('label', { class: 'lbl' }, 'Pahan needed 🪔'), rs),
         el('div', {}, el('label', { class: 'lbl' }, '✈️ Next time we meet'), md)));
   }
 
   /* ---------- 5. build & send ---------- */
   function sendPanel() {
     const out = el('div', { class: 'out stack', hidden: true });
-    const make = el('button', { class: 'btn wide', onclick: build }, '🎁 Make the box');
+    const make = el('button', { class: 'btn wide', onclick: build }, CLOUD ? '🎁 Send to the kids' : '🎁 Make the box');
 
     async function build() {
       const cards = s.slots.concat([s.team]);
@@ -160,6 +161,31 @@
         r: s.reward.x && s.reward.x.trim() ? { x: s.reward.x.trim(), s: parseInt(s.reward.s, 10) || 30 } : null,
         md: s.md || null
       };
+      if (CLOUD) {
+        make.disabled = true; make.textContent = '⏳ Sending…';
+        try {
+          await Cloud.sendBox(box);
+          const patch = {};
+          if (box.r) patch.reward = box.r;
+          if (box.md) patch.meet = box.md;
+          if (Object.keys(patch).length) await Cloud.setFamily(patch);
+          s.sent++; persist();
+          Folk.petals(30); Folk.Sound.unlock(); Folk.Sound.openFanfare();
+          const appLink = new URL('./', location.href).href;
+          out.replaceChildren(
+            el('h2', { style: 'margin:0' }, '✅ Sent! The box is on the kids\' tab now.'),
+            el('p', { class: 'muted', style: 'margin:0' }, 'Want to give them a little nudge too?'),
+            el('a', { class: 'btn ghost wide', href: 'https://wa.me/?text=' + encodeURIComponent("🎁 A new box from Appachchi is waiting! Open Appachchi's Box together 👉 " + appLink), target: '_blank', rel: 'noopener' }, '💬 Tell them on WhatsApp')
+          );
+          out.hidden = false;
+          out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          loadFeed();
+        } catch (e) {
+          toast("Couldn't send 😕 " + (e.message || 'Check the internet'));
+        }
+        make.disabled = false; make.textContent = '🎁 Send to the kids';
+        return;
+      }
       let code;
       try { code = await PP.encodeBox(box); } catch (e) { toast("Couldn't make the box 😕"); return; }
       const link = new URL('./', location.href).href + '#b=' + code;
@@ -188,7 +214,107 @@
     return el('div', { class: 'panel stack' }, make, out);
   }
 
-  app.append(kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), sendPanel());
+  /* ---------- From the kids (cloud only) ---------- */
+  const feedPanel = el('div', { class: 'panel' });
+  const starsPanel = el('div', { class: 'panel' });
+  const REACTS = ['❤️', '😂', '👏', '🥰', '🌟'];
+  const SLOT_NAME = i => i === 3 ? '🤝 Team' : i === 4 ? '🎥 Video' : s.kids[i].e + ' ' + (s.kids[i].n || 'Kid ' + (i + 1));
+
+  const fill = (node, ...kids) => node.replaceChildren(...kids.flat(Infinity).filter(x => x != null && x !== false));
+
+  async function loadFeed() {
+    try {
+      const [fam, boxes] = await Promise.all([Cloud.family(), Cloud.recentBoxes(8)]);
+      const reps = await Cloud.replies(boxes.map(b => b.row));
+      const urls = await Cloud.fileUrls(reps.map(r => r.file_path));
+      renderStars(fam);
+      renderFeed(boxes, reps, urls);
+    } catch (e) {
+      fill(feedPanel, el('h2', {}, '📬 From the kids'), el('p', { class: 'muted' }, "Couldn't load 📶 " + (e.message || '')));
+    }
+  }
+
+  function renderStars(fam) {
+    const r = fam.reward && fam.reward.x ? fam.reward : null;
+    fill(starsPanel, 
+      el('h2', {}, Folk.lampIcon('mid'), ' Team pahan: ' + fam.stars),
+      r ? el('p', { style: 'margin:0' }, '🎁 ' + r.x + ' — ' + (fam.stars >= r.s ? '🎉 They reached it!' : (r.s - fam.stars) + ' more pahan to go')) : el('p', { class: 'muted', style: 'margin:0' }, 'No prize set. Add one below when you send a box.'),
+      fam.meet ? el('p', { class: 'muted', style: 'margin:6px 0 0' }, '✈️ Meeting day: ' + fam.meet) : null,
+      el('div', { class: 'row', style: 'margin-top:12px' },
+        el('button', { class: 'btn ghost small', onclick: async () => {
+          if (!confirm('Prize given? This puts out all the pahan (back to 0) and clears the prize.')) return;
+          try { await Cloud.setFamily({ stars: 0, reward: null }); toast('Pahan reset 🎉'); loadFeed(); } catch (e) { toast(e.message); }
+        } }, '🎉 Prize given — start again'),
+        fam.meet ? el('button', { class: 'btn ghost small', onclick: async () => {
+          try { await Cloud.setFamily({ meet: null }); loadFeed(); } catch (e) { toast(e.message); }
+        } }, '✈️ Clear meeting day') : null)
+    );
+  }
+
+  function renderFeed(boxes, reps, urls) {
+    const items = boxes.map(b => {
+      const mine = reps.filter(r => r.box_id === b.row);
+      const status = b.finishedAt ? el('span', { class: 'status done' }, '✅ Done  +' + b.earned + ' ', Folk.lampIcon())
+        : b.openedAt ? el('span', { class: 'status open' }, '📖 Opened') : el('span', { class: 'status' }, '📦 Not opened yet');
+      const rows = mine.map(r => {
+        const url = r.file_path && urls[r.file_path];
+        let main;
+        if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = el('img', { src: url, alt: r.kind, loading: 'lazy' });
+        else if (r.kind === 'voice' && url) main = el('audio', { controls: true, src: url, preload: 'none' });
+        else if (r.kind === 'video' && url) main = el('video', { controls: true, playsinline: true, src: url, preload: 'metadata' });
+        else if (r.kind === 'text') main = el('div', { style: 'font-weight:700' }, '“' + (r.body || '') + '”');
+        else if (r.kind === 'quiz') main = el('div', {}, '✅ Got it right: ' + (r.body || ''));
+        else if (r.kind === 'done') main = el('div', {}, '✅ Done!');
+        else main = el('div', { class: 'muted' }, '⏭️ Skipped');
+        const reacts = r.kind === 'skip' ? null : el('div', { class: 'reacts' }, REACTS.map(em =>
+          el('button', { class: r.reaction === em ? 'sel' : '', 'aria-label': 'React ' + em, onclick: async ev => {
+            const next = r.reaction === em ? null : em;
+            const group = ev.currentTarget.parentNode;
+            try { await Cloud.react(r.id, next); r.reaction = next; group.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.textContent === next)); if (next) Folk.Sound.star(); }
+            catch (e) { toast(e.message); }
+          } }, em)));
+        return el('div', { class: 'feedrow' }, el('div', { class: 'who-mini' }, SLOT_NAME(r.slot)), el('div', {}, main, reacts));
+      });
+      return el('div', { class: 'feedbox' },
+        el('div', { class: 'feedhead' }, el('strong', {}, '📦 ' + PP.prettyDate(b.d)), status),
+        el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, (b.m || '').slice(0, 90) + ((b.m || '').length > 90 ? '…' : '')),
+        rows.length ? rows : el('p', { class: 'muted', style: 'margin:8px 0 0' }, b.openedAt ? 'Nothing sent yet…' : 'Waiting for the kids 🙂'),
+        el('div', { class: 'row', style: 'margin-top:10px' },
+          el('button', { class: 'btn ghost small', onclick: async () => {
+            try { const copy = Object.assign({}, b); ['row', 'openedAt', 'finishedAt', 'earned', 'createdAt'].forEach(k => delete copy[k]); copy.id = PP.uid(); copy.d = PP.today(); await Cloud.sendBox(copy); toast('🔁 Sent again!'); loadFeed(); }
+            catch (e) { toast(e.message); }
+          } }, '🔁 Send again'),
+          el('button', { class: 'btn ghost small', onclick: async () => {
+            if (!confirm('Delete this box and everything the kids sent for it?')) return;
+            try { await Cloud.deleteBox(b.row); toast('Deleted'); loadFeed(); } catch (e) { toast(e.message); }
+          } }, '🗑️ Delete')));
+    });
+    fill(feedPanel, el('div', { class: 'feedhead' }, el('h2', { style: 'margin:0' }, '📬 From the kids'),
+      el('button', { class: 'btn ghost small', onclick: loadFeed }, '🔄')),
+      el('div', { style: 'height:10px' }),
+      items.length ? items : el('p', { class: 'muted' }, 'No boxes yet. Make the first one below! 🎁'));
+  }
+
+  Folk.applyTheme();
+  document.getElementById('heroBox').innerHTML = Folk.SVG.pettiya();
+  if (CLOUD) {
+    const sub = document.querySelector('.hero p');
+    if (sub) sub.textContent = "Make it and send it. It pops up on the kids' tab by itself.";
+    Cloud.ensureLogin(app, {
+      title: '🔓 Appachchi, please log in',
+      hint: 'Use the Appachchi account you made in Supabase. You only need to do this once on this phone.',
+      role: 'appachchi',
+      wrongRole: "That's the kids' account. Please log in with Appachchi's account here."
+    }).then(() => {
+      app.append(starsPanel, feedPanel, kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), sendPanel(),
+        el('div', { class: 'center' }, el('button', { class: 'linkbtn', onclick: async () => { await Cloud.logout(); location.reload(); } }, 'Log out')));
+      feedPanel.append(el('p', {}, '⏳ Loading…'));
+      loadFeed();
+      Cloud.watch(['boxes', 'replies', 'family'], loadFeed);
+    });
+  } else {
+    app.append(kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), sendPanel());
+  }
   persist();
   PP.registerSW();
 })();
