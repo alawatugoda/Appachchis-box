@@ -92,16 +92,65 @@ def raban_player():
     return s
 
 
+# a Sri Lankan Theravada monk: deep saffron robe over the left shoulder, right shoulder bare,
+# the folded robe (sangala) on the left shoulder, calm lowered eyes, shaved head
+ROBE, ROBE2, ROBE3 = '#c2651a', '#9a4d12', '#d98033'
+
+
+def monk_head(y=-182):
+    s = head(eyes='open', mouth=None, earrings=False)
+    # cover the round open eyes and smile with calm, lowered eyelids and a gentle smile
+    for x in (-15, 15):
+        s += f'<ellipse cx="{x}" cy="{y-2}" rx="8" ry="10" fill="{SKIN}"/>'
+        s += f'<path d="M{x-8} {y-3} Q{x} {y+4} {x+8} {y-3}" stroke="{INK}" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    s += f'<path d="M-8 {y+18} Q0 {y+23} 8 {y+18}" stroke="{INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    # freshly shaved head: a faint shadow of hair on the scalp
+    s += f'<path d="M-42 {y-8} Q-44 {y-42} 0 {y-42} Q44 {y-42} 42 {y-8} Q30 {y-26} 0 {y-27} Q-30 {y-26} -42 {y-8}Z" fill="#6d5a4a" opacity=".22"/>'
+    return s
+
+
 def monk():
-    s = shadow() + body(top=SKIN, cloth=SAF, long=True, sash=None, border=None)
-    # robe over the left shoulder, right shoulder bare
-    s += f'<path d="M-36 -148 Q-12 -156 8 -150 L36 -112 L36 -96 L-36 -96Z" fill="{SAF}" {S}/>'
-    s += f'<path d="M-20 -146 Q-6 -122 4 -100 M-8 -150 Q10 -128 18 -102" stroke="{SAF2}" stroke-width="2.5" fill="none"/>'
-    s += f'<path d="M-36 -98 L36 -98" stroke="{SAF2}" stroke-width="3"/>'
-    s += arm('M-34 -132 Q-38 -110 -10 -116', SAF) + arm('M34 -132 Q38 -110 10 -116', SKIN)
-    s += f'<ellipse cx="-7" cy="-118" rx="10" ry="13" fill="{SKIN}" {S}/><ellipse cx="7" cy="-118" rx="10" ry="13" fill="{SKIN}" {S}/>'
-    s += f'<path d="M0 -130 L0 -106" stroke="{INK}" stroke-width="2"/>'
-    s += head(eyes='happy', mouth='smile', earrings=False)
+    s = shadow() + body(top=SKIN, cloth=ROBE, long=True, sash=None, border=None)
+    s += f'<path d="M-36 -98 L36 -98 L42 -8 L-42 -8Z" fill="{ROBE}" {S}/>'   # plain robe, no white fold lines
+    s += f'<path d="M-30 -60 Q-28 -30 -34 -12 M30 -60 Q28 -30 34 -12 M4 -94 Q8 -50 6 -10" stroke="{ROBE2}" stroke-width="2.5" fill="none"/>'
+    # robe over the left shoulder and across the chest, leaving the right shoulder bare
+    s += f'<path d="M-36 -150 Q-14 -158 4 -150 L36 -116 L36 -96 L-36 -96Z" fill="{ROBE}" {S}/>'
+    s += f'<path d="M-14 -146 Q2 -126 10 -100 M-2 -150 Q18 -128 26 -102" stroke="{ROBE2}" stroke-width="2.4" fill="none"/>'
+    s += f'<path d="M-36 -98 L36 -98" stroke="{ROBE2}" stroke-width="3"/>'
+    # the folded sangala on the left shoulder
+    s += f'<path d="M-44 -156 L-26 -158 L-16 -104 L-34 -102Z" fill="{ROBE3}" {S}/>'
+    s += f'<path d="M-38 -154 L-28 -104 M-32 -156 L-22 -104" stroke="{ROBE2}" stroke-width="2"/>'
+    # bare arms (a robe has no sleeves); hands resting together in front (sakman)
+    s += arm('M-36 -132 Q-46 -106 -12 -100', SKIN, None)
+    s += arm('M34 -132 Q44 -108 14 -100', SKIN, None)
+    # the robe falls over the left shoulder and upper arm
+    s += f'<path d="M-46 -152 Q-30 -160 -14 -150 L-30 -120 Q-42 -116 -50 -122 Q-52 -140 -46 -152Z" fill="{ROBE}" {S}/>'
+    s += f'<path d="M-44 -146 Q-40 -132 -44 -122 M-36 -150 Q-32 -136 -36 -120" stroke="{ROBE2}" stroke-width="2" fill="none"/>'
+    s += f'<ellipse cx="0" cy="-100" rx="17" ry="9" fill="{SKIN}" {S}/><path d="M-12 -101 Q0 -96 12 -101" stroke="{INK}" stroke-width="1.8" fill="none"/>'
+    s += monk_head()
+    return s
+
+
+def monk_front():
+    """facing you: the same calm monk, holding a vatapatha (palm-leaf fan)"""
+    s = shadow() + body(top=SKIN, cloth=ROBE, long=True, sash=None, border=None)
+    s += f'<path d="M-36 -98 L36 -98 L42 -8 L-42 -8Z" fill="{ROBE}" {S}/>'   # plain robe, no white fold lines
+    s += f'<path d="M-30 -60 Q-28 -30 -34 -12 M30 -60 Q28 -30 34 -12 M4 -94 Q8 -50 6 -10" stroke="{ROBE2}" stroke-width="2.5" fill="none"/>'
+    s += f'<path d="M-36 -150 Q-14 -158 4 -150 L36 -116 L36 -96 L-36 -96Z" fill="{ROBE}" {S}/>'
+    s += f'<path d="M-14 -146 Q2 -126 10 -100 M-2 -150 Q18 -128 26 -102" stroke="{ROBE2}" stroke-width="2.4" fill="none"/>'
+    s += f'<path d="M-36 -98 L36 -98" stroke="{ROBE2}" stroke-width="3"/>'
+    s += f'<path d="M-44 -156 L-26 -158 L-16 -104 L-34 -102Z" fill="{ROBE3}" {S}/>'
+    s += f'<path d="M-38 -154 L-28 -104 M-32 -156 L-22 -104" stroke="{ROBE2}" stroke-width="2"/>'
+    s += arm('M-36 -132 Q-46 -108 -14 -102', SKIN, (-12, -101))
+    s += f'<path d="M-46 -152 Q-30 -160 -14 -150 L-30 -120 Q-42 -116 -50 -122 Q-52 -140 -46 -152Z" fill="{ROBE}" {S}/>'
+    s += f'<path d="M-44 -146 Q-40 -132 -44 -122 M-36 -150 Q-32 -136 -36 -120" stroke="{ROBE2}" stroke-width="2" fill="none"/>'
+    # the vatapatha: an oval palm-leaf fan with a carved handle
+    s += f'<path d="M44 -114 L56 -150" stroke="{INK}" stroke-width="8" stroke-linecap="round"/><path d="M44 -114 L56 -150" stroke="{WOOD}" stroke-width="4.5" stroke-linecap="round"/>'
+    s += f'<ellipse cx="62" cy="-182" rx="24" ry="34" fill="#efe0b8" {S}/><ellipse cx="62" cy="-182" rx="18" ry="27" fill="none" stroke="{ROBE}" stroke-width="2.5"/>'
+    s += ''.join(f'<path d="M62 -150 L{62 + 20 * M.math.sin(t):.1f} {-182 - 28 * M.math.cos(t):.1f}" stroke="#d8c48f" stroke-width="1.4"/>' for t in (-1.2, -0.6, 0, 0.6, 1.2))
+    s += f'<circle cx="62" cy="-182" r="5" fill="{GOLD}" {S2}/>'
+    s += arm('M34 -132 Q44 -122 46 -116', SKIN, (46, -114))
+    s += monk_head()
     return s
 
 
@@ -129,7 +178,7 @@ SCENE = {
     'andare': M.andare, 'andare_laugh': lambda: M.andare(True) + LAUGH,
     'gamarala': M.gamarala, 'gamarala_laugh': lambda: M.gamarala(True) + LAUGH,
     'torch': torch_bearer, 'flag': flag_bearer, 'sesath': sesath_bearer, 'kuda': kuda_bearer,
-    'whip': whip_man, 'monk': monk,
+    'whip': whip_man, 'monk': monk_front,
     'appachchi': lambda: M.appachchi(gift=False), 'balal_rala': M.balal_rala, 'balu_rala': M.balu_rala,
 }
 

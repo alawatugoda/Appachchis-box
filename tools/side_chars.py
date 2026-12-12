@@ -23,7 +23,9 @@ def side_head(eyes='open', mouth='smile', mustache=HAIR, beard=None, goatee=None
     s += f'<circle cx="20" cy="{Y+14}" r="7" fill="#f08a80" opacity=".55"/>'
     if eyes == 'open':
         s += f'<ellipse cx="27" cy="{Y-4}" rx="5.5" ry="8" fill="{INK}"/><circle cx="29" cy="{Y-7}" r="2.2" fill="#fff"/>'
-    else:  # 'happy' / calm closed eyes
+    elif eyes == 'calm':  # lowered eyelids, as in meditation
+        s += f'<path d="M20 {Y-4} Q27 {Y+3} 34 {Y-4}" stroke="{INK}" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    else:  # 'happy'
         s += f'<path d="M20 {Y-2} Q27 {Y-11} 34 {Y-2}" stroke="{INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
     s += f'<path d="M18 {Y-20} Q27 {Y-26} 36 {Y-19}" stroke="{INK}" stroke-width="3" fill="none" stroke-linecap="round"/>'
     if mouth == 'smile':
@@ -249,11 +251,21 @@ def s_nilame(J=RED, J2=DRED, pray=False):
 
 
 def s_monk():
-    s = shadow() + side_body(top=SAF, cloth=SAF, border=None, sash=None, long=True)
-    s += f'<path d="M-24 -146 Q4 -156 28 -146 L-26 -98Z" fill="{SAF2}" opacity=".35"/>'
-    s += f'<path d="M-20 -144 Q0 -120 6 -100 M8 -150 Q16 -126 20 -100" stroke="{SAF2}" stroke-width="2.5" fill="none"/>'
-    s += arm('M4 -134 Q20 -108 30 -118', SAF, None, extra=f'<ellipse cx="34" cy="-122" rx="9" ry="13" fill="{SKIN}" {S}/>')
-    s += side_head(eyes='happy', mouth='smile', mustache=None, earring=False)
+    """walking meditation (sakman), side-on. We see the bare right shoulder and arm;
+    the robe crosses the chest from the far (left) shoulder, and has no sleeves."""
+    ROBE, ROBE2, ROBE3 = '#c2651a', '#9a4d12', '#d98033'
+    s = shadow() + side_body(top=SKIN, cloth=ROBE, border=None, sash=None, long=True)
+    s += f'<path d="M-6 -60 Q-6 -34 -10 -14 M16 -60 Q20 -34 22 -14" stroke="{ROBE2}" stroke-width="2.2" fill="none"/>'
+    # the robe over the far shoulder (behind the neck) and across the chest, under the near arm
+    s += f'<path d="M-26 -150 Q-10 -158 14 -152 Q24 -150 30 -144 L30 -98 L-26 -98 Q-28 -126 -26 -150Z" fill="{ROBE}" {S}/>'
+    s += f'<path d="M-24 -148 Q-8 -146 0 -138 Q8 -128 30 -126" stroke="none" fill="none"/>'
+    s += f'<path d="M-6 -134 Q8 -132 30 -128 L30 -146 Q20 -152 6 -150 Q-4 -144 -6 -134Z" fill="{SKIN}" {S}/>'   # bare near shoulder
+    s += f'<path d="M-20 -146 Q-12 -120 -14 -100 M2 -126 Q12 -116 26 -110" stroke="{ROBE2}" stroke-width="2.2" fill="none"/>'
+    s += f'<path d="M-28 -150 L-14 -152 L-14 -104 L-28 -102Z" fill="{ROBE3}" {S}/>'   # the folded sangala hanging at the back
+    s += arm('M6 -136 Q10 -108 28 -102', SKIN, None, extra=f'<ellipse cx="33" cy="-102" rx="11" ry="8" fill="{SKIN}" {S}/>')
+    s += side_head(eyes='calm', mouth=None, mustache=None, earring=False)
+    s += f'<path d="M30 {Y+20} Q36 {Y+24} 40 {Y+19}" stroke="{INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    s += f'<path d="M-36 {Y+2} Q-44 {Y-42} 6 {Y-42} Q42 {Y-42} 46 {Y-14} Q24 {Y-26} 6 {Y-26} Q-14 {Y-24} -36 {Y+2}Z" fill="#6d5a4a" opacity=".22"/>'
     return s
 
 
