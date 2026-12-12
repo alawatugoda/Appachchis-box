@@ -477,3 +477,13 @@ body.celebrating main { padding-bottom: 260px; }
   .stroller.fin.row-back { --fw: 62px; bottom: 64px; }
   .stroller.fin.row-front { --fw: 72px; }
 }
+
+/* our own small icons (folk.js) */
+.fico { display: inline-block; vertical-align: -0.28em; line-height: 0; }
+.fico svg { width: 1.35em; height: 1.35em; display: block; overflow: visible; }
+.fico.mid svg { width: 36px; height: 36px; }
+.fico.huge svg { width: 84px; height: 84px; margin: 0 auto; }
+.audiobtn .fico svg { width: 34px; height: 34px; }
+#toast .fico svg { width: 1.5em; height: 1.5em; }
+#gateBtn .fico { background: #fffaf0; border-radius: 50%; padding: 5px; vertical-align: middle; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+#gateBtn .fico svg { width: 40px; height: 40px; }
