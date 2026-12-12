@@ -1,8 +1,8 @@
 /* Offline cache for the app files. Bump VERSION after changing any file. */
-const VERSION = 'pettiya-v2';
+const VERSION = 'pettiya-v10';
 const FILES = [
   './', 'index.html', 'appachchi.html', 'manifest.json',
-  'css/style.css', 'js/common.js', 'js/cards.js', 'js/kids.js', 'js/appachchi.js',
+  'css/style.css', 'js/common.js', 'js/cards.js', 'js/kids.js', 'js/appachchi.js', 'js/folk.js', 'js/config.js', 'js/cloud.js', 'js/scene.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 self.addEventListener('install', e => {

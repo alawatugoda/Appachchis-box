@@ -2,9 +2,31 @@
 
 Every day, Appachchi makes a "box" in Sri Lanka and sends it as a link. Tiger Baba 🐯, Weera Baba 🐱 and Bandi Baba 🐰 open it together on one tab. Inside: a message from Appachchi, one card for each kid, and a team card for all three.
 
-- **No server.** The whole box lives inside the link, which travels on WhatsApp.
-- **The kids' photos, voice notes and drawings are never uploaded anywhere.** "Send to Appachchi" shares them through WhatsApp.
-- Stars, prizes and the box shelf are saved on the tab itself.
+Two ways to run it:
+- **Link mode** (default, `js/config.js` empty): no server. The box travels inside a WhatsApp link; the kids share their replies back through WhatsApp; stars are saved on the tab.
+- **Database mode** (`js/config.js` filled in): uses your free Supabase project. Boxes appear on the tab by themselves, and the kids' drawings, photos, voice notes and videos show up on Appachchi's page, where he can react ❤️. **Setup guide (Sinhala): `SUPABASE-SETUP.md`**, database script: `supabase/setup.sql`.
+
+## The Perahera village (kids' home screen) 🐘
+A night-time Kandy perahera scene drawn in the style of temple paintings, all touchable:
+- **Top:** the perahera walking past (whip cracker, torch bearers, ves dancers, a drummer, lit-up elephants)
+- **Left:** the Maligawa with its octagon, a Nilame saying "ආයුබෝවන්!", and a line of Nilames walking
+- **Right:** a pansala with dagaba, bo tree, flags and a bell tower; a monk on walking meditation
+- **Middle:** the box, guarded by two spearmen (it glows "🎁 Tap me!" when a new box arrives)
+- **Drums:** geta bera, thammettama, raban and dawula dance in place; each plays its own beat
+- **Bottom:** guards, Andare, Gamarala and an elephant walking past
+- Touch: guards raise their spears, Andare and Gamarala laugh, the Nilame bows, elephants trumpet, the temple rings its bell, the moon makes the stars sparkle
+- Browsers only allow sound after a tap, so a big **"Tap to start the Perahera"** button starts the drums and music.
+
+## Sri Lankan touches 🇱🇰
+- A red-and-gold lacquer box with a lotus that pops open, liyawela border along the top
+- Falling lotus petals, araliya flowers and leaves
+- Appachchi's message on a palm-leaf (ola) manuscript
+- A perahera elephant that walks past (tap it: it trumpets!)
+- Prize progress as clay oil lamps (pahan) that light up
+- Raban drum beats, little bells, the koha's call, and a gentle original flute tune
+- 🎵 button (top right): music + sounds → 🔔 sounds only → 🔇 off. Music pauses automatically while recording voice or video.
+
+All drawings and music are made in code (`js/folk.js`): no image or music files to upload, and nothing copied.
 
 ## Files
 | File | What it is |
@@ -13,6 +35,11 @@ Every day, Appachchi makes a "box" in Sri Lanka and sends it as a link. Tiger Ba
 | `appachchi.html` | Appachchi's page for making boxes |
 | `js/cards.js` | Ready-made card library. **Add new cards here** |
 | `js/kids.js`, `js/appachchi.js`, `js/common.js` | App logic |
+| `js/config.js` | Supabase URL + anon key (empty = link mode) |
+| `js/cloud.js` | Database mode (Supabase) |
+| `supabase/setup.sql` | Run once in Supabase to create tables, security and storage |
+| `js/scene.js` | The Perahera village drawing and touch reactions |
+| `js/folk.js` | Folk theme: drawings, sounds, animations |
 | `css/style.css` | Look and feel |
 | `manifest.json`, `sw.js`, `icons/` | Home-screen app (PWA) + offline support |
 

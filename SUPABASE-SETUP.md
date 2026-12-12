@@ -1,0 +1,96 @@
+# 🗄️ Supabase Setup — අප්පච්චිගේ පෙට්ටිය
+
+මේ පියවර ටික එක පාරක් විතරයි කරන්න ඕනේ. විනාඩි 15ක් විතර යනවා. ඉවර වුණාම:
+- අප්පච්චි **"Send to the kids"** ඔබපු ගමන් පෙට්ටිය ළමයින්ගේ tab එකේ **තනියම** පේනවා.
+- ළමයින්ගේ ඇඳීම්, ෆොටෝ, voice notes, video **අප්පච්චිගේ page එකේම** පේනවා. ❤️ 😂 👏 react කරන්නත් පුළුවන්.
+- තරු cloud එකේ save වෙන නිසා, tab එක clear කළත් ඒවා නැති වෙන්නේ නෑ.
+
+> `js/config.js` හිස්ව තිබ්බොත් app එක කලින් වගේම **WhatsApp link** විදිහට වැඩ කරනවා. ඒ නිසා setup එක ඉවර කරනකල් කිසි දෙයක් කැඩෙන්නේ නෑ.
+
+---
+
+## 1. Supabase project එකක් හදන්න
+1. [supabase.com](https://supabase.com) එකට ගිහින් **Start your project** ඔබන්න. GitHub account එකෙන් sign in වෙන්න පුළුවන්.
+2. **New project** ඔබන්න:
+   - **Name:** `appachchis-box`
+   - **Database Password:** ශක්තිමත් password එකක් දාලා **කොහේ හරි ලියාගන්න**.
+   - **Region:** ළමයි ඉන්න රටට ළඟම එක තෝරන්න (උදා: *Middle East* / *Mumbai*).
+   - **Plan:** Free
+3. **Create new project** ඔබලා විනාඩි 1–2ක් ඉන්න.
+
+## 2. Accounts දෙක හදන්න
+**Authentication → Users → Add user → Create new user**
+- **Account 1, අප්පච්චිට:** අප්පච්චිගේ email එක + password එකක්
+- **Account 2, ළමයින්ගේ tab එකට:** වෙන email එකක් (උදා: අම්මාගේ email එක) + password එකක්
+- දෙකටම **"Auto Confirm User"** ✅ tick කරන්න.
+
+ඊට පස්සේ **නොදන්න අයට account හදන්න බැරි වෙන්න:**
+**Authentication → Sign In / Providers** (නැත්නම් *Settings*) එකට ගිහින් **"Allow new users to sign up"** එක **off** කරන්න. ⚠️
+
+## 3. Database එක හදන්න (SQL)
+1. Zip එකේ තියෙන `supabase/setup.sql` file එක notepad එකකින් open කරන්න.
+2. File එකේ **අන්තිමට** `<<< CHANGE ME` කියලා තියෙන පේළි දෙකේ email දෙක වෙනස් කරන්න:
+   - `appachchi@example.com` වෙනුවට **අප්පච්චිගේ email එක**
+   - `kids@example.com` වෙනුවට **ළමයින්ගේ tab එකේ email එක**
+3. Supabase එකේ **SQL Editor → New query** ඔබලා, file එකේ තියෙන ඔක්කොම paste කරලා **Run** ඔබන්න.
+4. පහළින් **පේළි 2ක්** පේන්න ඕනේ: එකක් `appachchi`, එකක් `kids`. පේළි 2ක් පේන්නේ නැත්නම් email දෙක හරියට ලියලාද කියලා බලලා ආයෙත් Run කරන්න. (ආයෙත් Run කළාට කමක් නෑ.)
+
+මේ SQL එකෙන් කරන්නේ:
+- පෙට්ටි, replies, තරු save කරන්න **tables** හදනවා.
+- ෆොටෝ / voice / video වලට **private storage** එකක් (`pettiya`) හදනවා.
+- **ආරක්ෂාව (RLS):** ඔයාගේ accounts දෙකට විතරයි මොනවා හරි බලන්න පුළුවන්. ළමයින්ගේ account එකට තරු වෙනස් කරන්නවත් පෙට්ටි මකන්නවත් බෑ.
+- අලුත් පෙට්ටියක් tab එකට තනියම එන්න **live updates** on කරනවා.
+
+## 4. Keys දෙක app එකට දාන්න
+1. Supabase එකේ උඩින් තියෙන **Connect** button එක ඔබන්න, නැත්නම් **Project Settings → API Keys** එකට යන්න.
+2. මේ දෙක copy කරගන්න:
+   - **Project URL:** `https://xxxxxxxx.supabase.co` වගේ එකක්
+   - **anon / publishable key:** `eyJ...` නැත්නම් `sb_publishable_...` වලින් පටන් ගන්න දිග key එක
+3. `js/config.js` file එක open කරලා මෙහෙම දාන්න:
+   ```js
+   window.PP_CONFIG = {
+     supabaseUrl: 'https://xxxxxxxx.supabase.co',
+     supabaseAnonKey: 'eyJ.....'
+   };
+   ```
+   ⚠️ **`service_role` / `secret` key එක නම් කවදාවත් මෙතනට දාන්න එපා.** ඒක දැම්මොත් ඕනෑම කෙනෙකුට ඔක්කොම data කියවන්න පුළුවන් වෙනවා.
+
+## 5. GitHub එකට upload කරන්න
+GitHub repo එකට ගිහින් **Add file → Upload files** ඔබලා, අලුත් zip එකේ තියෙන ඔක්කොම files upload කරලා **Commit** කරන්න. (`js/config.js` එකත් එක්ක. `js/cloud.js` කියන්නේ අලුත් file එකක්.)
+
+> Anon key එක public repo එකේ තිබ්බට කමක් නෑ. ආරක්ෂාව තියෙන්නේ Step 3 එකේ security rules වල. Login නොවුණු කෙනෙකුට කිසිම දෙයක් පේන්නේ නෑ.
+
+## 6. Login වෙන්න
+- **අප්පච්චි phone එකෙන්:** `…/appachchi.html` open කරලා **අප්පච්චිගේ account එකෙන්** login වෙන්න.
+- **ළමයින්ගේ tab එකෙන්:** `…/` open කරලා **ළමයින්ගේ account එකෙන්** login වෙන්න.
+- එක පාරක් login වුණාම ඊට පස්සේ ආයෙත් අහන්නේ නෑ. ✅
+
+## 7. Test කරන්න 🎉
+1. අප්පච්චි **🎁 Send to the kids** ඔබනවා.
+2. ටික වෙලාවකින් tab එකේ **"A new box from Appachchi is here!"** පේනවා. කොහා කෑ ගහනවා 🐦
+3. ළමයි කාඩ් කරනවා. හැම කාඩ් එකක්ම ඉවර කළාම **"📤 Sending to Appachchi…"** පේනවා.
+4. අප්පච්චිගේ page එකේ **📬 From the kids** කොටසේ ඔක්කොම පේනවා. ❤️ react කරන්න!
+
+---
+
+## අප්පච්චිගේ page එකේ අලුත් දේවල්
+- **⭐ Team stars:** දැනට තියෙන තරු ගාණ සහ ත්‍යාගයට තව කීයක් ඕනෙද කියන එක.
+- **🎉 Prize given — start again:** ත්‍යාගය දුන්නම තරු 0 කරලා අලුතෙන් පටන් ගන්න.
+- **📬 From the kids:** පෙට්ටියේ තත්ත්වය (📦 තවම open කරලා නෑ / 📖 open කළා / ✅ ඉවරයි), ළමයි එවපු දේවල්, සහ reactions.
+- **🔁 Send again:** පරණ පෙට්ටියක්ම ආයෙත් යවන්න. ("Reset" කරන්න ඕනේ වුණොත් මේක පාවිච්චි කරන්න.)
+- **🗑️ Delete:** පෙට්ටිය සහ ඒකට ළමයි එවපු ඔක්කොම මකනවා.
+
+## දැනගන්න ඕනේ දේවල්
+- **Free plan එකේ project pause වෙනවා:** සතියක් විතර කිසි පාවිච්චියක් නැත්නම් Supabase project එක pause කරනවා. හැමදාම පාවිච්චි කරනවා නම් ප්‍රශ්නයක් නෑ. Pause වුණොත් Supabase dashboard එකට ගිහින් **Restore project** ඔබන්න.
+- **Storage එක 1 GB යි:** ෆොටෝ app එකෙන්ම පොඩි කරලා තමයි upload කරන්නේ. Videos ලොකු නිසා, ගොඩක් video ආවොත් පරණ පෙට්ටි 🗑️ Delete කරන්න. එක video එකක් 50 MB ට අඩු වෙන්න ඕනේ (විනාඩියකට අඩු video).
+- **ළමයින්ගේ ෆොටෝ / voice:** මේවා save වෙන්නේ ඔයාගේ Supabase project එකේ, ඔයාගේ accounts දෙකට විතරක් බලන්න පුළුවන් private storage එකක.
+- **Password අමතක වුණොත්:** Supabase → **Authentication → Users** එකේ user එක ඔබලා password එක reset කරන්න.
+
+## ප්‍රශ්න ආවොත්
+| පේන දේ | කරන්න ඕනේ දේ |
+|---|---|
+| "This account is not in the family list yet" | Step 3 එකේ email දෙක හරිද බලලා SQL එක ආයෙත් Run කරන්න |
+| "Wrong e-mail or password" | Step 2 එකේ email / password එක හරිද, "Auto Confirm" tick කළාද බලන්න |
+| "Couldn't send 😕" | Internet එක check කරන්න. Supabase project එක pause වෙලාද බලන්න |
+| අලුත් පෙට්ටිය tab එකේ පේන්නේ නෑ | Tab එකේ page එක refresh කරන්න |
+| තාමත් WhatsApp link mode එකේ වැඩ කරනවා | `js/config.js` එකේ URL එක සහ key එක දාලා upload කළාද බලන්න |
