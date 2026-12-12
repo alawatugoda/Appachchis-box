@@ -282,15 +282,33 @@ body { background-image: radial-gradient(circle at 20% 10%, rgba(242,183,5,.10),
 .scene { width: 100%; display: block; user-select: none; -webkit-user-select: none; }
 .scene [data-act] { cursor: pointer; }
 .scene .actor, .scene .bobber, .scene .drum, .scene .leg, .scene .arm, .scene .spear, .scene .flame, .scene .rope,
-.scene .bell, .scene .trunk, .scene .bubble, .scene .tsticks, .scene .dstick, .scene .sbox, .scene .twinkle { transform-box: fill-box; }
+.scene .bell, .scene .trunk, .scene .tsticks, .scene .dstick, .scene .sbox, .scene .twinkle { transform-box: fill-box; }
 
 /* lanes */
 .scene .lane-left { animation: laneL 70s linear infinite; }
 .scene .lane-right { animation: laneR 60s linear infinite; animation-delay: -12s; }
-@keyframes laneL { from { transform: translateX(1200px); } to { transform: translateX(-1320px); } }
-@keyframes laneR { from { transform: translateX(-820px); } to { transform: translateX(1150px); } }
+/* each lane starts just off one edge and ends once its last walker is off the other (--lw = lane length) */
+@keyframes laneL { from { transform: translateX(1260px); } to { transform: translateX(calc(var(--lw, 1300px) * -1)); } }
+@keyframes laneR { from { transform: translateX(calc(var(--lw, 800px) * -1)); } to { transform: translateX(1120px); } }
 .scene .pace { animation: pace var(--d, 16s) ease-in-out infinite; }
 @keyframes pace { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--w, 60px)); } }
+/* the palace nilames: walk in, stand together for a moment (they greet), walk back */
+.scene .pace.meet { animation-name: meet; }
+@keyframes meet { 0%, 100% { transform: translateX(0); } 42%, 58% { transform: translateX(var(--w, 60px)); } }
+.scene .greet { display: none; }
+.scene .greeting .greet { display: inline; }
+.scene .greeting .side { display: none; }
+.scene .greeting .leg { animation: none !important; }
+.scene .facing .greet { display: none; }
+/* they turn round after the greeting, not in the middle of it */
+.scene .flip.meet { animation-name: faceRm; }
+.scene .flip.left.meet { animation-name: faceLm; }
+@keyframes faceRm { 0% { transform: scaleX(1); } 58% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+@keyframes faceLm { 0% { transform: scaleX(-1); } 58% { transform: scaleX(1); } 100% { transform: scaleX(-1); } }
+/* Appachchi behind the box, waving */
+.scene .dad .armR { animation: wavehand .9s ease-in-out infinite alternate; }
+@keyframes wavehand { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+.scene .dad { animation: sbob 1.8s ease-in-out infinite alternate; transform-box: fill-box; }
 
 /* walking, dancing */
 .scene .leg { transform-origin: 50% 0; }
@@ -323,14 +341,8 @@ body { background-image: radial-gradient(circle at 20% 10%, rgba(242,183,5,.10),
 @keyframes drumhit { 0% { transform: scale(1); } 15% { transform: scale(1.22) rotate(-6deg); } 35% { transform: scale(.92) rotate(5deg); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
 .scene .drum.hit .tsticks, .scene .drum.hit .dstick { animation: beat .1s ease-in-out 6 alternate; transform-origin: 50% 0; }
 
-/* bubbles */
-.scene .bubble { opacity: 0; transform-origin: 50% 100%; transition: opacity .25s, transform .25s; transform: scale(.6); }
-.scene .bow .bubble, .scene .laughing .bubble, .scene.has-box .sbox .bubble { opacity: 1; transform: scale(1); }
 
 /* reactions */
-.scene .f-laugh { display: none; }
-.scene .laughing .f-laugh { display: inline; }
-.scene .laughing .f-normal { display: none; }
 .scene .laughing > .bobber { animation: giggle .18s ease-in-out 10 alternate !important; }
 @keyframes giggle { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-6px) rotate(4deg); } }
 .scene .bow > .bobber { animation: bowdown 2.2s ease; transform-origin: 50% 100%; }
@@ -396,11 +408,11 @@ body { background-image: radial-gradient(circle at 20% 10%, rgba(242,183,5,.10),
 @keyframes wavebig { 25% { transform: rotate(-12deg); } 60% { transform: rotate(10deg); } }
 .scene .canopy { transform-box: fill-box; }
 
-/* Andare & Gamarala: turn to the front and laugh */
+/* walkers are side-on; touched or pointed at, they stop and turn to face you */
 .scene .front { display: none; }
-.scene .laughing .front { display: inline; }
-.scene .laughing .side { display: none; }
-.scene .laughing .leg { animation: none !important; }
+.scene .facing .front { display: inline; }
+.scene .facing .side { display: none; }
+.scene .facing .leg { animation: none !important; }
 /* the hewisi band */
 .scene .blowing > .bobber { animation: sway 2.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 .scene .drumming > .bobber { animation: sway 1.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
@@ -408,3 +420,60 @@ body { background-image: radial-gradient(circle at 20% 10%, rgba(242,183,5,.10),
 .scene .actor.hit > .bobber { animation: playhit .7s ease 2 !important; transform-origin: 50% 100%; }
 @keyframes playhit { 30% { transform: translateY(-8px) scale(1.04); } 60% { transform: translateY(0) scale(.98); } }
 .scene .actor.hit .arm { animation: beat .12s ease-in-out infinite alternate !important; transform-origin: 50% 0; }
+
+/* =================== friends walking across the activity pages, and the finale =================== */
+.stroll { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 35; pointer-events: none; }
+body.strolling main { padding-bottom: 170px; }
+body.celebrating main { padding-bottom: 260px; }
+.stroller { --fw: 98px; position: absolute; bottom: 0; left: 0; width: var(--fw); pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stroller svg { width: 100%; height: auto; display: block; overflow: visible; }
+.stroller .sflip { transform-origin: 50% 50%; }
+.stroller.toleft .sflip { transform: scaleX(-1); }
+.stroller .front { display: none; }
+.stroller.facing .front { display: inline; }
+.stroller.facing .side { display: none; }
+.stroller .leg, .stroller .spear { transform-box: fill-box; }
+.stroller .leg { transform-origin: 50% 0; animation: sleg .5s ease-in-out infinite alternate; }
+.stroller .legR { animation-direction: alternate-reverse; }
+.stroller .sbob { transform-origin: 50% 100%; animation: sbob .5s ease-in-out infinite alternate; }
+.stroller.facing .sbob, .stroller.arrived .sbob { animation: none; }
+.stroller.facing .leg, .stroller.arrived .leg { animation: none; }
+.stroller.drumming .arm { animation: beat .28s ease-in-out infinite alternate; }
+.stroller.drumming .armR { animation-delay: -.14s; }
+/* walking across */
+.stroller.walker.toright { animation: strollR linear forwards; }
+.stroller.walker.toleft { animation: strollL linear forwards; }
+@keyframes strollR { from { transform: translateX(calc(var(--fw) * -1 - 20px)); } to { transform: translateX(calc(100vw + 20px)); } }
+@keyframes strollL { from { transform: translateX(calc(100vw + 20px)); } to { transform: translateX(calc(var(--fw) * -1 - 20px)); } }
+.stroller.big { --fw: 270px; }
+.stroller.spin .sbob { animation: twirl2 1s ease; }
+/* greetings */
+.stroller.hop .sbob { animation: petjump .7s ease; }
+@keyframes petjump { 30% { transform: translateY(-30px) scale(1.06); } 60% { transform: translateY(0) scale(.97); } }
+.stroller.hit .sbob { animation: playhit .7s ease 2; }
+.stroller.hit .arm { animation: beat .12s ease-in-out infinite alternate; }
+.stroller.salute .spear { animation: spearhi 1.8s ease; }
+@keyframes spearhi { 0%, 100% { transform: none; } 20%, 75% { transform: translateY(-60px); } }
+.stroller.bow .sbob { animation: bowdown 2.2s ease; }
+.stroller.laughing .sbob { animation: giggle .18s ease-in-out 12 alternate; }
+/* the finale */
+.stroller.fin { animation: finin 3s ease-out both; }
+.stroller.fin.row-back { bottom: 96px; --fw: 84px; }
+.stroller.fin.row-front { --fw: 100px; z-index: 1; }
+@keyframes finin { from { transform: translateX(var(--from)); } to { transform: none; } }
+.stroller.fin.leaving { animation: finout 3.6s ease-in forwards; }
+@keyframes finout { from { transform: none; } to { transform: translateX(var(--from)); } }
+.stroller.fin.toleft.leaving .sflip { transform: none; }
+.stroller.fin.toright.leaving .sflip { transform: scaleX(-1); }
+.stroller.playing .sbob { animation: sway .5s ease-in-out infinite alternate; }
+.stroller.playing .arm { animation: beat .2s ease-in-out infinite alternate; }
+.stroller.spearup .spear { transform: translateY(-60px); transition: transform .4s; }
+.stroller.bowing .sbob { animation: bowdown 2.2s ease infinite; }
+.stroller.laughloop .sbob { animation: giggle .18s ease-in-out infinite alternate; }
+.fallbit.decor svg { animation-duration: 3.2s; filter: drop-shadow(0 2px 2px rgba(90,50,20,.25)); }
+@media (max-width: 620px) {
+  .stroller { --fw: 74px; }
+  .stroller.big { --fw: 200px; }
+  .stroller.fin.row-back { --fw: 62px; bottom: 64px; }
+  .stroller.fin.row-front { --fw: 72px; }
+}
