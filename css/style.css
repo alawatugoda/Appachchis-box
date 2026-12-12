@@ -1,16 +1,16 @@
 :root {
-  --bg: #fff6e9;
-  --ink: #2b2335;
-  --muted: #7a6f86;
-  --card: #ffffff;
-  --gift: #ff6b4a;
-  --gift-dark: #d94b2c;
-  --teal: #1fa595;
-  --teal-dark: #158276;
-  --sun: #ffc93c;
-  --line: #f0e2cf;
+  --bg: #fdf3e1;
+  --ink: #3a2418;
+  --muted: #8a6f5a;
+  --card: #fffdf8;
+  --gift: #b3261e;
+  --gift-dark: #7f1914;
+  --teal: #2e7d32;
+  --teal-dark: #1f5e23;
+  --sun: #f2b705;
+  --line: #efdcbc;
   --radius: 22px;
-  --shadow: 0 6px 0 rgba(43, 35, 53, .08), 0 14px 30px rgba(43, 35, 53, .08);
+  --shadow: 0 6px 0 rgba(90, 50, 20, .08), 0 14px 30px rgba(90, 50, 20, .10);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
 }
 * { box-sizing: border-box; }
@@ -163,3 +163,248 @@ label.lbl { display: block; font-weight: 700; margin: 12px 0 6px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+
+
+/* =================== Sri Lankan folk theme =================== */
+.band { height: 26px; background: var(--liyawela) repeat-x; background-size: auto 26px; position: sticky; top: 0; z-index: 30; box-shadow: 0 3px 8px rgba(0,0,0,.15); }
+body { background-image: radial-gradient(circle at 20% 10%, rgba(242,183,5,.10), transparent 40%), radial-gradient(circle at 85% 70%, rgba(179,38,30,.07), transparent 45%); }
+.panel { border-top: 5px solid var(--sun); }
+.panel.newbox { border-top-color: #ffe08a; background: linear-gradient(135deg, #c62828, #8e1b1b); }
+.ayubowan { font-size: 18px; color: var(--gift); font-weight: 800; letter-spacing: .5px; }
+.ayubowan .si { font-size: 22px; margin-right: 6px; }
+.hero .pettiya { width: 120px; display: block; margin: 0 auto; animation: float 3s ease-in-out infinite; cursor: pointer; }
+@keyframes float { 50% { transform: translateY(-6px); } }
+
+/* the lacquer box */
+.gift { font-size: 0; animation: none; filter: none; }
+.gift .pettiya { width: min(300px, 70vw); display: block; margin: 0 auto; animation: wobble 2.2s ease-in-out infinite; overflow: visible; filter: drop-shadow(0 14px 10px rgba(0,0,0,.12)); }
+.pettiya .lid { transform-box: fill-box; transform-origin: 0% 100%; transition: transform .7s cubic-bezier(.3,1.6,.5,1); }
+.pettiya .rays { transform-box: view-box; transform-origin: 120px 96px; opacity: 0; transform: scale(.3); transition: opacity .5s, transform .8s ease; }
+.gift.opening .pettiya { animation: none; }
+.gift.opening .lid { transform: translate(-14px, -64px) rotate(-24deg); }
+.gift.opening .rays { opacity: .9; transform: scale(1); animation: spin 6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg) scale(1); } }
+.gift.opening { animation: none; }
+.gift.knock .pettiya { animation: knock .45s ease; }
+@keyframes knock { 25% { transform: rotate(-6deg) scale(1.04); } 60% { transform: rotate(5deg); } }
+
+/* palm-leaf (ola) letter */
+.letter {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(120,80,30,.10) 33px 34px),
+    linear-gradient(180deg, #f3dfae, #e9cf91 55%, #e2c27f);
+  border: 0; border-radius: 30px / 18px; color: #4a2c12; padding: 30px 40px;
+  box-shadow: inset 0 0 0 2px rgba(140,90,30,.25), 0 10px 24px rgba(90,50,20,.18);
+  position: relative;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+}
+.letter::before, .letter::after {
+  content: ''; position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+  background: #7a4b1c; box-shadow: inset 0 2px 3px rgba(0,0,0,.4);
+}
+.letter::before { left: 14px; } .letter::after { right: 14px; }
+.from { color: #7a4b1c; }
+
+/* falling lotus petals & araliya flowers */
+.fallbit { position: fixed; top: -40px; pointer-events: none; z-index: 40; animation: petalfall linear forwards; }
+.fallbit svg { display: block; animation: twirl 2.4s ease-in-out infinite alternate; }
+@keyframes petalfall {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(var(--sway), 28vh); }
+  50% { transform: translate(calc(var(--sway) * -1), 55vh); }
+  75% { transform: translate(var(--sway), 82vh); }
+  100% { transform: translate(0, 112vh); }
+}
+@keyframes twirl { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
+
+/* perahera elephant */
+.parade { position: fixed; left: 0; bottom: 4px; width: 220px; border: 0; background: none; padding: 0; z-index: 35; cursor: pointer; animation: walk 13s linear forwards; }
+.parade.small { width: 150px; animation-duration: 16s; }
+.parade .ele { width: 100%; display: block; overflow: visible; }
+.parade .ele-body { animation: bob .7s ease-in-out infinite alternate; }
+.parade .leg { transform-box: fill-box; transform-origin: 50% 0; animation: step .7s ease-in-out infinite alternate; }
+.parade .l2, .parade .l3 { animation-delay: -.7s; }
+.parade .trunk { transform-box: fill-box; transform-origin: 30% 0; animation: swing 1.4s ease-in-out infinite alternate; }
+.parade.lift .trunk { animation: raise 1s ease; }
+@keyframes walk { from { transform: translateX(-240px); } to { transform: translateX(calc(100vw + 20px)); } }
+@keyframes bob { to { transform: translateY(-4px); } }
+@keyframes step { from { transform: rotate(9deg); } to { transform: rotate(-9deg); } }
+@keyframes swing { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+@keyframes raise { 40% { transform: rotate(-70deg); } 70% { transform: rotate(-70deg); } }
+
+/* oil lamps (pahan) for the prize progress */
+.lamps { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; }
+.pahana { width: 30px; height: 39px; overflow: visible; }
+.pahana .flame-g { display: none; transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.1s ease-in-out infinite alternate; }
+.pahana.lit .flame-g { display: inline; }
+.pahana.lit { filter: drop-shadow(0 0 6px rgba(255,170,0,.7)); cursor: pointer; }
+.pahana:nth-child(2n) .flame-g { animation-delay: -.5s; }
+.pahana:nth-child(3n) .flame-g { animation-duration: .8s; }
+@keyframes flicker { 0% { transform: scale(1, 1) rotate(-2deg); } 50% { transform: scale(.92, 1.08) rotate(2deg); } 100% { transform: scale(1.04, .95) rotate(-1deg); } }
+
+/* sound button */
+.audiobtn { position: fixed; top: 34px; right: 12px; z-index: 31; width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--sun); background: #fffdf8; font-size: 24px; cursor: pointer; box-shadow: var(--shadow); }
+
+/* little bounces */
+.boing { animation: boing .45s ease; }
+@keyframes boing { 30% { transform: scale(1.15) translateY(-6px); } 60% { transform: scale(.95); } }
+.who { border-color: var(--line); }
+.who.here { border-color: var(--teal); background: #eaf5e7; }
+.turn .face { border: 3px solid var(--sun); }
+.dots span.on { background: var(--gift); }
+.opt.right { border-color: var(--teal); background: #e3f3df; }
+.btn.teal { background: var(--teal); }
+.newbox .btn { color: var(--gift-dark); }
+.shelf button { background: #fffaf0; }
+
+/* cloud mode bits */
+.login { max-width: 460px; margin: 10px auto; }
+.sent { margin-top: 14px; border-top: 2px dashed var(--line); padding-top: 12px; }
+.sentitem { background: #fffaf0; border-radius: 16px; padding: 10px; }
+.said { font-size: 20px; font-weight: 700; color: var(--ink); }
+.reaction { margin-top: 8px; font-weight: 800; color: var(--gift); }
+.feedbox { border: 2px solid var(--line); border-radius: 18px; padding: 14px; background: #fffdf8; }
+.feedbox + .feedbox { margin-top: 14px; }
+.feedhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.feedrow { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.feedrow .who-mini { font-weight: 800; font-size: 15px; }
+.feedrow img { max-width: 100%; max-height: 240px; border-radius: 12px; display: block; }
+.feedrow audio, .feedrow video { margin-top: 0; }
+.reacts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.reacts button { font-size: 22px; border: 2px solid var(--line); background: #fff; border-radius: 12px; width: 44px; height: 40px; cursor: pointer; }
+.reacts button.sel { border-color: var(--gift); background: #fdecea; }
+.status { font-size: 14px; font-weight: 700; border-radius: 99px; padding: 4px 10px; background: #f4ead9; }
+.status.done { background: #e3f3df; color: var(--teal-dark); }
+.status.open { background: #fff3c4; }
+
+/* =================== Perahera village scene =================== */
+.scene-wrap { margin: 0 -18px 16px; border-bottom: 6px solid var(--sun); box-shadow: 0 8px 20px rgba(90,50,20,.15); }
+.scene { width: 100%; display: block; user-select: none; -webkit-user-select: none; }
+.scene [data-act] { cursor: pointer; }
+.scene .actor, .scene .bobber, .scene .drum, .scene .leg, .scene .arm, .scene .spear, .scene .flame, .scene .rope,
+.scene .bell, .scene .trunk, .scene .bubble, .scene .tsticks, .scene .dstick, .scene .sbox, .scene .twinkle { transform-box: fill-box; }
+
+/* lanes */
+.scene .lane-left { animation: laneL 70s linear infinite; }
+.scene .lane-right { animation: laneR 60s linear infinite; animation-delay: -12s; }
+@keyframes laneL { from { transform: translateX(1200px); } to { transform: translateX(-1320px); } }
+@keyframes laneR { from { transform: translateX(-820px); } to { transform: translateX(1150px); } }
+.scene .pace { animation: pace var(--d, 16s) ease-in-out infinite; }
+@keyframes pace { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--w, 60px)); } }
+
+/* walking, dancing */
+.scene .leg { transform-origin: 50% 0; }
+.scene .walking .legL, .scene .ele .l1, .scene .ele .l4 { animation: sleg .55s ease-in-out infinite alternate; }
+.scene .walking .legR, .scene .ele .l2, .scene .ele .l3 { animation: sleg .55s ease-in-out infinite alternate-reverse; }
+.scene .slow .legL, .scene .slow .legR { animation-duration: .9s; }
+@keyframes sleg { from { transform: rotate(9deg); } to { transform: rotate(-9deg); } }
+.scene .walking > .bobber, .scene .ele > .bobber { animation: sbob .55s ease-in-out infinite alternate; }
+@keyframes sbob { to { transform: translateY(-3px); } }
+.scene .serene > .bobber { animation: sbob 1.6s ease-in-out infinite alternate; }
+.scene .dancing > .bobber { animation: dance 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+.scene .dancing.d2 > .bobber { animation-delay: -.55s; }
+@keyframes dance { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-14px) rotate(-6deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-14px) rotate(6deg); } }
+.scene .drumming .arm { transform-origin: 50% 0; animation: beat .28s ease-in-out infinite alternate; }
+.scene .drumming .armR { animation-delay: -.14s; }
+@keyframes beat { to { transform: rotate(-12deg); } }
+.scene .flame { transform-origin: 50% 100%; animation: flicker .9s ease-in-out infinite alternate; }
+.scene .elight { animation: blink 1.2s ease-in-out infinite alternate; }
+@keyframes blink { from { opacity: .35; } to { opacity: 1; } }
+.scene .ele .trunk { transform-origin: 30% 0; animation: swing 1.6s ease-in-out infinite alternate; }
+.scene .twinkle { transform-origin: center; animation: tw 3s ease-in-out infinite; }
+@keyframes tw { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.scene.sparkle .twinkle { animation: tw .3s ease-in-out infinite; }
+.scene .rope { transform-origin: 0% 100%; }
+
+/* dancing drums */
+.scene .drum { transform-origin: 50% 100%; animation: drumdance 1.5s ease-in-out infinite; }
+@keyframes drumdance { 0%, 100% { transform: translateY(0) rotate(-7deg) scale(1.04, .95); } 25% { transform: translateY(-18px) rotate(0) scale(.97, 1.05); } 50% { transform: translateY(0) rotate(7deg) scale(1.04, .95); } 75% { transform: translateY(-18px) rotate(0) scale(.97, 1.05); } }
+.scene .drum.hit { animation: drumhit .7s ease; }
+@keyframes drumhit { 0% { transform: scale(1); } 15% { transform: scale(1.22) rotate(-6deg); } 35% { transform: scale(.92) rotate(5deg); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.scene .drum.hit .tsticks, .scene .drum.hit .dstick { animation: beat .1s ease-in-out 6 alternate; transform-origin: 50% 0; }
+
+/* bubbles */
+.scene .bubble { opacity: 0; transform-origin: 50% 100%; transition: opacity .25s, transform .25s; transform: scale(.6); }
+.scene .bow .bubble, .scene .laughing .bubble, .scene.has-box .sbox .bubble { opacity: 1; transform: scale(1); }
+
+/* reactions */
+.scene .f-laugh { display: none; }
+.scene .laughing .f-laugh { display: inline; }
+.scene .laughing .f-normal { display: none; }
+.scene .laughing > .bobber { animation: giggle .18s ease-in-out 10 alternate !important; }
+@keyframes giggle { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-6px) rotate(4deg); } }
+.scene .bow > .bobber { animation: bowdown 2.2s ease; transform-origin: 50% 100%; }
+@keyframes bowdown { 0%, 100% { transform: none; } 25%, 70% { transform: translateY(6px) scaleY(.94); } }
+.scene .salute .spear { animation: spearup 1.8s ease; }
+@keyframes spearup { 0%, 100% { transform: none; } 20%, 75% { transform: translateY(-26px); } }
+.scene .salute .armR { transform-origin: 50% 0; animation: armup 1.8s ease; }
+@keyframes armup { 0%, 100% { transform: none; } 20%, 75% { transform: rotate(-28deg); } }
+.scene .salute > .bobber { animation: stand 1.8s ease !important; }
+@keyframes stand { 0%, 100% { transform: none; } 20%, 75% { transform: translateY(-4px); } }
+.scene .lift .trunk { animation: raise 1.1s ease; }
+.scene .spin > .bobber { animation: twirl2 1s ease; transform-origin: 50% 100%; }
+@keyframes twirl2 { 0% { transform: scaleX(1); } 25% { transform: scaleX(-1) translateY(-20px); } 50% { transform: scaleX(1) translateY(-26px); } 75% { transform: scaleX(-1) translateY(-10px); } 100% { transform: scaleX(1); } }
+.scene .flare .flame { animation: flare .9s ease; }
+@keyframes flare { 40% { transform: scale(2.1); } }
+.scene .crack .rope { animation: crack .6s ease; }
+@keyframes crack { 30% { transform: rotate(-35deg); } 60% { transform: rotate(10deg); } }
+.scene .bell { transform-origin: 50% 0; }
+.scene .bell.ring { animation: ring 2.6s ease; }
+@keyframes ring { 10% { transform: rotate(22deg); } 25% { transform: rotate(-18deg); } 40% { transform: rotate(13deg); } 55% { transform: rotate(-9deg); } 70% { transform: rotate(5deg); } 85% { transform: rotate(-2deg); } }
+
+/* the box in the middle */
+.scene .boxglow { opacity: 0; transition: opacity .4s; }
+.scene.has-box .boxglow { opacity: 1; animation: glowpulse 1.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes glowpulse { 50% { transform: scale(1.05); opacity: .75; } }
+.scene.has-box .sbox .pettiya { animation: gentlebox 3.2s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+@keyframes gentlebox { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-1.5deg); } }
+.scene .sbox.knock .pettiya { animation: knock .45s ease; transform-origin: 50% 100%; transform-box: fill-box; }
+
+/* tap-to-start gate */
+.gate { position: fixed; inset: 0; z-index: 60; background: rgba(26, 35, 80, .55); display: grid; place-items: center; transition: opacity .6s; backdrop-filter: blur(1px); }
+.gate.gone { opacity: 0; pointer-events: none; }
+.gate-card { background: var(--card); border-radius: 28px; border-top: 8px solid var(--sun); padding: 26px 30px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); max-width: 90vw; }
+.gate-card .ayu { font-size: 38px; font-weight: 800; color: var(--gift); margin: 4px 0 14px; }
+.gate-card .btn { font-size: 24px; min-height: 72px; padding: 18px 34px; animation: float 1.6s ease-in-out infinite; }
+
+/* pahana icon used in place of stars */
+.pico { display: inline-block; vertical-align: -0.25em; }
+.pico svg { width: 1.1em; height: 1.43em; display: block; overflow: visible; filter: drop-shadow(0 0 4px rgba(255,170,0,.6)); }
+.pico.mid svg { width: 30px; height: 39px; }
+.pico.big svg { width: 46px; height: 60px; }
+.pico.huge svg { width: 84px; height: 109px; margin: 0 auto; }
+.starburst .pico { display: block; }
+.flystar { display: block; }
+.pico .flame-g { animation: flicker 1.1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.pico .flame-g { display: inline; }
+
+/* turning round when walking back and forth */
+.scene .flip { transform-box: fill-box; transform-origin: 50% 50%; animation: faceR var(--d, 16s) step-end infinite; }
+.scene .flip.left { animation-name: faceL; }
+.scene .pace > .flip { animation-duration: var(--d, 16s); }
+@keyframes faceR { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+@keyframes faceL { 0% { transform: scaleX(-1); } 50% { transform: scaleX(1); } 100% { transform: scaleX(-1); } }
+/* painted flowers in the sky */
+.scene .mflower { animation: mspin 30s linear infinite; }
+.scene .mflower:nth-of-type(2n) { animation-direction: reverse; animation-duration: 40s; }
+@keyframes mspin { to { transform: rotate(360deg); } }
+.scene.sparkle .mflower { animation-duration: 1.2s; }
+.scene .flag, .scene .sesath, .scene .kuda { transform-box: fill-box; transform-origin: 0% 100%; }
+.scene .flag { animation: flutter 1.4s ease-in-out infinite alternate; transform-origin: 0% 50%; }
+@keyframes flutter { from { transform: skewY(-4deg) scaleX(.95); } to { transform: skewY(4deg) scaleX(1.03); } }
+.scene .wave .flag, .scene .wave .sesath, .scene .wave .kuda { animation: wavebig 1.2s ease; transform-origin: 50% 100%; }
+@keyframes wavebig { 25% { transform: rotate(-12deg); } 60% { transform: rotate(10deg); } }
+.scene .canopy { transform-box: fill-box; }
+
+/* Andare & Gamarala: turn to the front and laugh */
+.scene .front { display: none; }
+.scene .laughing .front { display: inline; }
+.scene .laughing .side { display: none; }
+.scene .laughing .leg { animation: none !important; }
+/* the hewisi band */
+.scene .blowing > .bobber { animation: sway 2.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.scene .drumming > .bobber { animation: sway 1.8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(-2px); } }
+.scene .actor.hit > .bobber { animation: playhit .7s ease 2 !important; transform-origin: 50% 100%; }
+@keyframes playhit { 30% { transform: translateY(-8px) scale(1.04); } 60% { transform: translateY(0) scale(.98); } }
+.scene .actor.hit .arm { animation: beat .12s ease-in-out infinite alternate !important; transform-origin: 50% 0; }
