@@ -152,10 +152,13 @@
   }
 
   let toastTimer;
-  function toast(msg) {
+  // toast(text) or toast(text, iconName) — the icon is one of our own drawings from folk.js
+  function toast(msg, iconName) {
     const t = document.getElementById('toast');
     if (!t) return;
-    t.textContent = msg; t.hidden = false;
+    if (iconName && window.Folk && Folk.icon) t.replaceChildren(Folk.icon(iconName), ' ', msg);
+    else t.textContent = msg;
+    t.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
   }

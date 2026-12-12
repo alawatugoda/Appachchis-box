@@ -552,13 +552,13 @@
     return row;
   }
 
-  /* 🎵 / 🔔 / 🔇 button */
+  /* sound button: drum (music + sounds) / temple bell (sounds only) / quiet drum (off) */
   function audioButton() {
-    const labels = { all: '🎵', sfx: '🔔', off: '🔇' };
+    const labels = { all: 'soundAll', sfx: 'bell', off: 'soundOff' };   // our own drum / temple bell icons
     const titles = { all: 'Music and sounds on', sfx: 'Sounds only', off: 'Sound off' };
     const b = document.createElement('button');
     b.className = 'audiobtn';
-    const paint = () => { b.textContent = labels[Sound.mode]; b.title = titles[Sound.mode]; b.setAttribute('aria-label', titles[Sound.mode]); };
+    const paint = () => { b.replaceChildren(icon(labels[Sound.mode])); b.title = titles[Sound.mode]; b.setAttribute('aria-label', titles[Sound.mode]); };
     b.addEventListener('click', e => {
       e.stopPropagation();
       Sound.unlock();
@@ -584,6 +584,63 @@
   }
 
   /* a small lit pahana to use in place of a star */
+  /* =================== small icons in our own style (used instead of off-theme emoji) =================== */
+  const IK = 'stroke="#3a1f12" stroke-width="2.2" stroke-linejoin="round"';
+  const ICONS = {
+    // geta bera: the Kandyan drum, lying across
+    bera: `<path d="M8 16 Q24 11 40 16 L40 32 Q24 37 8 32Z" fill="#c62828" ${IK}/>
+      <path d="M11 17 L15 31 L19 16 L23 32 L27 16 L31 32 L35 16 L38 30" stroke="#fffaf0" stroke-width="1.8" fill="none"/>
+      <path d="M8 24 L40 24" stroke="#3a1f12" stroke-width="3"/><path d="M8 24 L40 24" stroke="#f2b705" stroke-width="1.4"/>
+      <ellipse cx="8" cy="24" rx="4" ry="8.5" fill="#fffaf0" ${IK}/><ellipse cx="40" cy="24" rx="4" ry="8.5" fill="#fffaf0" ${IK}/>`,
+    // our red-and-gold box with a lotus
+    pettiya: `<rect x="7" y="18" width="34" height="22" rx="3" fill="#9b1c1c" ${IK}/>
+      <path d="M7 22 L41 22 M7 36 L41 36" stroke="#f2b705" stroke-width="2"/>
+      <rect x="5" y="11" width="38" height="9" rx="3" fill="#c62828" ${IK}/><path d="M8 15.5 L40 15.5" stroke="#f2b705" stroke-width="1.6"/>
+      <circle cx="24" cy="9" r="2.6" fill="#f2b705" stroke="#3a1f12" stroke-width="1.4"/>
+      ${[-40, -20, 0, 20, 40].map(a => `<ellipse cx="24" cy="25" rx="2.3" ry="5" fill="#f2a7b0" stroke="#e5739d" stroke-width=".8" transform="rotate(${a} 24 30)"/>`).join('')}`,
+    // music + sounds on: the drum with two little notes
+    soundAll: `<g transform="translate(-2 6) scale(.85)"><path d="M8 16 Q24 11 40 16 L40 32 Q24 37 8 32Z" fill="#c62828" ${IK}/>
+      <path d="M11 17 L15 31 L19 16 L23 32 L27 16 L31 32 L35 16 L38 30" stroke="#fffaf0" stroke-width="1.8" fill="none"/>
+      <ellipse cx="8" cy="24" rx="4" ry="8.5" fill="#fffaf0" ${IK}/><ellipse cx="40" cy="24" rx="4" ry="8.5" fill="#fffaf0" ${IK}/></g>
+      <path d="M38 4 L38 13" stroke="#3a1f12" stroke-width="2"/><ellipse cx="35.5" cy="13.5" rx="3" ry="2.3" fill="#3a1f12"/>
+      <path d="M45 7 L45 14" stroke="#3a1f12" stroke-width="2"/><ellipse cx="42.8" cy="14.5" rx="2.6" ry="2" fill="#3a1f12"/>`,
+    // sounds only: the temple bell
+    bell: `<path d="M10 8 L38 8" stroke="#8b4a1c" stroke-width="4" stroke-linecap="round"/><path d="M24 8 L24 13" stroke="#3a1f12" stroke-width="2"/>
+      <path d="M13 36 Q13 13 24 13 Q35 13 35 36Z" fill="#f2b705" ${IK}/><path d="M11 36 L37 36" stroke="#3a1f12" stroke-width="3" stroke-linecap="round"/>
+      <path d="M16 28 L32 28" stroke="#d99a00" stroke-width="2"/><circle cx="24" cy="40" r="3" fill="#b8860b" stroke="#3a1f12" stroke-width="1.4"/>`,
+    // sound off: a quiet grey drum with a red line across
+    soundOff: `<g opacity=".55"><path d="M8 16 Q24 11 40 16 L40 32 Q24 37 8 32Z" fill="#9e9e9e" ${IK}/>
+      <ellipse cx="8" cy="24" rx="4" ry="8.5" fill="#eeeeee" ${IK}/><ellipse cx="40" cy="24" rx="4" ry="8.5" fill="#eeeeee" ${IK}/></g>
+      <path d="M8 40 L40 8" stroke="#c62828" stroke-width="4" stroke-linecap="round"/>`,
+    // the prize: a golden lotus
+    lotus: `<path d="M6 34 Q24 44 42 34" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/>
+      ${[-58, -30, 0, 30, 58].map(a => `<ellipse cx="24" cy="18" rx="5.5" ry="13" fill="#f2b705" stroke="#b8860b" stroke-width="1.5" transform="rotate(${a} 24 33)"/>`).join('')}
+      <ellipse cx="24" cy="20" rx="3.4" ry="9" fill="#ffe082" stroke="#b8860b" stroke-width="1.2"/>`,
+    // celebration: an araliya flower with a few sparkles
+    araliya: `${[0, 72, 144, 216, 288].map(a => `<path d="M24 24 C17 17 18 7 24 6 C30 7 31 17 24 24Z" fill="#fffaf0" stroke="#3a1f12" stroke-width="1.6" transform="rotate(${a} 24 24)"/>`).join('')}
+      <circle cx="24" cy="24" r="5" fill="#f2b705"/><path d="M6 8 L8 12 M42 8 L40 12 M4 30 L8 30 M44 30 L40 30" stroke="#d99a00" stroke-width="2.4" stroke-linecap="round"/>`,
+    // a letter: an ola (palm) leaf with lines of writing and a red thread
+    ola: `<path d="M4 17 Q24 13 44 17 L44 31 Q24 35 4 31Z" fill="#e8cf96" ${IK}/>
+      <path d="M9 21 Q14 19 19 21 T29 21 T39 21 M9 25 Q14 23 19 25 T29 25 T39 25 M9 29 Q14 27 19 29 T29 29" stroke="#6d3a1a" stroke-width="1.3" fill="none"/>
+      <circle cx="24" cy="24" r="1.8" fill="#fffaf0" stroke="#3a1f12" stroke-width="1"/><path d="M24 25 Q22 34 16 40 M24 25 Q27 34 33 39" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+    // the round red post box seen on Sri Lankan streets
+    postbox: `<path d="M13 18 Q13 6 24 6 Q35 6 35 18 L35 42 L13 42Z" fill="#c62828" ${IK}/>
+      <path d="M11 18 L37 18" stroke="#3a1f12" stroke-width="3" stroke-linecap="round"/><rect x="17" y="22" width="14" height="3.4" rx="1.6" fill="#3a1f12"/>
+      <rect x="18" y="29" width="12" height="7" rx="1.5" fill="#f2b705" stroke="#3a1f12" stroke-width="1.2"/><path d="M11 42 L37 42" stroke="#3a1f12" stroke-width="3.4" stroke-linecap="round"/>`,
+    // home: a village house with a tiled roof
+    house: `<path d="M4 22 L24 8 L44 22" fill="#b5532a" ${IK}/><path d="M4 22 L24 8 L44 22 L40 24 L24 13 L8 24Z" fill="#b5532a" ${IK}/>
+      <path d="M12 20 L36 20" stroke="#8b3a1a" stroke-width="1.4"/><rect x="10" y="23" width="28" height="17" fill="#fffaf0" ${IK}/>
+      <path d="M20 40 L20 30 Q24 27 28 30 L28 40" fill="#8b4a1c" ${IK}/><rect x="13" y="27" width="5" height="5" fill="#6d3a1a"/><rect x="30" y="27" width="5" height="5" fill="#6d3a1a"/>`
+  };
+  // our own constant drawings, so innerHTML is safe here
+  function icon(name, cls) {
+    const s = document.createElement('span');
+    s.className = 'fico' + (cls ? ' ' + cls : '');
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = `<svg viewBox="0 0 48 48">${ICONS[name] || ''}</svg>`;
+    return s;
+  }
+
   function lampIcon(cls) {
     const s = document.createElement('span');
     s.className = 'pico' + (cls ? ' ' + cls : '');
@@ -592,5 +649,5 @@
     return s;
   }
 
-  g.Folk = { SVG, Sound, applyTheme, petals, bounce, parade, lamps, lampIcon, audioButton, armAudio };
+  g.Folk = { SVG, Sound, applyTheme, petals, bounce, parade, lamps, lampIcon, icon, ICONS, audioButton, armAudio };
 })(window);

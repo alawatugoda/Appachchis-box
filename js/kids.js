@@ -36,7 +36,7 @@
       cloud.ready = true;
       if (!$('home').hidden) {
         renderHome();
-        if (!first && current && current.row !== hadBox) { S.koha(); Folk.petals(25); toast('🎁 A new box from Appachchi!'); }
+        if (!first && current && current.row !== hadBox) { S.koha(); Folk.petals(25); toast('A new box from Appachchi!', 'pettiya'); }
       }
     } catch (e) {
       toast('No internet? Trying again soon… 📶');
@@ -80,7 +80,7 @@
 
     if (h.current) {
       body.append(el('div', { class: 'panel newbox stack' },
-        el('div', { class: 'giftmini', style: 'font-size:64px' }, '🎁'),
+        el('div', { class: 'giftmini' }, Folk.icon('pettiya', 'huge')),
         el('h2', {}, 'A new box from Appachchi is here!'),
         el('button', { class: 'btn', onclick: () => startBox(h.current, false) }, "Let's open it! ➜")
       ));
@@ -95,10 +95,10 @@
       const lit = Math.min(total, Math.floor(h.stars / h.reward.s * total));
       const left = h.reward.s - h.stars;
       starStat.append(
-        el('div', { style: 'margin-top:8px;font-weight:700' }, '🎁 ' + h.reward.x),
+        el('div', { style: 'margin-top:8px;font-weight:700' }, Folk.icon('lotus'), ' ' + h.reward.x),
         Folk.lamps(total, lit),
         el('div', { class: 'muted', style: 'margin-top:6px' },
-          left <= 0 ? '🎉 You won the prize! Tell Appachchi!' : left + (left === 1 ? ' more pahana to light!' : ' more pahan to light!'))
+          left <= 0 ? [Folk.icon('araliya'), ' You won the prize! Tell Appachchi!'] : left + (left === 1 ? ' more pahana to light!' : ' more pahan to light!'))
       );
     }
     stats.append(starStat);
@@ -112,7 +112,7 @@
 
     if (!h.current) {
       body.append(el('div', { class: 'panel center' },
-        el('div', { style: 'font-size:56px' }, '📭'),
+        el('div', {}, Folk.icon('postbox', 'huge')),
         el('p', { style: 'font-size:20px;font-weight:700;margin:6px 0' }, "Today's box hasn't arrived yet."),
         el('p', { class: 'muted', style: 'margin:0' }, CLOUD ? "When Appachchi sends it, it will pop up right here!" : 'Appachchi will send a link on WhatsApp. Just tap it!')
       ));
@@ -135,7 +135,7 @@
       const shelf = el('div', { class: 'shelf' });
       h.shelf.forEach(entry => {
         shelf.append(el('button', { onclick: () => startBox(entry.box, true) },
-          el('div', { class: 'em' }, '📦'),
+          el('div', { class: 'em' }, Folk.icon('pettiya', 'mid')),
           el('div', { style: 'font-weight:700' }, PP.prettyDate(entry.box.d)),
           el('div', { class: 'muted', style: 'font-size:14px' }, Folk.lampIcon(), ' ' + (entry.earned || 0))));
       });
@@ -157,7 +157,7 @@
       const b = await PP.decodeBox(code);
       history.replaceState(null, '', location.pathname + location.search);
       if (state.done[b.id]) {
-        toast("You already opened this box. Let's look again! 📦");
+        toast("You already opened this box. Let's look again!", 'pettiya');
         startBox(b, true);
         return;
       }
@@ -210,12 +210,12 @@
     const sec = $('msg');
     setTimeout(() => S.koha(), 250);
     sec.replaceChildren(
-      el('h1', { class: 'center' }, review ? '📦 Box from ' + PP.prettyDate(box.d) : '💌 A message from Appachchi'),
+      el('h1', { class: 'center' }, review ? [Folk.icon('pettiya'), ' Box from ' + PP.prettyDate(box.d)] : [Folk.icon('ola'), ' A message from Appachchi']),
       el('div', { class: 'letter', style: 'margin-top:14px' }, box.m || 'Love you, my little ones! 💕', el('div', { class: 'from' }, '— Appachchi')),
       el('p', { class: 'muted center' }, box.k[0].n + ', read this out loud for everyone 📖'),
       el('div', { class: 'row center', style: 'margin-top:18px' },
         el('button', { class: 'btn', onclick: () => { step = 0; show('card'); renderCard(); } }, review ? "Let's see the cards ➜" : "Let's start! ➜"),
-        review ? el('button', { class: 'btn ghost', onclick: goHome }, '🏠 Home') : null)
+        review ? el('button', { class: 'btn ghost', onclick: goHome }, Folk.icon('house'), ' Home') : null)
     );
   }
 
@@ -268,7 +268,7 @@
     const keep = before ? el('button', { class: 'btn', onclick: nextStep }, step < 3 ? 'Keep it, next ➜' : 'Keep it, finish ➜') : null;
     const nav = review
       ? el('div', { class: 'row center' }, back,
-          el('button', { class: 'btn', onclick: nextStep }, step < 3 ? 'Next card ➜' : 'Done 🏠'))
+          el('button', { class: 'btn', onclick: nextStep }, step < 3 ? 'Next card ➜' : ['Done ', Folk.icon('house')]))
       : el('div', { class: 'stack' },
           before ? el('p', { class: 'center muted', style: 'margin:0' }, '✅ You already did this one! Keep it, or do it again.') : null,
           el('div', { class: 'row center' }, back, keep, doneBtn),
@@ -476,7 +476,7 @@
         tries++;
         if (i === card.a) {
           solved = true; b.classList.add('right'); S.correct(); confetti(18);
-          toast(tries === 1 ? '🎉 Correct! A bonus pahana! 🪔' : '🎉 Correct!');
+          toast(tries === 1 ? 'Correct! A bonus pahana! 🪔' : 'Correct!', 'araliya');
           onReady(true);
         } else {
           b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); S.wrong();
@@ -552,8 +552,8 @@
       lampRow = Folk.lamps(total, Math.min(total, Math.floor(h.stars / h.reward.s * total)));
       lampRow.style.justifyContent = 'center';
       rewardLine = left <= 0
-        ? el('p', { class: 'center', style: 'font-size:22px;font-weight:800' }, '🏆 Prize won: ' + h.reward.x + '!')
-        : el('p', { class: 'center muted' }, '🎁 ' + h.reward.x + ' — ' + left + (left === 1 ? ' more pahana to light' : ' more pahan to light'));
+        ? el('p', { class: 'center', style: 'font-size:22px;font-weight:800' }, Folk.icon('lotus', 'mid'), ' Prize won: ' + h.reward.x + '!')
+        : el('p', { class: 'center muted' }, Folk.icon('lotus'), ' ' + h.reward.x + ' — ' + left + (left === 1 ? ' more pahana to light' : ' more pahan to light'));
     }
 
     sec.replaceChildren(
@@ -563,14 +563,14 @@
         el('p', { class: 'center', style: 'font-size:20px' }, 'Great job, team! You have lit ' + h.stars + (h.stars === 1 ? ' pahana.' : ' pahan.')),
         rewardLine, lampRow,
         useCloud
-          ? el('h2', { class: 'center', style: 'margin-top:22px' }, '💌 Appachchi can see everything now!')
-          : el('h2', { class: 'center', style: 'margin-top:22px' }, "💌 Let's send it to Appachchi"),
+          ? el('h2', { class: 'center', style: 'margin-top:22px' }, Folk.icon('ola'), ' Appachchi can see everything now!')
+          : el('h2', { class: 'center', style: 'margin-top:22px' }, Folk.icon('ola'), " Let's send it to Appachchi"),
         el('p', { class: 'center muted', style: 'margin:0' }, 'If you like, record a little video message for Appachchi together!'),
         el('div', { class: 'row center' }, vBtn), vInput, vPrev, vStatus,
         useCloud ? null : el('div', { class: 'row center' },
           el('button', { class: 'btn teal', onclick: () => shareAll(files) }, '📤 Send to Appachchi')),
         files,
-        el('div', { class: 'row center' }, el('button', { class: 'btn ghost', onclick: goHome }, '🏠 Home'))
+        el('div', { class: 'row center' }, el('button', { class: 'btn ghost', onclick: goHome }, Folk.icon('house'), ' Home'))
       ));
   }
 
@@ -602,10 +602,10 @@
       try {
         if (out.length && navigator.canShare && navigator.canShare({ files: out })) {
           await navigator.share({ files: out, text });
-          toast('Sent! 💌');
+          toast('Sent!', 'ola');
           return;
         }
-        if (!out.length) { await navigator.share({ text }); toast('Sent! 💌'); return; }
+        if (!out.length) { await navigator.share({ text }); toast('Sent!', 'ola'); return; }
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
@@ -627,12 +627,13 @@
     if (m) openCode(m[1]); else goHome();
   }
   Folk.applyTheme();
+  $('gateBtn').prepend(Folk.icon('bera', 'mid'), ' ');
   $('gift').innerHTML = Folk.SVG.pettiya();
   const scene = Scene.mount($('scene'), {
     onBox() {
       const h = H();
       if (h.current) { startBox(h.current, false); return; }
-      S.dum(); toast(CLOUD ? "No new box yet. Appachchi's next box will pop up here! 🎁" : "No new box yet. Tap Appachchi's WhatsApp link when it comes! 🎁");
+      S.dum(); toast(CLOUD ? "No new box yet. Appachchi's next box will pop up here!" : "No new box yet. Tap Appachchi's WhatsApp link when it comes!", 'pettiya');
     }
   });
   Folk.audioButton();
@@ -652,7 +653,7 @@
     show('home'); renderHome();
     Cloud.ensureLogin($('homeBody'), {
       title: "🔓 Log in to Appachchi's Box",
-      hint: 'Type the e-mail and password for this tab. You only need to do this once.',
+      hint: 'Ask Amma to type the e-mail and password for this tab. You only need to do this once.',
       role: 'kids',
       wrongRole: "This is Appachchi's account. Please use the kids' account on this tab."
     }).then(() => {

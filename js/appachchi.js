@@ -58,7 +58,7 @@
     const pick = el('select', { onchange: e => { if (e.target.value !== '') { ta.value = s.msg = window.PP_MESSAGES[+e.target.value]; persist(); e.target.value = ''; } } },
       el('option', { value: '' }, '💡 Pick a ready-made message...'),
       window.PP_MESSAGES.map((m, i) => el('option', { value: i }, m.slice(0, 50) + '…')));
-    return el('div', { class: 'panel' }, el('h2', {}, "💌 Appachchi's message"), ta, el('div', { style: 'height:10px' }), pick,
+    return el('div', { class: 'panel' }, el('h2', {}, Folk.icon('ola'), " Appachchi's message"), ta, el('div', { style: 'height:10px' }), pick,
       el('p', { class: 'muted', style: 'margin-bottom:0' }, '🎙️ Want to add a voice or video message? Send it separately on WhatsApp along with the link.'));
   }
 
@@ -124,7 +124,7 @@
     rs.value = s.reward.s || '';
     const md = el('input', { type: 'date', oninput: e => { s.md = e.target.value; persist(); } });
     md.value = s.md || '';
-    return el('div', { class: 'panel' }, el('h2', {}, '🏆 Prize & meeting day'),
+    return el('div', { class: 'panel' }, el('h2', {}, Folk.icon('lotus'), ' Prize & meeting day'),
       el('p', { class: 'muted', style: 'margin-top:0' }, "Leave empty if you don't need them. Each finished card lights a pahana 🪔 for the kids."),
       el('label', { class: 'lbl' }, 'Prize (a real-world treat)'), rx,
       el('div', { class: 'two' },
@@ -135,7 +135,7 @@
   /* ---------- 5. build & send ---------- */
   function sendPanel() {
     const out = el('div', { class: 'out stack', hidden: true });
-    const make = el('button', { class: 'btn wide', onclick: build }, CLOUD ? '🎁 Send to the kids' : '🎁 Make the box');
+    const make = el('button', { class: 'btn wide', onclick: build }, Folk.icon('pettiya'), CLOUD ? ' Send to the kids' : ' Make the box');
 
     async function build() {
       const cards = s.slots.concat([s.team]);
@@ -183,7 +183,7 @@
         } catch (e) {
           toast("Couldn't send 😕 " + (e.message || 'Check the internet'));
         }
-        make.disabled = false; make.textContent = '🎁 Send to the kids';
+        make.disabled = false; make.replaceChildren(Folk.icon('pettiya'), ' Send to the kids');
         return;
       }
       let code;
@@ -230,7 +230,7 @@
       renderStars(fam);
       renderFeed(boxes, reps, urls);
     } catch (e) {
-      fill(feedPanel, el('h2', {}, '📬 From the kids'), el('p', { class: 'muted' }, "Couldn't load 📶 " + (e.message || '')));
+      fill(feedPanel, el('h2', {}, Folk.icon('postbox'), ' From the kids'), el('p', { class: 'muted' }, "Couldn't load 📶 " + (e.message || '')));
     }
   }
 
@@ -238,13 +238,13 @@
     const r = fam.reward && fam.reward.x ? fam.reward : null;
     fill(starsPanel, 
       el('h2', {}, Folk.lampIcon('mid'), ' Team pahan: ' + fam.stars),
-      r ? el('p', { style: 'margin:0' }, '🎁 ' + r.x + ' — ' + (fam.stars >= r.s ? '🎉 They reached it!' : (r.s - fam.stars) + ' more pahan to go')) : el('p', { class: 'muted', style: 'margin:0' }, 'No prize set. Add one below when you send a box.'),
+      r ? el('p', { style: 'margin:0' }, Folk.icon('lotus'), ' ' + r.x + ' — ', fam.stars >= r.s ? [Folk.icon('araliya'), ' They reached it!'] : (r.s - fam.stars) + ' more pahan to go') : el('p', { class: 'muted', style: 'margin:0' }, 'No prize set. Add one below when you send a box.'),
       fam.meet ? el('p', { class: 'muted', style: 'margin:6px 0 0' }, '✈️ Meeting day: ' + fam.meet) : null,
       el('div', { class: 'row', style: 'margin-top:12px' },
         el('button', { class: 'btn ghost small', onclick: async () => {
           if (!confirm('Prize given? This puts out all the pahan (back to 0) and clears the prize.')) return;
-          try { await Cloud.setFamily({ stars: 0, reward: null }); toast('Pahan reset 🎉'); loadFeed(); } catch (e) { toast(e.message); }
-        } }, '🎉 Prize given — start again'),
+          try { await Cloud.setFamily({ stars: 0, reward: null }); toast('Pahan reset', 'araliya'); loadFeed(); } catch (e) { toast(e.message); }
+        } }, Folk.icon('araliya'), ' Prize given — start again'),
         fam.meet ? el('button', { class: 'btn ghost small', onclick: async () => {
           try { await Cloud.setFamily({ meet: null }); loadFeed(); } catch (e) { toast(e.message); }
         } }, '✈️ Clear meeting day') : null)
@@ -255,7 +255,7 @@
     const items = boxes.map(b => {
       const mine = reps.filter(r => r.box_id === b.row);
       const status = b.finishedAt ? el('span', { class: 'status done' }, '✅ Done  +' + b.earned + ' ', Folk.lampIcon())
-        : b.openedAt ? el('span', { class: 'status open' }, '📖 Opened') : el('span', { class: 'status' }, '📦 Not opened yet');
+        : b.openedAt ? el('span', { class: 'status open' }, '📖 Opened') : el('span', { class: 'status' }, Folk.icon('pettiya'), ' Not opened yet');
       const rows = mine.map(r => {
         const url = r.file_path && urls[r.file_path];
         let main;
@@ -276,7 +276,7 @@
         return el('div', { class: 'feedrow' }, el('div', { class: 'who-mini' }, SLOT_NAME(r.slot)), el('div', {}, main, reacts));
       });
       return el('div', { class: 'feedbox' },
-        el('div', { class: 'feedhead' }, el('strong', {}, '📦 ' + PP.prettyDate(b.d)), status),
+        el('div', { class: 'feedhead' }, el('strong', {}, Folk.icon('pettiya'), ' ' + PP.prettyDate(b.d)), status),
         el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, (b.m || '').slice(0, 90) + ((b.m || '').length > 90 ? '…' : '')),
         rows.length ? rows : el('p', { class: 'muted', style: 'margin:8px 0 0' }, b.openedAt ? 'Nothing sent yet…' : 'Waiting for the kids 🙂'),
         el('div', { class: 'row', style: 'margin-top:10px' },
@@ -289,10 +289,10 @@
             try { await Cloud.deleteBox(b.row); toast('Deleted'); loadFeed(); } catch (e) { toast(e.message); }
           } }, '🗑️ Delete')));
     });
-    fill(feedPanel, el('div', { class: 'feedhead' }, el('h2', { style: 'margin:0' }, '📬 From the kids'),
+    fill(feedPanel, el('div', { class: 'feedhead' }, el('h2', { style: 'margin:0' }, Folk.icon('postbox'), ' From the kids'),
       el('button', { class: 'btn ghost small', onclick: loadFeed }, '🔄')),
       el('div', { style: 'height:10px' }),
-      items.length ? items : el('p', { class: 'muted' }, 'No boxes yet. Make the first one below! 🎁'));
+      items.length ? items : el('p', { class: 'muted' }, 'No boxes yet. Make the first one below!'));
   }
 
   Folk.applyTheme();
