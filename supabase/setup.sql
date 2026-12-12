@@ -87,6 +87,15 @@ drop policy if exists "family: appachchi edits"  on public.family;
 create policy "family: family reads"    on public.family for select to authenticated using (public.my_role() is not null);
 create policy "family: appachchi edits" on public.family for update to authenticated using (public.my_role() = 'appachchi') with check (public.my_role() = 'appachchi');
 
+-- ---------- table access for logged-in accounts ----------
+-- Newer Supabase projects do not give the app access to new tables by itself.
+-- Row level security above still decides what each family account may do; logged-out visitors get nothing.
+grant usage on schema public to authenticated;
+grant select on public.members to authenticated;
+grant select, insert, update, delete on public.boxes to authenticated;
+grant select, insert, update, delete on public.replies to authenticated;
+grant select, update on public.family to authenticated;
+
 -- ---------- actions the kids' tab may do ----------
 -- mark a box as opened
 create or replace function public.open_box(p_box uuid)
