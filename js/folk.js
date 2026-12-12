@@ -422,6 +422,52 @@
         hiss(t, 1800, 0.12, 0.05);
         [[1, 0.35, 3.2], [2.0, 0.12, 2.2], [2.76, 0.12, 1.6], [4.1, 0.06, 1.0], [5.4, 0.04, 0.7]].forEach(([m, v, d]) => tone(t, 220 * m, 'sine', v, d));
       },
+      meow() {
+        // Balal Rala: a soft "mi-aow", a gliding voice through two mouth-shape filters
+        if (!can()) return;
+        const t = now(), o = ctx.createOscillator(), out = ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.18);
+        o.frequency.exponentialRampToValueAtTime(600, t + 0.55);
+        const f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter();
+        f1.type = 'bandpass'; f1.Q.value = 5; f1.frequency.setValueAtTime(700, t); f1.frequency.linearRampToValueAtTime(1500, t + 0.2); f1.frequency.linearRampToValueAtTime(800, t + 0.55);
+        f2.type = 'bandpass'; f2.Q.value = 7; f2.frequency.setValueAtTime(2200, t); f2.frequency.linearRampToValueAtTime(3000, t + 0.25);
+        o.connect(f1).connect(out); o.connect(f2).connect(out);
+        out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.5, t + 0.06);
+        out.gain.setValueAtTime(0.5, t + 0.35); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+        out.connect(sfx); o.start(t); o.stop(t + 0.65);
+      },
+      laugh() {
+        // a happy "ha-ha-ha-ha": short voiced bursts through an "aa" vowel
+        if (!can()) return;
+        for (let i = 0; i < 5; i++) {
+          const t = now() + i * 0.15, o = ctx.createOscillator(), out = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(240 - i * 10, t); o.frequency.exponentialRampToValueAtTime(200 - i * 10, t + 0.1);
+          [[800, 6, 1], [1250, 8, 0.6]].forEach(([fq, q, a]) => {
+            const bp = ctx.createBiquadFilter(), ga = ctx.createGain();
+            bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = q; ga.gain.value = a;
+            o.connect(bp).connect(ga).connect(out);
+          });
+          out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.6, t + 0.015); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+          out.connect(sfx); o.start(t); o.stop(t + 0.13);
+          hiss(t, 1500, 0.12, 0.04);
+        }
+      },
+      woof() {
+        // Balu Rala: two friendly little barks
+        if (!can()) return;
+        [0, 0.26].forEach((d, i) => {
+          const t = now() + d, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), out = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(260 - i * 20, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.14);
+          f.type = 'lowpass'; f.frequency.setValueAtTime(1600, t); f.frequency.exponentialRampToValueAtTime(500, t + 0.15); f.Q.value = 3;
+          o.connect(f).connect(out);
+          out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.7, t + 0.012); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+          out.connect(sfx); o.start(t); o.stop(t + 0.2);
+          hiss(t, 900, 0.25, 0.06);
+        });
+      },
       whip() { if (can()) { hiss(now(), 4200, 0.7, 0.06); hiss(now() + 0.05, 2500, 0.3, 0.05); } },
       trumpet() {
         // the elephant's trumpet: a rough, rising call through the trunk

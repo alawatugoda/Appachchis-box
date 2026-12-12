@@ -45,7 +45,11 @@
 
   const SCREENS = ['home', 'closed', 'msg', 'card', 'end'];
   const $ = id => document.getElementById(id);
-  function show(id) { SCREENS.forEach(s => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  function show(id) {
+    SCREENS.forEach(s => { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+    if (window.Stroll) Stroll.screen(id);   // friends walk across the page while the kids do their cards
+  }
 
   let box = null;        // the box being opened
   let review = false;    // reopening a finished box: no stars
@@ -250,22 +254,31 @@
           return;
         }
       }
+      r.gain = (isTeam ? 2 : 1) + (r.bonus ? 1 : 0);
       responses[step] = r;
-      const gain = (isTeam ? 2 : 1) + (r.bonus ? 1 : 0);
-      earned += gain;
+      // count each card once, even if it was done again after going back
+      earned = responses.reduce((n, x) => n + ((x && x.gain) || 0), 0);
       flyStar(doneBtn); S.star();
       setTimeout(nextStep, 500);
     };
 
+    // going back: a card that was already done can be kept as it is, or done again
+    const back = step > 0 ? el('button', { class: 'btn ghost', onclick: prevStep }, '⬅ Back') : null;
+    const before = !review && responses[step] && responses[step].kind !== 'skip';
+    const keep = before ? el('button', { class: 'btn', onclick: nextStep }, step < 3 ? 'Keep it, next ➜' : 'Keep it, finish ➜') : null;
     const nav = review
-      ? el('div', { class: 'row center' },
+      ? el('div', { class: 'row center' }, back,
           el('button', { class: 'btn', onclick: nextStep }, step < 3 ? 'Next card ➜' : 'Done 🏠'))
-      : el('div', { class: 'row center' }, doneBtn,
-          el('button', { class: 'linkbtn', onclick: () => {
-            responses[step] = { kind: 'skip' };
-            if (CLOUD && box.row) Cloud.saveReply(box.row, step, { kind: 'skip' }).catch(() => {});
+      : el('div', { class: 'stack' },
+          before ? el('p', { class: 'center muted', style: 'margin:0' }, '✅ You already did this one! Keep it, or do it again.') : null,
+          el('div', { class: 'row center' }, back, keep, doneBtn),
+          el('div', { class: 'row center' }, el('button', { class: 'linkbtn', onclick: () => {
+            if (!before) {
+              responses[step] = { kind: 'skip', gain: 0 };
+              if (CLOUD && box.row) Cloud.saveReply(box.row, step, { kind: 'skip' }).catch(() => {});
+            }
             nextStep();
-          } }, 'Not now, maybe later'));
+          } }, 'Not now, maybe later')));
 
     const sent = review && reviewReplies ? el('div', { class: 'sent stack' }, el('p', { class: 'muted' }, '⏳')) : null;
     if (sent) fillSent(sent, step);
@@ -301,6 +314,11 @@
     else if (r.kind === 'done') main = el('div', { class: 'said' }, '✅ Done!');
     else main = el('div', { class: 'muted' }, '⏭️ Skipped');
     return el('div', { class: 'sentitem' }, main, r.reaction ? el('div', { class: 'reaction' }, 'Appachchi: ' + r.reaction) : null);
+  }
+
+  function prevStep() {
+    if (ui_cleanup) { ui_cleanup(); ui_cleanup = null; }
+    if (step > 0) { step--; renderCard(); window.scrollTo(0, 0); }
   }
 
   function nextStep() {
@@ -497,9 +515,11 @@
       state.shelf = [{ box, earned, at: Date.now() }].concat(state.shelf.filter(s => s.box.id !== box.id)).slice(0, 60);
       save();
     }
-    confetti(70); S.celebrate(); setTimeout(() => Folk.parade(), 400);
+    confetti(30); S.celebrate();
     renderEnd();
     show('end');
+    if (window.Stroll) Stroll.finale();   // everyone comes to celebrate
+    else setTimeout(() => Folk.parade(), 400);
   }
 
   function renderEnd() {
@@ -632,7 +652,7 @@
     show('home'); renderHome();
     Cloud.ensureLogin($('homeBody'), {
       title: "🔓 Log in to Appachchi's Box",
-      hint: 'Type the e-mail and password for this tab. You only need to do this once.',
+      hint: 'Ask Amma to type the e-mail and password for this tab. You only need to do this once.',
       role: 'kids',
       wrongRole: "This is Appachchi's account. Please use the kids' account on this tab."
     }).then(() => {
