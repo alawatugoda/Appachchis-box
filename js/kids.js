@@ -653,7 +653,7 @@
     show('home'); renderHome();
     Cloud.ensureLogin($('homeBody'), {
       title: "🔓 Log in to Appachchi's Box",
-      hint: 'Ask Amma to type the e-mail and password for this tab. You only need to do this once.',
+      hint: 'Type the e-mail and password for this tab. You only need to do this once.',
       role: 'kids',
       wrongRole: "This is Appachchi's account. Please use the kids' account on this tab."
     }).then(() => {
