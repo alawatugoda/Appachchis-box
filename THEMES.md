@@ -14,7 +14,7 @@ Opening the app again shows the same world without the surprise, until Appachchi
 
 Themes today: **Perahera village** (the everyday one), **Snowy Christmas**, **Avurudu morning**, **Aussie summer Christmas**, **Desert winter camp**, and **90s imagination**.
 
-The 90s imagination theme adds ten tappable activity illustrations (blanket forts, secret codes, treasure hunts, paper craft, guessing today's breakfast, pen-pal postcards, make-believe games, shared stories, cooking together and lamp points). Each one has its own original drawing and sound, and the theme also changes the box, icons, page colours and reward wording.
+The 90s imagination theme adds eight tappable activities (blanket fort, secret code, treasure hunt, paper plane, paper lantern, make-believe postcard, story chain and shop game). Each activity has its own original drawing and short browser-made tune. Tapping it opens what you need, three steps, the elder's part and what to show tomorrow; "Put in the box" adds it to the treasure box above. The theme also changes the box, icons, page colours and reward wording.
 
 ## How it fits together
 

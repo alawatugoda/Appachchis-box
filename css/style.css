@@ -606,7 +606,7 @@ body[data-theme="desert"] .gate { background: rgba(20, 26, 70, .6); }
 body[data-theme="desert"] .gate-card { border-top-color: #b3261e; background: linear-gradient(#fffaf0, #f7e7cc); }
 body[data-theme="desert"] .gate-card .ayu { color: #8b4a1c; }
 
-/* 90s imagination clubhouse: bright paper colours, tappable activity icons and shared lamp points */
+/* 90s imagination clubhouse: bright paper colours, activity details and a treasure box */
 body[data-theme="nineties"] { --gift: #563fa4; --gift-dark: #392a72; background-image: radial-gradient(circle at 20% 10%, rgba(243,95,154,.16), transparent 38%), radial-gradient(circle at 85% 70%, rgba(49,197,212,.16), transparent 42%); }
 body[data-theme="nineties"] .band { background: repeating-linear-gradient(90deg, #563fa4 0 18px, #f35f9a 18px 36px, #ffd84a 36px 54px, #31c5d4 54px 72px); }
 body[data-theme="nineties"] .letter { background: #fff9df; border-color: #f35f9a; }
@@ -620,3 +620,26 @@ body[data-theme="nineties"] .gate-card .ayu { color: #563fa4; }
 .scene.nineties .nineties-sun { transform-box: fill-box; transform-origin: center; animation: imagination-sun 4s ease-in-out infinite alternate; }
 @keyframes imagination-sun { to { transform: scale(1.06) rotate(3deg); } }
 .reveal-nineties { background: radial-gradient(circle at 50% 45%, rgba(243,95,154,.92), rgba(86,63,164,.96)); }
+.scene-wrap #scene { position: relative; }
+.nineties-treasure { position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border: 2px solid #ffd84a; border-radius: 14px; background: rgba(255,249,223,.94); color: #392a72; box-shadow: 0 4px 14px rgba(57,42,114,.22); font-size: 14px; }
+.nineties-treasure-count { flex: 1; }
+.nineties-treasure-open, .nineties-put { border: 0; border-radius: 10px; background: #563fa4; color: #fff; padding: 8px 12px; font: inherit; font-weight: 800; cursor: pointer; }
+.nineties-treasure-open:disabled { opacity: .45; cursor: default; }
+.nineties-treasure-list { width: 100%; display: flex; gap: 6px; flex-wrap: wrap; }
+.nineties-treasure-list[hidden] { display: none; }
+.nineties-treasure-item { padding: 4px 8px; border-radius: 99px; background: #31c5d4; color: #392a72; font-weight: 800; }
+.nineties-detail { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 12px; max-height: 72%; overflow: auto; padding: 18px; border: 3px solid #f35f9a; border-radius: 18px; background: #fff9df; color: #392a72; box-shadow: 0 10px 30px rgba(57,42,114,.35); }
+.nineties-detail[hidden] { display: none; }
+.nineties-detail h2 { margin: 0 46px 12px 0; color: #563fa4; }
+.nineties-detail-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f35f9a; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.nineties-detail-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nineties-detail-section { padding: 10px; border-radius: 12px; background: rgba(255,255,255,.72); }
+.nineties-detail-section h3 { margin: 0 0 5px; font-size: 16px; color: #563fa4; }
+.nineties-detail-section p, .nineties-detail-section ol { margin: 0; font-size: 15px; line-height: 1.35; }
+.nineties-detail-section ol { padding-left: 20px; }
+.nineties-put { grid-column: 1 / -1; justify-self: center; margin-top: 4px; }
+@media (max-width: 600px) {
+  .nineties-treasure { top: 6px; left: 6px; right: 6px; font-size: 12px; }
+  .nineties-detail { left: 6px; right: 6px; bottom: 6px; max-height: 82%; padding: 14px; }
+  .nineties-detail-body { grid-template-columns: 1fr; }
+}

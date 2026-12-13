@@ -1,10 +1,82 @@
 /* Appachchi's Box — 90s-style imagination activities.
-   The scene uses only original SVG drawings and the shared Web Audio sounds. */
+   The scene uses only original SVG drawings and browser-made tunes. */
 (function (g) {
   'use strict';
   if (!g.Scene) return;
   const { INK, GOLD, sw, actor, layout, sceneFall, rain, revealTitle } = Scene.kit;
   const PURPLE = '#563fa4', PINK = '#f35f9a', CYAN = '#31c5d4', YELLOW = '#ffd84a', CREAM = '#fff7dc';
+
+  const ACTIVITIES = {
+    fort: {
+      title: 'Blanket fort',
+      need: 'Blankets, cushions, pegs or clips, and a small torch.',
+      steps: ['Pick a safe corner away from doors.', 'Drape blankets over chairs or cushions.', 'Crawl inside, switch on the torch and tell one story.'],
+      elder: 'Help make a sturdy fort and leave a clear way out.',
+      tomorrow: 'Show one drawing of your fort or tell what happened inside.'
+    },
+    decoder: {
+      title: 'Secret code',
+      need: 'Paper, pencils and two cups.',
+      steps: ['Choose a symbol for each letter.', 'Write a short secret message.', 'Ask someone to decode it with your key.'],
+      elder: 'Make one simple symbol key and help check the message.',
+      tomorrow: 'Show the code and the secret message you decoded.'
+    },
+    treasure: {
+      title: 'Treasure hunt',
+      need: 'Five small objects, paper and tape.',
+      steps: ['Hide five objects in safe places.', 'Write a clue for each hiding place.', 'Follow the clues and find the treasure together.'],
+      elder: 'Choose the safe hiding places and write the first clue.',
+      tomorrow: 'Show one clue or one treasure you found.'
+    },
+    plane: {
+      title: 'Paper plane',
+      need: 'One sheet of paper and crayons.',
+      steps: ['Fold the paper in half down the middle.', 'Fold the two top corners to the centre.', 'Fold the wings and launch from a clear space.'],
+      elder: 'Help with the folds and choose a safe launch line.',
+      tomorrow: 'Show your plane and its best flight distance.'
+    },
+    lantern: {
+      title: 'Paper lantern',
+      need: 'Paper, crayons, scissors, tape and a battery LED candle.',
+      steps: ['Fold the paper in half and draw a pattern.', 'Cut slots from the folded edge, stopping before the edge.', 'Unfold, tape the sides and place the LED candle inside.'],
+      elder: 'Help with scissors and use only a battery LED candle.',
+      tomorrow: 'Show the lantern glowing safely.'
+    },
+    postcard: {
+      title: 'Make-believe postcard',
+      need: 'Paper, crayons and an envelope.',
+      steps: ['Imagine a place you would love to visit.', 'Draw it on the front of the postcard.', 'Write one sentence about it on the back.'],
+      elder: 'Help choose the place and write the address together.',
+      tomorrow: 'Show the postcard and read the sentence aloud.'
+    },
+    story: {
+      title: 'Story chain',
+      need: 'Paper and pencils.',
+      steps: ['One person starts with one sentence.', 'The next person adds one sentence.', 'Keep going until everyone has added a turn.'],
+      elder: 'Start the story and help keep every turn kind and clear.',
+      tomorrow: 'Show one sentence from the story chain.'
+    },
+    shop: {
+      title: 'Shop game',
+      need: 'Empty boxes, labels, pretend money and toys.',
+      steps: ['Set up a tiny shop with a name.', 'Price three items with simple labels.', 'Take turns being the shopkeeper and customer.'],
+      elder: 'Help make the price labels and keep the play simple.',
+      tomorrow: 'Show one shop label or pretend receipt.'
+    }
+  };
+
+  const TUNES = {
+    fort: [261.63, 329.63, 392, 329.63],
+    decoder: [523.25, 440, 392, 440],
+    treasure: [392, 523.25, 659.25, 523.25],
+    plane: [329.63, 392, 493.88, 659.25],
+    lantern: [293.66, 440, 587.33, 440],
+    postcard: [261.63, 392, 523.25, 392],
+    story: [329.63, 293.66, 261.63, 293.66],
+    shop: [392, 440, 523.25, 587.33]
+  };
+
+  let openPanel = () => {};
 
   function activityIcon(name) {
     const common = `stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"`;
@@ -12,13 +84,11 @@
       fort: `<path d="M-54 26 L-26 -38 L14 -38 L52 26Z" fill="${PINK}" ${common}/><path d="M-26 -38 L-6 -62 L14 -38Z" fill="${YELLOW}" ${common}/><path d="M-12 26 L-12 -2 Q0 -18 12 -2 L12 26Z" fill="${CREAM}" ${common}/><path d="M-54 26 L54 26" stroke="${CYAN}" stroke-width="8"/>`,
       decoder: `<circle r="50" fill="${YELLOW}" ${common}/><circle r="34" fill="${CREAM}" ${common}/><circle r="13" fill="${PINK}" ${common}/><path d="M0 -50 L0 -34 M50 0 L34 0 M0 50 L0 34 M-50 0 L-34 0" stroke="${PURPLE}" stroke-width="7"/>`,
       treasure: `<path d="M-48 -15 L44 -15 L52 35 L-52 35Z" fill="${YELLOW}" ${common}/><path d="M-48 -15 Q-44 -46 0 -46 Q44 -46 48 -15Z" fill="${PINK}" ${common}/><rect x="-12" y="-5" width="24" height="24" rx="4" fill="${CYAN}" ${common}/><circle cy="7" r="4" fill="${CREAM}"/>`,
-      craft: `<path d="M-58 16 L56 -36 L24 52 L5 16Z" fill="${CREAM}" ${common}/><path d="M5 16 L56 -36 L24 52Z" fill="${CYAN}" ${common}/><path d="M-58 16 L5 16 L24 52" fill="none" stroke="${PINK}" stroke-width="5"/>`,
-      guess: `<ellipse cy="15" rx="58" ry="28" fill="${CREAM}" ${common}/><path d="M-34 -10 Q0 -54 34 -10" fill="${PINK}" ${common}/><circle cx="-18" cy="11" r="5" fill="${PURPLE}"/><circle cx="18" cy="11" r="5" fill="${PURPLE}"/><path d="M-15 25 Q0 36 15 25" fill="none" stroke="${PURPLE}" stroke-width="4"/>`,
-      postcards: `<rect x="-58" y="-40" width="116" height="80" rx="6" fill="${CREAM}" ${common}/><path d="M-58 0 L58 0" stroke="${PINK}" stroke-width="4"/><rect x="18" y="-28" width="28" height="24" fill="${CYAN}" ${common}/><path d="M-42 -18 L-8 -18 M-42 -4 L-8 -4 M-42 12 L-8 12" stroke="${PURPLE}" stroke-width="4"/>`,
-      perahera: `<path d="M-52 24 Q-42 -28 8 -30 Q42 -28 52 24Z" fill="${CYAN}" ${common}/><path d="M-42 16 L-62 42 M42 16 L62 42" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M-48 -22 Q-54 -58 -24 -58" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M-24 -58 L22 -58 L8 -36 L-24 -36Z" fill="${PINK}" ${common}/><circle cx="26" cy="-10" r="5" fill="${INK}"/>`,
+      plane: `<path d="M-58 -10 L58 -32 L22 52 L5 18Z" fill="${CREAM}" ${common}/><path d="M5 18 L58 -32 L22 52Z" fill="${CYAN}" ${common}/><path d="M-58 -10 L5 18 L22 52" fill="none" stroke="${PINK}" stroke-width="5"/>`,
+      lantern: `<path d="M-38 -26 L38 -26 L50 32 L-50 32Z" fill="${YELLOW}" ${common}/><path d="M-26 -26 Q0 -56 26 -26Z" fill="${PINK}" ${common}/><rect x="-18" y="-10" width="36" height="34" rx="5" fill="${CREAM}" ${common}/><circle cy="7" r="8" fill="${CYAN}" ${common}/>`,
+      postcard: `<rect x="-58" y="-40" width="116" height="80" rx="6" fill="${CREAM}" ${common}/><path d="M-58 0 L58 0" stroke="${PINK}" stroke-width="4"/><rect x="18" y="-28" width="28" height="24" fill="${CYAN}" ${common}/><path d="M-42 -18 L-8 -18 M-42 -4 L-8 -4 M-42 12 L-8 12" stroke="${PURPLE}" stroke-width="4"/>`,
       story: `<path d="M-58 -34 Q-24 -46 0 -25 L0 42 Q-28 20 -58 30Z" fill="${CREAM}" ${common}/><path d="M58 -34 Q24 -46 0 -25 L0 42 Q28 20 58 30Z" fill="${CREAM}" ${common}/><path d="M0 -25 L0 42" stroke="${PINK}" stroke-width="4"/><path d="M-48 -20 Q-28 -26 -10 -15 M48 -20 Q28 -26 10 -15" stroke="${PURPLE}" stroke-width="3" fill="none"/>`,
-      cooking: `<path d="M-48 -10 L44 -10 L34 42 L-34 42Z" fill="${PINK}" ${common}/><path d="M-55 -10 L51 -10" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M-20 -12 Q-32 -38 -12 -58 M8 -12 Q-4 -38 16 -58 M34 -12 Q22 -38 42 -58" fill="none" stroke="${CYAN}" stroke-width="7" stroke-linecap="round"/><rect x="-12" y="2" width="24" height="12" rx="3" fill="${YELLOW}"/>`,
-      lamps: `<path d="M-48 20 Q-36 -18 -4 -18 Q28 -18 40 20Z" fill="${YELLOW}" ${common}/><path d="M-20 20 Q-12 -42 4 -42 Q20 -42 28 20Z" fill="${PINK}" ${common}/><path d="M-56 20 L48 20 M-42 32 L40 32" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="-18" cy="-28" r="7" fill="${CREAM}"/><circle cx="16" cy="-28" r="7" fill="${CREAM}"/>`
+      shop: `<path d="M-55 -20 L55 -20 L45 42 L-45 42Z" fill="${CREAM}" ${common}/><path d="M-55 -20 L-42 -46 L42 -46 L55 -20Z" fill="${PINK}" ${common}/><path d="M-42 -46 L-22 -20 M42 -46 L22 -20 M0 -46 L0 -20" stroke="${CYAN}" stroke-width="5"/><rect x="-28" y="2" width="56" height="24" rx="4" fill="${YELLOW}" ${common}/><circle cx="-12" cy="14" r="5" fill="${PURPLE}"/><circle cx="12" cy="14" r="5" fill="${PURPLE}"/>`
     };
     return icons[name] || '';
   }
@@ -45,16 +115,14 @@
 
   function build() {
     const activities = [
-      activity(90, 610, 'fort', 'Blanket fort', 'fort'),
-      activity(270, 610, 'decoder', 'Secret code', 'decoder'),
-      activity(450, 610, 'treasure', 'Treasure hunt', 'treasure'),
-      activity(630, 610, 'craft', 'Paper craft', 'craft'),
-      activity(810, 610, 'guess', 'Guess my day', 'guess'),
-      activity(90, 720, 'postcards', 'Pen-pal postcards', 'postcards'),
-      activity(270, 720, 'perahera', 'Make-believe', 'perahera'),
-      activity(450, 720, 'story', 'Shared story', 'story'),
-      activity(630, 720, 'cooking', 'Cook together', 'cooking'),
-      activity(810, 720, 'lamps', 'Lamp points', 'lamps')
+      activity(125, 610, 'fort', 'Blanket fort', 'fort'),
+      activity(375, 610, 'decoder', 'Secret code', 'decoder'),
+      activity(625, 610, 'treasure', 'Treasure hunt', 'treasure'),
+      activity(875, 610, 'plane', 'Paper plane', 'plane'),
+      activity(125, 720, 'lantern', 'Paper lantern', 'lantern'),
+      activity(375, 720, 'postcard', 'Make-believe postcard', 'postcard'),
+      activity(625, 720, 'story', 'Story chain', 'story'),
+      activity(875, 720, 'shop', 'Shop game', 'shop')
     ].join('');
     return layout({
       id: 'nineties', label: '90s imagination clubhouse',
@@ -69,33 +137,26 @@
 
   function interact(t, { S, play }, kind) {
     play(t, 'activity-pop', 900);
-    if (!S) return;
-    if (kind === 'drum') S.drum('raban');
-    else if (kind === 'koha') S.koha();
-    else if (kind === 'bell') S.templeBell();
-    else if (kind === 'dum') S.dum();
-    else if (kind === 'star') S.star();
-    else S.tap(kind === 'tap2' ? 1 : 0);
+    openPanel(kind);
+    if (S) S.tune(TUNES[kind]);
   }
 
   function reveal(ov, { S }) {
-    revealTitle(ov, 'The imagination box!', 'Ten ways to make a 90s-style day');
+    revealTitle(ov, 'The imagination box!', 'Eight ways to make a 90s-style day');
     rain(ov, 38, i => `<svg viewBox="-14 -14 28 28" width="26" height="26"><circle r="9" fill="${i % 3 === 0 ? PINK : i % 3 === 1 ? CYAN : YELLOW}"/><path d="M-12 0 L12 0 M0 -12 L0 12" stroke="${CREAM}" stroke-width="2"/></svg>`, 'flakebit');
     if (S) S.openFanfare();
     return 3600;
   }
 
   const react = {
-    fort: (t, c) => interact(t, c, 'dum'),
-    decoder: (t, c) => interact(t, c, 'tap'),
-    treasure: (t, c) => interact(t, c, 'star'),
-    craft: (t, c) => interact(t, c, 'tap2'),
-    guess: (t, c) => interact(t, c, 'star'),
-    postcards: (t, c) => interact(t, c, 'koha'),
-    perahera: (t, c) => interact(t, c, 'drum'),
-    story: (t, c) => interact(t, c, 'koha'),
-    cooking: (t, c) => interact(t, c, 'dum'),
-    lamps: (t, c) => interact(t, c, 'bell')
+    fort: (t, c) => interact(t, c, 'fort'),
+    decoder: (t, c) => interact(t, c, 'decoder'),
+    treasure: (t, c) => interact(t, c, 'treasure'),
+    plane: (t, c) => interact(t, c, 'plane'),
+    lantern: (t, c) => interact(t, c, 'lantern'),
+    postcard: (t, c) => interact(t, c, 'postcard'),
+    story: (t, c) => interact(t, c, 'story'),
+    shop: (t, c) => interact(t, c, 'shop')
   };
 
   const NT = { C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25 };
@@ -129,11 +190,109 @@
     return `<svg class="pahana${lit ? ' lit' : ''}" viewBox="0 0 40 52" aria-hidden="true"><g class="flame-g"><path d="M20 4 C28 15 27 24 20 29 C13 24 12 15 20 4Z" fill="${YELLOW}"/><path d="M20 12 C24 18 23 23 20 26 C17 23 16 18 20 12Z" fill="#fffdf2"/></g><path d="M4 29 Q20 49 36 29Z" fill="${PINK}" ${IK}/><path d="M8 31 Q20 38 32 31" fill="none" stroke="${CYAN}" stroke-width="3"/><rect x="15" y="39" width="10" height="8" fill="${PURPLE}" ${IK}/></svg>`;
   }
 
+  const BOX_KEY = 'pp.nineties.box';
+  function readBox() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(BOX_KEY) || '[]');
+      return Array.isArray(saved) ? saved.filter(k => ACTIVITIES[k]).slice(0, 8) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveBox(items) {
+    try { localStorage.setItem(BOX_KEY, JSON.stringify(items)); } catch (e) { /* storage may be blocked */ }
+  }
+  function element(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function start(svg, { S }) {
+    const container = svg.parentElement;
+    const selected = readBox();
+    const treasure = element('div', 'nineties-treasure');
+    const treasureTitle = element('strong', '', 'Treasure box');
+    const treasureCount = element('span', 'nineties-treasure-count');
+    const openTreasure = element('button', 'nineties-treasure-open', 'Open');
+    const treasureList = element('div', 'nineties-treasure-list');
+    treasureList.hidden = true;
+    treasure.append(treasureTitle, treasureCount, openTreasure, treasureList);
+
+    const detail = element('section', 'nineties-detail');
+    detail.hidden = true;
+    detail.setAttribute('role', 'dialog');
+    detail.setAttribute('aria-modal', 'false');
+    detail.setAttribute('aria-labelledby', 'nineties-detail-title');
+    const closeDetail = element('button', 'nineties-detail-close', '×');
+    closeDetail.type = 'button';
+    closeDetail.setAttribute('aria-label', 'Close activity details');
+    const detailTitle = element('h2', '', '');
+    detailTitle.id = 'nineties-detail-title';
+    const detailBody = element('div', 'nineties-detail-body');
+    detail.append(closeDetail, detailTitle, detailBody);
+    container.append(treasure, detail);
+
+    function renderTreasure() {
+      const n = selected.length;
+      treasureCount.textContent = n ? `${n} ${n === 1 ? 'activity' : 'activities'} ready to open` : 'No activities yet';
+      openTreasure.disabled = n === 0;
+      treasureList.replaceChildren(...selected.map(kind => element('span', 'nineties-treasure-item', ACTIVITIES[kind].title)));
+    }
+    renderTreasure();
+
+    openTreasure.addEventListener('click', () => {
+      treasureList.hidden = !treasureList.hidden;
+      openTreasure.textContent = treasureList.hidden ? 'Open' : 'Close';
+    });
+    closeDetail.addEventListener('click', () => { detail.hidden = true; });
+
+    function show(kind) {
+      const activity = ACTIVITIES[kind];
+      if (!activity) return;
+      detailTitle.textContent = activity.title;
+      const sections = [
+        ['What you need', element('p', '', activity.need)],
+        ['3 steps', (() => {
+          const ol = element('ol');
+          activity.steps.forEach(step => ol.append(element('li', '', step)));
+          return ol;
+        })()],
+        ["Elder's part", element('p', '', activity.elder)],
+        ['Show tomorrow', element('p', '', activity.tomorrow)]
+      ];
+      detailBody.replaceChildren();
+      sections.forEach(([label, content]) => {
+        const section = element('section', 'nineties-detail-section');
+        section.append(element('h3', '', label), content);
+        detailBody.append(section);
+      });
+      const put = element('button', 'nineties-put', 'Put in the box');
+      put.type = 'button';
+      put.addEventListener('click', () => {
+        if (!selected.includes(kind)) selected.push(kind);
+        saveBox(selected);
+        renderTreasure();
+        detail.hidden = true;
+        if (S) S.star();
+      });
+      detailBody.append(put);
+      detail.hidden = false;
+      detail.scrollTop = 0;
+      closeDetail.focus();
+    }
+
+    openPanel = show;
+    return () => { openPanel = () => {}; };
+  }
+
   Scene.addTheme({
     id: 'nineties',
     build,
     react,
     reveal,
+    start,
     music,
     skin: {
       pettiya: box,

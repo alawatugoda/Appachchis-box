@@ -436,6 +436,11 @@
       unlock() { ac(); },
       dum() { if (can()) dum(now(), 0.9); },
       tap(i) { if (can()) { dum(now(), 0.8); bell(now() + 0.05, [988, 1175, 1397][i % 3], 0.15); } },
+      tune(notes) {
+        if (!can() || !Array.isArray(notes)) return;
+        const t0 = now();
+        notes.forEach((f, i) => bell(t0 + i * 0.16, f, 0.13));
+      },
       turn() { if (can()) pattern('dddD', 260); },
       openFanfare() { if (!can()) return; const d = pattern('D.T.D.T.DtDtDDTT', 200); [1047, 1319, 1568, 2093].forEach((f, i) => bell(now() + d + i * 0.11, f, 0.22)); },
       star() { if (can()) { bell(now(), 1568, 0.22); bell(now() + 0.12, 2093, 0.18); } },
