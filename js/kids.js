@@ -31,6 +31,7 @@
       cloud.stars = fam.stars || 0;
       cloud.reward = fam.reward && fam.reward.x ? { x: String(fam.reward.x).slice(0, 120), s: Math.max(1, parseInt(fam.reward.s, 10) || 20) } : null;
       cloud.meet = fam.meet || null;
+      themeArrived(fam.theme);
       cloud.current = current;
       cloud.shelf = shelf.map(b => ({ box: b, earned: b.earned }));
       cloud.ready = true;
@@ -42,6 +43,18 @@
       toast('No internet? Trying again soon… 📶');
     }
   }
+
+  // the reward's name in the current theme (pahan, candles…), and a child's picture
+  const W = n => THEMES.word(theme, n);
+  const Cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  function face(k) {
+    const d = el('div', { class: 'face' });
+    if (k && k.a && window.Avatars && Avatars.valid(k.a)) d.innerHTML = Avatars.svg(k.a, theme);   // our own drawing
+    else d.textContent = (k && k.e) || '⭐';
+    return d;
+  }
+  const N = () => (box ? box.k.length : 3);              // how many children this box is for
+  const everyone = n => n === 1 ? 'you' : n === 2 ? 'both of you' : n === 3 ? 'all three of you' : 'all of you';
 
   const SCREENS = ['home', 'closed', 'msg', 'card', 'end'];
   const $ = id => document.getElementById(id);
@@ -88,7 +101,7 @@
 
     const stats = el('div', { class: 'stats' });
     const starStat = el('div', { class: 'stat' },
-      el('div', { class: 'muted' }, "Our team's pahan"),
+      el('div', { class: 'muted' }, "Our team's " + W(2)),
       el('div', { class: 'big' }, Folk.lampIcon('mid'), ' ' + h.stars));
     if (h.reward) {
       const total = Math.min(h.reward.s, 10);
@@ -98,7 +111,7 @@
         el('div', { style: 'margin-top:8px;font-weight:700' }, Folk.icon('lotus'), ' ' + h.reward.x),
         Folk.lamps(total, lit),
         el('div', { class: 'muted', style: 'margin-top:6px' },
-          left <= 0 ? [Folk.icon('araliya'), ' You won the prize! Tell Appachchi!'] : left + (left === 1 ? ' more pahana to light!' : ' more pahan to light!'))
+          left <= 0 ? [Folk.icon('araliya'), ' You won the prize! Tell Appachchi!'] : left + ' more ' + W(left) + ' to light!')
       );
     }
     stats.append(starStat);
@@ -162,6 +175,7 @@
         return;
       }
       state.current = b;
+      themeArrived(b.th);
       if (b.r) state.reward = b.r;
       if (b.md) state.meet = b.md;
       save();
@@ -187,14 +201,16 @@
     list.replaceChildren();
     const gift = $('gift');
     gift.classList.remove('opening');
-    gift.onclick = () => { S.dum(); gift.classList.remove('knock'); void gift.offsetWidth; gift.classList.add('knock'); toast('All three of you, tap your pictures below 👇'); };
+    gift.onclick = () => { S.dum(); gift.classList.remove('knock'); void gift.offsetWidth; gift.classList.add('knock'); toast(box.k.length === 1 ? 'Tap your picture below 👇' : 'Everyone, tap your pictures below 👇'); };
+    const hint = $('closed').querySelector('.who-hint');
+    if (hint) hint.textContent = box.k.length === 1 ? 'Tap your picture and the box opens!' : 'When ' + everyone(box.k.length) + ' tap your own picture, the box opens!';
     box.k.forEach((k, i) => {
       const b = el('button', { class: 'who', 'aria-pressed': 'false', onclick: () => {
         if (here.has(i)) { here.delete(i); b.classList.remove('here'); b.setAttribute('aria-pressed', 'false'); return; }
         here.add(i); b.classList.add('here'); b.setAttribute('aria-pressed', 'true');
         S.tap(i); Folk.bounce(b);
-        if (here.size === 3) openTheBox();
-      } }, el('div', { class: 'face' }, k.e), el('div', { class: 'nm' }, k.n));
+        if (here.size === box.k.length) openTheBox();
+      } }, face(k), el('div', { class: 'nm' }, k.n));
       list.append(b);
     });
   }
@@ -223,22 +239,26 @@
   function renderCard() {
     const sec = $('card');
     if (!review) S.turn();
-    const isTeam = step === 3;
+    const n = N(), last = n;                 // steps 0..n-1 are the children, step n is the team card
+    const isTeam = step === last;
     const card = isTeam ? box.t : box.c[step];
     const kid = isTeam ? null : box.k[step];
 
     const dots = el('div', { class: 'dots', 'aria-hidden': 'true' },
-      [0, 1, 2, 3].map(i => el('span', { class: i < step ? 'done' : i === step ? 'on' : '' })));
+      [...Array(n + 1).keys()].map(i => el('span', { class: i < step ? 'done' : i === step ? 'on' : '' })));
 
     const head = isTeam
       ? el('div', { class: 'turn' }, el('div', { class: 'face' }, '🤝'),
-          el('div', {}, el('div', { class: 'nm' }, 'Team card!'), el('div', { class: 'sub' }, box.k.map(k => k.e + ' ' + k.n).join('  ·  '))))
-      : el('div', { class: 'turn' }, el('div', { class: 'face' }, kid.e),
-          el('div', {}, el('div', { class: 'nm' }, kid.n + "'s turn!"), el('div', { class: 'sub' }, 'Pass the tab to ' + kid.n + ' 👉')));
+          el('div', {}, el('div', { class: 'nm' }, n === 1 ? 'Family card!' : 'Team card!'),
+            el('div', { class: 'sub' }, n === 1 ? 'Do this one with Amma or Appachchi 💕' : box.k.map(k => k.n).join('  ·  '))))
+      : el('div', { class: 'turn' }, face(kid),
+          el('div', {}, el('div', { class: 'nm' }, kid.n + "'s turn!"), el('div', { class: 'sub' }, n === 1 ? "It's your card 👉" : 'Pass the tab to ' + kid.n + ' 👉')));
 
-    const helper = step === 2 ? el('div', { class: 'helper' }, '📖 ' + box.k[0].n + ' and ' + box.k[1].n + ', please read this to ' + box.k[2].n + '. You can help too!') : null;
+    // the youngest goes last: the older ones read the card to them
+    const older = box.k.slice(0, n - 1).map(k => k.n);
+    const helper = n >= 2 && step === n - 1 && box.k[n - 1] ? el('div', { class: 'helper' }, '📖 ' + (older.length === 1 ? older[0] : older.slice(0, -1).join(', ') + ' and ' + older[older.length - 1]) + ', please read this to ' + box.k[n - 1].n + '. You can help too!') : null;
 
-    const doneBtn = el('button', { class: 'btn teal', disabled: true }, '✔ Done! ' + (step < 3 ? 'Next' : 'Finish'));
+    const doneBtn = el('button', { class: 'btn teal', disabled: true }, '✔ Done! ' + (step < last ? 'Next' : 'Finish'));
     const ui = review ? null : buildResponse(card, ready => { doneBtn.disabled = !ready; });
 
     doneBtn.onclick = async () => {
@@ -265,10 +285,10 @@
     // going back: a card that was already done can be kept as it is, or done again
     const back = step > 0 ? el('button', { class: 'btn ghost', onclick: prevStep }, '⬅ Back') : null;
     const before = !review && responses[step] && responses[step].kind !== 'skip';
-    const keep = before ? el('button', { class: 'btn', onclick: nextStep }, step < 3 ? 'Keep it, next ➜' : 'Keep it, finish ➜') : null;
+    const keep = before ? el('button', { class: 'btn', onclick: nextStep }, step < last ? 'Keep it, next ➜' : 'Keep it, finish ➜') : null;
     const nav = review
       ? el('div', { class: 'row center' }, back,
-          el('button', { class: 'btn', onclick: nextStep }, step < 3 ? 'Next card ➜' : ['Done ', Folk.icon('house')]))
+          el('button', { class: 'btn', onclick: nextStep }, step < last ? 'Next card ➜' : ['Done ', Folk.icon('house')]))
       : el('div', { class: 'stack' },
           before ? el('p', { class: 'center muted', style: 'margin:0' }, '✅ You already did this one! Keep it, or do it again.') : null,
           el('div', { class: 'row center' }, back, keep, doneBtn),
@@ -299,7 +319,7 @@
   async function fillSent(node, slot) {
     try {
       const { list, urls } = await reviewReplies;
-      const mine = list.filter(r => r.slot === slot || (slot === 3 && r.slot === 4));
+      const mine = list.filter(r => r.slot === slot || (slot === N() && r.slot === N() + 1));
       node.replaceChildren(...(mine.length ? mine.map(r => replyView(r, urls)) : [el('p', { class: 'muted' }, 'Nothing was sent for this card.')]));
     } catch (e) { node.replaceChildren(el('p', { class: 'muted' }, "Couldn't load what you sent 📶")); }
   }
@@ -323,7 +343,7 @@
 
   function nextStep() {
     if (ui_cleanup) { ui_cleanup(); ui_cleanup = null; }
-    if (step < 3) { step++; renderCard(); window.scrollTo(0, 0); return; }
+    if (step < N()) { step++; renderCard(); window.scrollTo(0, 0); return; }
     if (review) { goHome(); return; }
     finishBox();
   }
@@ -476,7 +496,7 @@
         tries++;
         if (i === card.a) {
           solved = true; b.classList.add('right'); S.correct(); confetti(18);
-          toast(tries === 1 ? 'Correct! A bonus pahana! 🪔' : 'Correct!', 'araliya');
+          toast(tries === 1 ? 'Correct! A bonus ' + W(1) + '!' : 'Correct!', 'araliya');
           onReady(true);
         } else {
           b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); S.wrong();
@@ -506,7 +526,7 @@
   async function finishBox() {
     if (CLOUD && box.row) {
       try { cloud.stars = await Cloud.finishBox(box.row, earned); }
-      catch (e) { toast("Couldn't save the pahan 😕 They'll be added when the internet is back."); cloud.stars += earned; }
+      catch (e) { toast("Couldn't save the " + W(2) + " 😕 They'll be added when the internet is back."); cloud.stars += earned; }
       cloud.current = null;
       refreshCloud();
     } else {
@@ -538,11 +558,11 @@
       vBtn.textContent = '🔄 Record again';
       if (useCloud) {
         vStatus.textContent = '📤 Sending the video to Appachchi…';
-        try { await Cloud.saveReply(box.row, 4, { kind: 'video', blob: groupVideo, ext: 'mp4' }); vStatus.textContent = '✅ Appachchi got your video!'; S.star(); }
+        try { await Cloud.saveReply(box.row, N() + 1, { kind: 'video', blob: groupVideo, ext: 'mp4' }); vStatus.textContent = '✅ Appachchi got your video!'; S.star(); }
         catch (e) { vStatus.textContent = /size|large|exceed/i.test(e.message || '') ? '😕 That video is too long. Try a shorter one!' : "😕 Couldn't send the video. Try again."; }
       }
     });
-    const vBtn = el('button', { class: 'btn ghost', onclick: () => { S.duckWhileAway(); vInput.click(); } }, '🎥 Record a video of all three');
+    const vBtn = el('button', { class: 'btn ghost', onclick: () => { S.duckWhileAway(); vInput.click(); } }, N() === 1 ? '🎥 Record a video for Appachchi' : '🎥 Record a video of ' + everyone(N()));
     const files = el('div', { class: 'filelist' });
 
     let rewardLine = null, lampRow = null;
@@ -553,14 +573,14 @@
       lampRow.style.justifyContent = 'center';
       rewardLine = left <= 0
         ? el('p', { class: 'center', style: 'font-size:22px;font-weight:800' }, Folk.icon('lotus', 'mid'), ' Prize won: ' + h.reward.x + '!')
-        : el('p', { class: 'center muted' }, Folk.icon('lotus'), ' ' + h.reward.x + ' — ' + left + (left === 1 ? ' more pahana to light' : ' more pahan to light'));
+        : el('p', { class: 'center muted' }, Folk.icon('lotus'), ' ' + h.reward.x + ' — ' + left + ' more ' + W(left) + ' to light');
     }
 
     sec.replaceChildren(
       el('div', { class: 'panel stack' },
         el('div', { class: 'starburst' }, Folk.lampIcon('huge')),
-        el('div', { class: 'earned' }, "Today's pahan +" + earned, ' ', Folk.lampIcon('mid')),
-        el('p', { class: 'center', style: 'font-size:20px' }, 'Great job, team! You have lit ' + h.stars + (h.stars === 1 ? ' pahana.' : ' pahan.')),
+        el('div', { class: 'earned' }, "Today's " + W(2) + ' +' + earned, ' ', Folk.lampIcon('mid')),
+        el('p', { class: 'center', style: 'font-size:20px' }, (N() === 1 ? 'Great job! ' : 'Great job, team! ') + 'You have lit ' + h.stars + ' ' + W(h.stars) + '.'),
         rewardLine, lampRow,
         useCloud
           ? el('h2', { class: 'center', style: 'margin-top:22px' }, Folk.icon('ola'), ' Appachchi can see everything now!')
@@ -577,13 +597,13 @@
   function summaryText() {
     const lines = ["🎁 Appachchi's Box — " + PP.prettyDate(box.d), ''];
     const label = { drawing: '🎨 drawing', photo: '📷 photo', voice: '🎙️ voice message', done: '✅ Done!', skip: '⏭️ Will do later' };
-    [0, 1, 2, 3].forEach(i => {
-      const who = i === 3 ? '🤝 Team' : box.k[i].e + ' ' + box.k[i].n;
+    [...Array(N() + 1).keys()].forEach(i => {
+      const who = i === N() ? '🤝 Team' : box.k[i].e + ' ' + box.k[i].n;
       const r = responses[i] || { kind: 'skip' };
       const ans = r.kind === 'text' ? '“' + r.text + '”' : r.kind === 'quiz' ? '✅ ' + r.text : (label[r.kind] || '');
       lines.push(who + ': ' + ans);
     });
-    lines.push('', '🪔 Today +' + earned + '  |  Total pahan ' + H().stars);
+    lines.push('', '🪔 Today +' + earned + '  |  Total ' + W(2) + ' ' + H().stars);
     return lines.join('\n');
   }
 
@@ -591,7 +611,7 @@
     const out = [];
     responses.forEach((r, i) => {
       if (r && r.blob) {
-        const who = i === 3 ? 'team' : 'kid' + (i + 1);
+        const who = i === N() ? 'team' : 'kid' + (i + 1);
         out.push(new File([r.blob], PP.today() + '-' + who + '-' + r.kind + '.' + r.ext, { type: r.blob.type || 'application/octet-stream' }));
       }
     });
@@ -619,7 +639,10 @@
     listEl.append(el('a', { href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, '💬 Send the summary on WhatsApp'));
   }
 
-  function goHome() { renderHome(); show('home'); }
+  function goHome() {
+    renderHome(); show('home');
+    if (target && target !== theme && gate.classList.contains('gone')) revealTheme();
+  }
 
   /* ---------------- start ---------------- */
   function route() {
@@ -627,36 +650,69 @@
     if (m) openCode(m[1]); else goHome();
   }
   Folk.applyTheme();
-  $('gateBtn').prepend(Folk.icon('bera', 'mid'), ' ');
+  $('gateBtn').prepend(Folk.icon('pettiya', 'mid'), ' ');
   $('gift').innerHTML = Folk.SVG.pettiya();
-  const scene = Scene.mount($('scene'), {
+  // when the theme dresses the app differently, redraw the box on the opening screen
+  Folk.onSkin(() => { const gf = $('gift'); if (gf && !gf.classList.contains('opening')) gf.innerHTML = Folk.SVG.pettiya(); });
+  /* ---------------- the theme: Appachchi can change the kids' world any time ----------------
+     `theme` is what this tablet last showed; `target` is what Appachchi has picked now.
+     When they differ, the next tap on the gate (or coming back home) plays that theme's surprise. */
+  const THEME_KEY = 'pp.kids.theme';
+  let theme = THEMES.DEFAULT, target = null, knownResolve;
+  try { const t = localStorage.getItem(THEME_KEY); if (THEMES.valid(t)) theme = t; } catch (e) { /* ignore */ }
+  const themeKnown = new Promise(r => { knownResolve = r; });
+  function themeArrived(t) {
+    target = THEMES.valid(t) ? t : THEMES.DEFAULT;
+    knownResolve();
+    // already playing on the home screen: show the surprise straight away
+    if (target !== theme && gate.classList.contains('gone') && !$('home').hidden) revealTheme();
+  }
+  function revealTheme() {
+    if (!target || target === theme || revealTheme.busy) return;
+    revealTheme.busy = true;
+    const next = target;
+    // fetch the theme's files first (only the first time); if they can't load, keep the world we have
+    Scene.load(next).then(ok => {
+      if (!ok && next !== THEMES.DEFAULT) { revealTheme.busy = false; S.startMusic(); return; }
+      theme = next;
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* ignore */ }
+      Scene.reveal(theme, () => { scene = Scene.mount($('scene'), sceneOpts); renderHome(); }, () => { revealTheme.busy = false; S.startMusic(); });
+    });
+  }
+  const sceneOpts = {
+    get theme() { return theme; },
     onBox() {
       const h = H();
       if (h.current) { startBox(h.current, false); return; }
       S.dum(); toast(CLOUD ? "No new box yet. Appachchi's next box will pop up here!" : "No new box yet. Tap Appachchi's WhatsApp link when it comes!", 'pettiya');
     }
-  });
+  };
+  let scene = Scene.mount($('scene'), sceneOpts);
+  // a theme other than the Perahera village loads its files first, then takes over (still behind the gate)
+  if (theme !== THEMES.DEFAULT) Scene.load(theme).then(ok => { if (ok && scene.theme !== theme) scene = Scene.mount($('scene'), sceneOpts); });
   Folk.audioButton();
   Folk.armAudio();
-  // the gate: browsers only allow sound after a tap, so the first tap starts the perahera music
+  // the gate: browsers only allow sound after a tap, so the first tap starts the music, or Appachchi's surprise
   const gate = $('gate');
-  const openGate = () => {
-    if (gate.classList.contains('gone')) return;
-    S.unlock(); S.startMusic(); S.drum('geta');
+  const openGate = async () => {
+    if (gate.classList.contains('gone') || openGate.busy) return;
+    openGate.busy = true;
+    S.unlock();
+    if (!target) {   // still asking the database what Appachchi picked
+      $('gateBtn').replaceChildren('⏳');
+      await Promise.race([themeKnown, new Promise(r => setTimeout(r, 4000))]);
+    }
     gate.classList.add('gone');
     setTimeout(() => gate.remove(), 700);
+    if (target && target !== theme) revealTheme();
+    else { S.startMusic(); S.drum('geta'); }
   };
   gate.addEventListener('click', openGate);
 
   window.addEventListener('hashchange', route);
   if (CLOUD) {
     show('home'); renderHome();
-    Cloud.ensureLogin($('homeBody'), {
-      title: "🔓 Log in to Appachchi's Box",
-      hint: 'Type the e-mail and password for this tab. You only need to do this once.',
-      role: 'kids',
-      wrongRole: "This is Appachchi's account. Please use the kids' account on this tab."
-    }).then(() => {
+    Cloud.ensureLogin($('homeBody'), { role: 'kids' }).then(() => {
       route();
       refreshCloud();
       Cloud.watch(['boxes', 'family'], refreshCloud);
@@ -665,6 +721,7 @@
   } else {
     if (window.PP_CONFIG && PP_CONFIG.supabaseUrl && !(window.Cloud && Cloud.libLoaded)) toast('📶 Database not reachable, using link mode');
     route();
+    if (!target) themeArrived(theme);
   }
   PP.registerSW();
 })();

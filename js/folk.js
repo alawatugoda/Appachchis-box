@@ -27,8 +27,16 @@
     return `<path d="${d}" stroke="${GOLD}" stroke-width="${w || 2.5}" fill="none" stroke-linecap="round"/>${curls}`;
   }
 
+  /* a theme can dress the app in its own things: the box, the icons, the pahan and the falling bits.
+     skin = { pettiya() → svg, icons: { name: svg inside a 48×48 box }, pahana(lit) → svg, petals: [() → svg] } */
+  let SKIN = null;
+  const skinWatchers = [];
+  function setSkin(sk) { SKIN = sk || null; skinWatchers.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } }); }
+  function onSkin(fn) { skinWatchers.push(fn); }
+
   const SVG = {
-    pettiya: () => {
+    pettiya: () => (SKIN && SKIN.pettiya ? SKIN.pettiya() : SVG.pettiyaPerahera()),
+    pettiyaPerahera: () => {
       let rays = '';
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2;
@@ -81,7 +89,8 @@
       </g>
     </svg>`,
 
-    pahana: lit => `<svg class="pahana${lit ? ' lit' : ''}" viewBox="0 0 40 52" aria-hidden="true">
+    pahana: lit => (SKIN && SKIN.pahana ? SKIN.pahana(lit) : SVG.pahanaPerahera(lit)),
+    pahanaPerahera: lit => `<svg class="pahana${lit ? ' lit' : ''}" viewBox="0 0 40 52" aria-hidden="true">
       <g class="flame-g"><path d="M20 4 C27 15 27 22 20 27 C13 22 13 15 20 4Z" fill="#ff9800"/>
       <path d="M20 12 C23 17 23 21 20 24 C17 21 17 17 20 12Z" fill="#fff3b0"/></g>
       <path d="M3 28 Q20 47 37 28 Z" fill="#a0522d"/>
@@ -326,6 +335,19 @@
       }
       return t0 + 32 * beat;
     }
+    /* a theme can bring its own music: fn(I, bus, t0) schedules one loop and returns when it ends.
+       I holds our instruments (bells, flute, drums…). null means the Perahera tune. */
+    let customLoop = null;
+    function instruments() {
+      return { ctx, N, tone, hiss, bell, flute, hornLine, membrane, boom, stick, cymbal, dum, ta,
+        getaDhom, getaTha, getaThath, dawBoom, dawStick, thamm, rabanBoom, rabanTak, udekki };
+    }
+    function useMusic(fn) {
+      fn = fn || null;
+      if (fn === customLoop) return;
+      customLoop = fn;
+      if (bus) { stopMusic(); setTimeout(startMusic, 700); }
+    }
     function startMusic() {
       if (mode !== 'all' || bus || !ac()) return;
       bus = ctx.createGain(); bus.gain.setValueAtTime(0.0001, ctx.currentTime);
@@ -336,7 +358,8 @@
       let next = ctx.currentTime + 0.15;
       const loop = () => {
         if (bus !== myBus) return;
-        next = scheduleLoop(myBus, next);
+        try { next = customLoop ? customLoop(instruments(), myBus, next) : scheduleLoop(myBus, next); }
+        catch (e) { console.warn("theme music failed, back to the Perahera tune", e); customLoop = null; next = scheduleLoop(myBus, next); }
         loopTimer = setTimeout(loop, Math.max(200, (next - ctx.currentTime - 1.5) * 1000));
       };
       loop();
@@ -382,7 +405,7 @@
 
     return {
       get mode() { return mode; },
-      setMode, startMusic, stopMusic, duck, duckWhileAway,
+      setMode, startMusic, stopMusic, useMusic, duck, duckWhileAway,
       unlock() { ac(); },
       dum() { if (can()) dum(now(), 0.9); },
       tap(i) { if (can()) { dum(now(), 0.8); bell(now() + 0.05, [988, 1175, 1397][i % 3], 0.15); } },
@@ -469,6 +492,67 @@
         });
       },
       whip() { if (can()) { hiss(now(), 4200, 0.7, 0.06); hiss(now() + 0.05, 2500, 0.3, 0.05); } },
+      /* ---- the snowy Christmas village ---- */
+      jingle() {
+        // sleigh bells: two shakes of little bells
+        if (!can()) return;
+        const t0 = now();
+        for (let k = 0; k < 14; k++) {
+          const t = t0 + (k < 7 ? k : k + 2) * 0.045 + Math.random() * 0.012;
+          bell(t, 2400 + Math.random() * 1400, 0.07);
+          hiss(t, 7000, 0.06, 0.03);
+        }
+      },
+      hoho() {
+        // a deep, jolly "ho ho ho"
+        if (!can()) return;
+        for (let i = 0; i < 3; i++) {
+          const t = now() + i * 0.32, o = ctx.createOscillator(), out = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(150 - i * 6, t); o.frequency.exponentialRampToValueAtTime(110 - i * 6, t + 0.24);
+          [[450, 6, 1], [800, 8, 0.45]].forEach(([fq, q, a]) => {
+            const bp = ctx.createBiquadFilter(), ga = ctx.createGain();
+            bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = q; ga.gain.value = a;
+            o.connect(bp).connect(ga).connect(out);
+          });
+          out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.9, t + 0.03); out.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+          out.connect(sfx); o.start(t); o.stop(t + 0.28);
+          hiss(t, 900, 0.1, 0.05);
+        }
+      },
+      sing(i) {
+        // a carol singer's "laa": a sung note with a little vibrato
+        if (!can()) return;
+        const notes = [523.3, 587.3, 659.3, 784, 880, 1046.5];
+        const f = notes[(i || 0) % notes.length], t = now(), o = ctx.createOscillator(), out = ctx.createGain();
+        const lfo = ctx.createOscillator(), lg = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = f;
+        lfo.frequency.value = 5.5; lg.gain.value = 0; lg.gain.linearRampToValueAtTime(f * 0.012, t + 0.4);
+        lfo.connect(lg).connect(o.frequency);
+        [[900, 5, 1], [1300, 7, 0.5], [2800, 9, 0.15]].forEach(([fq, q, a]) => {
+          const bp = ctx.createBiquadFilter(), ga = ctx.createGain();
+          bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = q; ga.gain.value = a;
+          o.connect(bp).connect(ga).connect(out);
+        });
+        out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.5, t + 0.08);
+        out.gain.setValueAtTime(0.5, t + 0.75); out.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+        out.connect(sfx); out.connect(revIn || sfx);
+        [o, lfo].forEach(x => { x.start(t); x.stop(t + 1.15); });
+      },
+      chime() {
+        // the tree's lights: a twinkling run of little bells
+        if (!can()) return;
+        [1568, 2093, 2637, 3136, 2637, 3520].forEach((f, i) => bell(now() + i * 0.09, f, 0.12));
+      },
+      churchBell() {
+        // the village church bell: two deep strokes
+        if (!can()) return;
+        [0, 0.9].forEach((d, j) => {
+          const t = now() + d;
+          hiss(t, 1500, 0.1, 0.05);
+          [[1, 0.32, 3.4], [2.0, 0.14, 2.4], [2.4, 0.1, 2.0], [3.0, 0.07, 1.4], [4.2, 0.05, 0.9]].forEach(([m, v, dd]) => tone(t, (j ? 262 : 330) * m, 'sine', v, dd));
+        });
+      },
       trumpet() {
         // the elephant's trumpet: a rough, rising call through the trunk
         if (!can()) return;
@@ -503,11 +587,11 @@
 
   function petals(n) {
     if (reduced()) n = Math.min(n || 0, 8);
-    const kinds = ['petal', 'petal', 'araliya', 'leaf'];
+    const kinds = SKIN && SKIN.petals ? SKIN.petals : ['petal', 'petal', 'araliya', 'leaf'].map(k => SVG[k]);
     for (let i = 0; i < (n || 40); i++) {
       const s = document.createElement('span');
       s.className = 'fallbit';
-      s.innerHTML = SVG[kinds[i % kinds.length]]();   // our own constant SVG, no user text
+      s.innerHTML = kinds[i % kinds.length]();   // our own constant SVG, no user text
       s.style.left = Math.random() * 100 + 'vw';
       s.style.animationDuration = 3 + Math.random() * 2.5 + 's';
       s.style.animationDelay = Math.random() * 0.8 + 's';
@@ -568,6 +652,7 @@
       if (Sound.mode !== 'off') Sound.star();
     });
     paint();
+    onSkin(paint);
     document.body.append(b);
   }
 
@@ -637,7 +722,7 @@
     const s = document.createElement('span');
     s.className = 'fico' + (cls ? ' ' + cls : '');
     s.setAttribute('aria-hidden', 'true');
-    s.innerHTML = `<svg viewBox="0 0 48 48">${ICONS[name] || ''}</svg>`;
+    s.innerHTML = `<svg viewBox="0 0 48 48">${(SKIN && SKIN.icons && SKIN.icons[name]) || ICONS[name] || ''}</svg>`;
     return s;
   }
 
@@ -649,5 +734,5 @@
     return s;
   }
 
-  g.Folk = { SVG, Sound, applyTheme, petals, bounce, parade, lamps, lampIcon, icon, ICONS, audioButton, armAudio };
+  g.Folk = { SVG, Sound, applyTheme, petals, bounce, parade, lamps, lampIcon, icon, ICONS, audioButton, armAudio, setSkin, onSkin };
 })(window);

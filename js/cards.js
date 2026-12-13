@@ -50,13 +50,13 @@ window.PP_CARDS = {
     { y: 'quiz', q: 'What does a dog say?', o: ['🐶 Woof woof', '🐮 Moo', '🐱 Meow'], a: 0 },
     { y: 'do', q: 'Say "meow" like a kitty and jump three times! 🐱' }
   ],
-  /* All three together */
+  /* Everyone together (with one child: the child with Amma or Appachchi) */
   team: [
-    { y: 'voice', q: 'All three of you, sing a song for Appachchi together 🎤' },
+    { y: 'voice', q: 'Everyone together, sing a song for Appachchi 🎤' },
     { y: 'voice', q: 'Say 3 nice things about Amma (one each) 💐' },
     { y: 'voice', q: 'Make up a story: "One day, an elephant..." Each of you adds one sentence 🐘' },
-    { y: 'photo', q: 'Find 3 green things at home and take one photo of all three of you with them 📸' },
-    { y: 'photo', q: 'All three of you, make your silliest faces for a photo 🤪' },
+    { y: 'photo', q: 'Find 3 green things at home and take one photo of everyone with them 📸' },
+    { y: 'photo', q: 'Everyone, make your silliest faces for a photo 🤪' },
     { y: 'photo', q: 'Build the tallest tower you can together and take a photo 🏰' },
     { y: 'draw', q: 'Take turns on one picture: the big one draws a house, the middle one draws trees, the little one draws the sun 🏡' },
     { y: 'answer', q: 'Write 3 things you want to do together when you see Appachchi ✈️' },

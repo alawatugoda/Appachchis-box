@@ -203,7 +203,35 @@
     return s;
   }
 
-  /* ---------------- touch reactions ---------------- */
+  /* ================= the theme engine =================
+     Each theme registers itself with Scene.addTheme({ id, build, react, tap, laughs, start }):
+       build()            returns the whole scene as SVG markup (our own drawing code only)
+       react[act](t, c)   what a touched person/animal with data-act="act" does   (c = { svg, S, play })
+       tap[act](t, c)     what a touched thing (bell, moon, tree…) does
+       laughs             acts whose face changes to a laugh while touched
+       start(svg, c)      optional: timers for the scene; return a function that stops them
+     The box in the middle (data-act="box") is handled here for every theme.
+     See THEMES.md for how to add a new theme. */
+  const THEMES = {};
+  function addTheme(def) { THEMES[def.id] = def; }
+
+  // load a theme's files the first time it is needed (in order); resolves true when the theme is ready
+  const loading = {};
+  function load(id) {
+    if (THEMES[id]) return Promise.resolve(true);
+    const meta = g.THEMES && THEMES_META(id);
+    if (!meta || !meta.files || !meta.files.length) return Promise.resolve(false);
+    if (!loading[id]) {
+      loading[id] = meta.files.reduce((p, src) => p.then(() => new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('could not load ' + src));
+        document.head.append(sc);
+      })), Promise.resolve()).then(() => !!THEMES[id]).catch(() => { delete loading[id]; return false; });
+    }
+    return loading[id];
+  }
+  const THEMES_META = id => g.THEMES.list.find(t => t.id === id);
+
   function play(el, cls, ms) {
     if (!el) return;
     el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls);
@@ -211,10 +239,10 @@
   }
 
   // turn a walker to face you: stop its walking (and its lane) until let go
-  function face(t, on) {
+  function face(t, on, laughs) {
     if (on === t.classList.contains('facing')) return;
     t.classList.toggle('facing', on);
-    if (t.dataset.act === 'andare' || t.dataset.act === 'gamarala') t.classList.toggle('laughing', on);
+    if (laughs.includes(t.dataset.act)) t.classList.toggle('laughing', on);
     const pair = t.closest('.pair');
     const holders = pair ? [...pair.querySelectorAll('.pace, .flip')] : [t.closest('.pace'), t.closest('.flip')];
     [...holders, t.closest('.lane')].forEach(el => {
@@ -225,9 +253,20 @@
   }
 
   function mount(container, opts) {
-    container.innerHTML = build();   // all of it is our own drawing code, no outside text
-    const svg = container.querySelector('svg.scene');
+    const want = opts && opts.theme;
+    const def = THEMES[want] || THEMES.perahera;
+    if (container._stop) { container._stop(); container._stop = null; }
     const S = g.Folk ? Folk.Sound : null;
+    // the theme reaches the rest of the app: the box and icons, walkers on the card pages, the finale,
+    // the music and the page colours (the box is drawn into the scene, so the skin comes first)
+    if (g.Folk && Folk.setSkin) Folk.setSkin(def.skin || null);
+    if (g.Stroll && Stroll.setTheme) Stroll.setTheme(def.stroll || null);
+    if (S && S.useMusic) S.useMusic(def.music || null);
+    document.body.dataset.theme = def.id;
+    container.innerHTML = def.build();   // all of it is our own drawing code, no outside text
+    const svg = container.querySelector('svg.scene');
+    const c = { svg, S, play };
+    const laughs = def.laughs || [];
 
     // what each person does when touched or pointed at
     function react(t) {
@@ -235,17 +274,17 @@
       if (now - (t._last || 0) < 700) return;   // a hover followed by a click is one greeting, not two
       t._last = now;
       if (S) S.unlock();
-      switch (t.dataset.act) {
-        case 'drum': S && S.drum(t.dataset.drum); play(t, 'hit', 1400); break;
-        case 'guard': play(t, 'salute', 1800); S && S.dum(); break;
-        case 'nilame': play(t, 'bow', 2200); S && S.star(); break;
-        case 'elephant': S && S.trumpet(); play(t, 'lift', 1200); break;   // only the elephant on the ground trumpets
-        case 'dancer': S && S.drum('thammettama'); break;
-        case 'drummer': play(t, 'hit', 700); S && S.drum('geta'); break;
-        case 'torch': play(t, 'flare', 900); break;
-        case 'flag': play(t, 'wave', 1200); S && S.star(); break;
-        case 'whip': play(t, 'crack', 600); S && S.whip(); break;
+      const fn = def.react && def.react[t.dataset.act];
+      if (fn) fn(t, c);
+    }
+    function tap(t, hover) {
+      if (t.dataset.act === 'box') {
+        if (hover) { play(t, 'knock', 500); S && S.dum(); }
+        else { opts && opts.onBox && opts.onBox(); play(t, 'knock', 500); }
+        return;
       }
+      const fn = def.tap && def.tap[t.dataset.act];
+      if (fn) fn(t, c);
     }
     const isPerson = t => t && t.classList.contains('actor') && t.dataset.act;
 
@@ -256,21 +295,17 @@
       if (S) S.unlock();
       if (isPerson(t)) {
         if (t.classList.contains('turner')) {
-          face(t, true);
+          face(t, true, laughs);
           clearTimeout(t._r);
-          if (!t._hover) t._r = setTimeout(() => face(t, false), 2600);
+          if (!t._hover) t._r = setTimeout(() => face(t, false, laughs), 2600);
         }
         react(t);
         return;
       }
-      switch (t.dataset.act) {
-        case 'bell': S && S.templeBell(); play(svg.querySelector('.bell'), 'ring', 2600); break;
-        case 'moon': play(svg, 'sparkle', 2500); S && S.star(); break;
-        case 'box': opts && opts.onBox && opts.onBox(); play(t, 'knock', 500); break;
-      }
+      tap(t, false);
     });
 
-    // pointing with a mouse: people turn round while the mouse is on them, the band plays, the bell rings
+    // pointing with a mouse: people turn round while the mouse is on them, things ring and sparkle
     svg.addEventListener('pointerover', e => {
       if (e.pointerType !== 'mouse') return;
       const t = e.target.closest('[data-act]');
@@ -281,13 +316,11 @@
         const now = Date.now();
         if (now - (t._last || 0) < 1500) return;
         t._last = now;
-        if (t.dataset.act === 'bell') { S && S.templeBell(); play(svg.querySelector('.bell'), 'ring', 2600); }
-        else if (t.dataset.act === 'moon') { play(svg, 'sparkle', 2500); S && S.star(); }
-        else if (t.dataset.act === 'box') { play(t, 'knock', 500); S && S.dum(); }
+        tap(t, true);
         return;
       }
       clearTimeout(t._r);
-      if (t.classList.contains('turner')) face(t, true);
+      if (t.classList.contains('turner')) face(t, true, laughs);
       react(t);
     });
     svg.addEventListener('pointerout', e => {
@@ -296,14 +329,146 @@
       if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
       t._hover = false;
       clearTimeout(t._r);
-      if (t.classList.contains('turner')) t._r = setTimeout(() => face(t, false), 500);
+      if (t.classList.contains('turner')) t._r = setTimeout(() => face(t, false, laughs), 500);
     });
 
+    if (def.start) container._stop = def.start(svg, c) || null;
+    return { svg, theme: def.id, setNewBox(on) { svg.classList.toggle('has-box', !!on); } };
+  }
+
+  /* the surprise when Appachchi has changed the theme: a full-screen moment, then the new scene.
+     A theme's reveal(overlay, c) fills the overlay and plays its sounds; it may return its length in ms.
+     swap() is called halfway (behind the overlay), done() at the end. */
+  function reveal(id, swap, done) {
+    const def = THEMES[id] || THEMES.perahera;
+    const S = g.Folk ? Folk.Sound : null;
+    const ov = document.createElement('div');
+    ov.className = 'reveal reveal-' + def.id;
+    ov.setAttribute('aria-live', 'polite');
+    document.body.append(ov);
+    if (S) S.unlock();
+    const ms = Math.max(1600, (def.reveal ? def.reveal(ov, { S, play }) : 0) || 3200);
+    requestAnimationFrame(() => ov.classList.add('on'));
+    setTimeout(() => { if (swap) swap(); }, ms * 0.45);
+    setTimeout(() => ov.classList.add('off'), ms - 700);
+    setTimeout(() => { ov.remove(); if (done) done(); }, ms);
+  }
+  // falling bits for a reveal (snowflakes, petals…): our own markup only
+  function rain(ov, n, html, cls) {
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement('span');
+      b.className = 'rbit ' + (cls || '');
+      b.innerHTML = typeof html === 'function' ? html(i) : html;
+      b.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+      b.style.animationDuration = (1.6 + Math.random() * 1.8).toFixed(2) + 's';
+      b.style.animationDelay = (Math.random() * 1.2).toFixed(2) + 's';
+      b.style.setProperty('--sway', (Math.random() * 120 - 60).toFixed(0) + 'px');
+      b.style.setProperty('--sz', (0.6 + Math.random() * 0.9).toFixed(2));
+      ov.append(b);
+    }
+  }
+  function revealTitle(ov, big, small) {
+    const t = document.createElement('div');
+    t.className = 'rtitle';
+    const a = document.createElement('div'); a.className = 'rbig'; a.textContent = big;
+    const b = document.createElement('div'); b.className = 'rsmall'; b.textContent = small || '';
+    t.append(a, b); ov.append(t);
+  }
+
+  /* shared drawing helpers for theme files */
+  const turn = (side, front, k) => `<g class="side">${chibi(side, k)}</g><g class="front">${chibi(front, k)}</g>`;
+  // a pacer walks back and forth; it turns round at each end
+  const pacer = (tx, ty, k, d, w, act, inner, extra, cls) =>
+    `<g transform="translate(${tx} ${ty}) scale(${k})"><g class="pace ${cls || ''}" style="--d:${d}s;--w:${w}px"><g class="flip${w < 0 ? ' left' : ''}${cls ? ' ' + cls : ''}">${pad}${actor(act, inner, (extra || 'walking') + ' turner')}</g></g></g>`;
+  // a line of walkers: items = [[markup, width], …]; 'left' walks right-to-left along the top, 'right' left-to-right
+  function lane(items, dir, y, k, speed) {
+    let x = 0;
+    const parts = items.map(([inner, w]) => { const p = `<g transform="translate(${x} 0)">${inner}</g>`; x += w; return p; });
+    const span = dir === 'left' ? 1260 : 1120;
+    return `<g transform="translate(0 ${y}) scale(${k})"><g class="lane lane-${dir}" style="--lw:${x}px;animation-duration:${Math.round((span + x) / speed)}s">${parts.join('')}</g></g>`;
+  }
+  // the box in the middle with Appachchi behind it; `dress` is drawn on top of him (a hat, say)
+  function theBox(dress) {
+    const box = (g.Folk && Folk.SVG.pettiya()) || '';
+    return `<g class="sbox" data-act="box"><circle class="boxglow" cx="500" cy="420" r="118" fill="url(#glow)"/>
+      <g transform="translate(512 436) scale(.62)"><g class="dad">${chibi('appachchi', 1)}${dress || ''}</g></g>
+      ${box.replace('<svg class="pettiya"', '<svg class="pettiya" x="400" y="320" width="200" height="175"')}
+</g>`;
+  }
+
+  /* the theme template: every scene has the same places, so a new theme only fills them in.
+       sky / ground   [top colour, bottom colour]           back    sky things (stars, sun, hills), our SVG
+       skyLane        walkers along the top, right-to-left  left / right  the two big buildings (data-act leftAct / rightAct)
+       middle         pacers and other people               dress   drawn on Appachchi behind the box (a hat…)
+       guards         the two beside the box                band    up to 6 people in the front row (the right three face left)
+       bottomLane     walkers along the bottom, left-to-right  front   drawn over everything (snow…), never catches a tap */
+  function layout(o) {
+    const W = 1000, H = 960, sky = o.sky || ['#5a1414', '#7d2320'], ground = o.ground || ['#f6ecd6', '#ead8b2'];
+    let s = `<svg class="scene ${o.id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">
+      <defs>
+        <linearGradient id="${o.id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+        <linearGradient id="${o.id}-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ground[0]}"/><stop offset="1" stop-color="${ground[1]}"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+        ${o.defs || ''}
+      </defs>
+      <rect width="${W}" height="${o.skyH || 230}" fill="url(#${o.id}-sky)"/>
+      <rect y="214" width="${W}" height="${H - 214}" fill="url(#${o.id}-ground)"/>`;
+    s += o.back || '';
+    if (o.skyLane) s += lane(o.skyLane, 'left', o.skyLaneY || 212, o.skyLaneK || 0.8, o.skyLaneSpeed || 40);
+    const act = a => a ? ` data-act="${a}"` : '';
+    if (o.left) s += `<g transform="translate(0 468) scale(.78) translate(0 -468)"><g class="${o.leftCls || 'left'}"${act(o.leftAct)}>${o.left}</g></g>`;
+    if (o.right) s += `<g transform="translate(1000 460) scale(.78) translate(-1000 -460)"><g class="${o.rightCls || 'right'}"${act(o.rightAct)}>${o.right}</g></g>`;
+    s += o.middle || '';
+    s += theBox(o.dress);
+    s += o.guards || '';
+    (o.band || []).forEach((m, i) => { if (m) s += `<g transform="translate(${[80, 220, 360, 650, 790, 925][i]} 782) scale(${i > 2 && o.bandMirror !== false ? -1 : 1} 1)">${m}</g>`; });
+    if (o.bottomLane) s += lane(o.bottomLane, 'right', 950, o.bottomK || 0.9, o.bottomSpeed || 34);
+    if (o.front) s += `<g pointer-events="none">${o.front}</g>`;
+    return s + '</svg>';
+  }
+  // falling bits drawn inside a scene (snow, petals): n circles or shapes that drift down for ever
+  function sceneFall(n, shape) {
+    let out = '<g class="snowfall">';
+    for (let i = 0; i < n; i++) {
+      const x = (i * 89 + 23) % 1000, r = 2 + (i % 4), d = 7 + (i % 5) * 2.2, delay = -((i * 1.37) % d);
+      out += `<g class="flake" style="animation-duration:${d.toFixed(1)}s;animation-delay:${delay.toFixed(1)}s">${shape ? shape(x, r, i) : `<circle cx="${x}" cy="-12" r="${r}" fill="#fff" opacity=".85"/>`}</g>`;
+    }
+    return out + '</g>';
+  }
+
+  /* ---------------- the Perahera village (the everyday theme) ---------------- */
+  addTheme({
+    id: 'perahera',
+    build,
+    laughs: ['andare', 'gamarala'],
+    react: {
+      drum: (t, { S, play }) => { S && S.drum(t.dataset.drum); play(t, 'hit', 1400); },
+      guard: (t, { S, play }) => { play(t, 'salute', 1800); S && S.dum(); },
+      nilame: (t, { S, play }) => { play(t, 'bow', 2200); S && S.star(); },
+      elephant: (t, { S, play }) => { S && S.trumpet(); play(t, 'lift', 1200); },   // only the elephant on the ground trumpets
+      dancer: (t, { S }) => { S && S.drum('thammettama'); },
+      drummer: (t, { S, play }) => { play(t, 'hit', 700); S && S.drum('geta'); },
+      torch: (t, { play }) => play(t, 'flare', 900),
+      flag: (t, { S, play }) => { play(t, 'wave', 1200); S && S.star(); },
+      whip: (t, { S, play }) => { play(t, 'crack', 600); S && S.whip(); },
+    },
+    // the surprise: drums roll and flowers rain down
+    reveal(ov, { S }) {
+      revealTitle(ov, 'ආයුබෝවන්!', 'The Perahera is here');
+      rain(ov, 50, i => (g.Folk ? Folk.SVG[['petal', 'araliya', 'petal', 'leaf'][i % 4]]() : ''));
+      if (S) { S.drum('geta'); setTimeout(() => S.openFanfare(), 700); }
+      return 3600;
+    },
+    tap: {
+      bell: (t, { svg, S, play }) => { S && S.templeBell(); play(svg.querySelector('.bell'), 'ring', 2600); },
+      moon: (t, { svg, S, play }) => { play(svg, 'sparkle', 2500); S && S.star(); },
+    },
     // the two palace nilames greet each other each time they meet in the middle
-    const pair = svg.querySelector('.pair');
-    if (pair) {
+    start(svg, { play }) {
+      const pair = svg.querySelector('.pair');
+      if (!pair) return null;
       const walkers = [...pair.querySelectorAll('.actor')], paces = [...pair.querySelectorAll('.pace')];
-      setInterval(() => {
+      const timer = setInterval(() => {
         const near = paces.every(p => {
           const an = p.getAnimations()[0];
           if (!an || an.currentTime == null) return false;
@@ -316,10 +481,13 @@
           if (!near) t.classList.remove('greeting');
         });
       }, 200);
+      return () => clearInterval(timer);
     }
+  });
 
-    return { svg, setNewBox(on) { svg.classList.toggle('has-box', !!on); } };
-  }
-
-  g.Scene = { mount };
+  g.Scene = {
+    mount, addTheme, reveal, load,
+    has: id => !!THEMES[id],
+    kit: { INK, WHITE, RED, GOLD, WOOD, sw, pad, actor, chibi, faceLeft, turn, pacer, lane, theBox, layout, sceneFall, play, rain, revealTitle }
+  };
 })(window);

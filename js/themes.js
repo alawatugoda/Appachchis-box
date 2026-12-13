@@ -1,0 +1,22 @@
+/* Appachchi's Box — the list of themes Appachchi can pick for a box.
+   Both pages load this file: Appachchi's form shows these choices, and a box only keeps
+   a theme that is listed here. The kids' scene for each theme lives in js/theme-<id>.js
+   (the first one, 'perahera', is in js/scene.js). See THEMES.md to add a new one. */
+(function (g) {
+  'use strict';
+  const LIST = [
+    // files: what the kids' page loads only when this theme is picked (the Perahera village is always there)
+    // reward: what the children light with each finished card, named to match the theme's picture
+    { id: 'perahera', label: 'Perahera village', emoji: '🐘', files: [], reward: ['pahana', 'pahan'] },
+    { id: 'christmas', label: 'Snowy Christmas', emoji: '🎄', files: ['js/xmas.js', 'js/theme-christmas.js'], reward: ['candle', 'candles'] },
+    { id: 'avurudu', label: 'Avurudu morning', emoji: '🌅', files: ['js/avurudu.js', 'js/theme-avurudu.js'], reward: ['pahana', 'pahan'] }
+  ];
+  g.THEMES = {
+    DEFAULT: 'perahera',
+    list: LIST,
+    valid: id => LIST.some(t => t.id === id),
+    get: id => LIST.find(t => t.id === id) || LIST[0],
+    // the reward's name for a count: word('christmas', 1) → 'candle', word('christmas', 5) → 'candles'
+    word: (id, n) => { const r = (LIST.find(t => t.id === id) || LIST[0]).reward || ['pahana', 'pahan']; return n === 1 ? r[0] : r[1]; }
+  };
+})(window);

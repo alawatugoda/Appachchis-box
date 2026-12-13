@@ -7,7 +7,8 @@
   // people are framed tightly so they look big; items (flags, horns) may reach outside the frame
   const VIEW = '-100 -330 210 345', VIEW_BIG = '-130 -300 300 315';
 
-  // side view, front view, what they do when greeted
+  // side view, front view, what they do when greeted (a name below, or a function (sound, figure, restart)),
+  // and, for a theme's own cast, the class they wear while performing in the finale
   const CAST = {
     cat: ['s_balal', 'balal_rala', 'meow'],
     dog: ['s_balu', 'balu_rala', 'woof'],
@@ -27,6 +28,15 @@
     kuda: ['s_kuda', 'kuda', 'wave']
   };
 
+  /* ---------------- what this theme brings (the Perahera village unless a theme says otherwise) ----------------
+     A theme passes { cast, pool, big, speed, finale: { back, front, backNarrow, frontNarrow, sound(s, T) }, decor: [fn → svg] } */
+  let P = null;
+  const pack = () => P || DEFAULT;
+  function setTheme(p) {
+    P = p ? Object.assign({}, DEFAULT, p, { finale: Object.assign({}, DEFAULT.finale, p.finale || {}) }) : null;
+    if (layer) layer.querySelectorAll('.stroller').forEach(d => d.remove());
+  }
+
   let layer = null;
   function getLayer() {
     if (!layer) {
@@ -45,13 +55,15 @@
 
   // build one character: a side view that walks, and a front view shown when they face you
   function figure(kind, toLeft) {
-    const [side, front, act] = CAST[kind];
+    const [side, front, act] = pack().cast[kind];
+    const big = pack().big.includes(kind);
     const d = document.createElement('div');
-    d.className = 'stroller ' + (toLeft ? 'toleft' : 'toright') + (act === 'drum' ? ' drumming' : '') + (kind === 'aliya' ? ' big' : '');
+    d.className = 'stroller ' + (toLeft ? 'toleft' : 'toright') + (act === 'drum' ? ' drumming' : '') + (big ? ' big' : '');
     d.dataset.kind = kind;
-    d.dataset.act = act;
+    d.dataset.act = typeof act === 'string' ? act : 'own';
     // drawings are our own constant SVG from chibi.js; no outside text goes in here
-    d.innerHTML = `<div class="sflip"><div class="sbob"><svg viewBox="${kind === 'aliya' ? VIEW_BIG : VIEW}"><g class="side">${C()[side] || ''}</g><g class="front">${C()[front] || ''}</g></svg></div></div>`;
+    const view = (pack().views || {})[kind] || (big ? VIEW_BIG : VIEW);
+    d.innerHTML = `<div class="sflip"><div class="sbob"><svg viewBox="${view}"><g class="side">${C()[side] || ''}</g><g class="front">${C()[front] || ''}</g></svg></div></div>`;
     return d;
   }
 
@@ -63,6 +75,8 @@
     if (now - (d._last || 0) < 800) return;   // one hover + one tap is one greeting
     d._last = now;
     if (s) s.unlock();
+    const own = (pack().cast[d.dataset.kind] || [])[2];
+    if (typeof own === 'function') { own(s, d, restart); return; }
     switch (d.dataset.act) {
       case 'meow': s && s.meow(); restart(d, 'hop', 700); break;
       case 'woof': s && s.woof(); restart(d, 'hop', 700); break;
@@ -117,7 +131,8 @@
     if (busy.length >= MAX_AT_ONCE) return;
     // leave a gap after the last one that set off the same way, so they don't walk on top of each other
     const taken = new Set(busy.map(b => b.dataset.kind));
-    const choices = POOL.filter(k => !taken.has(k));
+    const choices = pack().pool.filter(k => !taken.has(k));
+    if (!choices.length) return;
     const kind = choices[Math.floor(Math.random() * choices.length)];
     let toLeft = Math.random() < 0.5;
     const last = busy[busy.length - 1];
@@ -125,7 +140,7 @@
     const d = figure(kind, toLeft);
     d.classList.add('walker');
     const w = g.innerWidth || 800;
-    const secs = Math.max(8, (w + 300) / (kind === 'gamarala' ? 60 : kind === 'aliya' ? 70 : 85));
+    const secs = Math.max(8, (w + 300) / ((pack().speed || {})[kind] || 85));
     d._born = Date.now();
     d.style.animationDuration = secs + 's';
     d.style.bottom = (Math.random() < 0.5 ? 0 : 10) + 'px';
@@ -133,7 +148,7 @@
     interactive(d);
     L.append(d);
     // Andare and Gamarala stop half way, turn to you and laugh, then walk on
-    if (CAST[kind][2] === 'laugh') {
+    if (pack().cast[kind][2] === 'laugh') {
       setTimeout(() => {
         if (!d.isConnected || d.classList.contains('facing')) return;
         stopWalking(d, true); greet(d);
@@ -178,7 +193,8 @@
     for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
       s.className = 'fallbit decor';
-      s.innerHTML = DECOR[i % DECOR.length]();
+      const decor = pack().decor;
+      s.innerHTML = decor[i % decor.length]();
       s.style.left = (Math.random() * 96) + 'vw';
       s.style.animationDuration = 5 + Math.random() * 3 + 's';
       s.style.animationDelay = Math.random() * 2.5 + 's';
@@ -199,8 +215,9 @@
     stopStroll(); clearFinale();
     const L = getLayer();
     const narrow = (g.innerWidth || 800) < 620;
-    const back = narrow ? ['geta', 'horanewa', 'dawula', 'thammettama'] : ['horanewa', 'geta', 'dawula', 'thammettama', 'udekki', 'raban'];
-    const front = narrow ? ['soldier', 'andare', 'nilame', 'gamarala'] : ['soldier', 'andare', 'nilame', 'gamarala', 'soldier'];
+    const F = pack().finale;
+    const back = narrow ? F.backNarrow : F.back;
+    const front = narrow ? F.frontNarrow : F.front;
     document.body.classList.add('celebrating');
     const T = (fn, ms) => finaleTimers.push(setTimeout(fn, ms));
     const people = [];
@@ -227,14 +244,11 @@
       if (a === 'spear') d.classList.add('spearup');
       if (a === 'bow') d.classList.add('bowing');
       if (a === 'laugh') d.classList.add('laughloop');
+      const own = pack().cast[d.dataset.kind][3];
+      if (own) d.classList.add(own);
     }), 3300);
     const s = S();
-    if (s) {
-      back.forEach((k, i) => T(() => s.drum(k), 3400 + i * 900));
-      T(() => s.dum(), 3400);
-      T(() => s.laugh(), 3400 + back.length * 900);
-      T(() => s.star(), 4300);
-    }
+    if (s) F.sound(s, T, back);
     T(() => decorations(30), 3600);
     // then they wave goodbye and walk off the way they came
     T(() => people.forEach(d => {
@@ -244,6 +258,20 @@
     T(clearFinale, 19500);
   }
 
+  const DEFAULT = {
+    cast: CAST, pool: POOL, big: ['aliya'], speed: { gamarala: 60, aliya: 70 }, decor: DECOR,
+    finale: {
+      back: ['horanewa', 'geta', 'dawula', 'thammettama', 'udekki', 'raban'], backNarrow: ['geta', 'horanewa', 'dawula', 'thammettama'],
+      front: ['soldier', 'andare', 'nilame', 'gamarala', 'soldier'], frontNarrow: ['soldier', 'andare', 'nilame', 'gamarala'],
+      sound(s, T, back) {
+        back.forEach((k, i) => T(() => s.drum(k), 3400 + i * 900));
+        T(() => s.dum(), 3400);
+        T(() => s.laugh(), 3400 + back.length * 900);
+        T(() => s.star(), 4300);
+      }
+    }
+  };
+
   // called by kids.js whenever the screen changes
   function screen(id) {
     if (id === 'msg' || id === 'card') { clearFinale(); startStroll(); }
@@ -251,5 +279,5 @@
     else stopStroll();
   }
 
-  g.Stroll = { screen, finale, decorations };
+  g.Stroll = { screen, finale, decorations, setTheme };
 })(window);

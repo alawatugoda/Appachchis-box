@@ -76,11 +76,14 @@
 
   function validateBox(b) {
     if (!b || typeof b !== 'object' || b.v !== 1) throw new Error('bad-box');
-    const kids = [0, 1, 2].map(i => {
-      const k = (Array.isArray(b.k) && b.k[i]) || {};
-      return { n: str(k.n, 30) || ('Kid ' + (i + 1)), e: str(k.e, 8) || '⭐' };
+    // 1 to 6 children (older boxes always had 3); each with a name, an emoji and maybe a cartoon avatar code
+    const list = Array.isArray(b.k) && b.k.length ? b.k.slice(0, 6) : [{}, {}, {}];
+    const kids = list.map((k, i) => {
+      k = k || {};
+      const a = typeof k.a === 'string' && /^(a:[a-z]{2,12}|k:[0-9]:[0-9]:[0-9])$/.test(k.a) ? k.a : undefined;
+      return { n: str(k.n, 30) || ('Kid ' + (i + 1)), e: str(k.e, 8) || '⭐', a };
     });
-    const cards = [0, 1, 2].map(i => validateCard(Array.isArray(b.c) ? b.c[i] : null));
+    const cards = kids.map((_, i) => validateCard(Array.isArray(b.c) ? b.c[i] : null));
     let reward = null;
     if (b.r && typeof b.r === 'object' && str(b.r.x, 120)) {
       const s = parseInt(b.r.s, 10);
@@ -95,7 +98,8 @@
       c: cards,
       t: validateCard(b.t),
       r: reward,
-      md: isDate(b.md) ? b.md : null
+      md: isDate(b.md) ? b.md : null,
+      th: g.THEMES && THEMES.valid(b.th) && b.th !== THEMES.DEFAULT ? b.th : undefined
     };
   }
 
@@ -151,6 +155,18 @@
     return e;
   }
 
+  /* a QR code as our own SVG (needs js/vendor/qrcode.js on the page); returns an element */
+  function qr(text, px) {
+    const box = document.createElement('div');
+    box.className = 'qr';
+    if (!g.qrcode) { box.textContent = text; return box; }
+    const q = g.qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+    box.innerHTML = `<svg viewBox="0 0 ${n + 8} ${n + 8}" width="${px || 220}" height="${px || 220}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+    return box;
+  }
+
   let toastTimer;
   // toast(text) or toast(text, iconName) — the icon is one of our own drawings from folk.js
   function toast(msg, iconName) {
@@ -175,5 +191,5 @@
     }
   }
 
-  g.PP = { TYPES, TYPE_LABELS, encodeBox, decodeBox, validateBox, validateCard, uid, today, daysUntil, prettyDate, load, save, el, toast, shuffle, registerSW };
+  g.PP = { TYPES, TYPE_LABELS, encodeBox, decodeBox, validateBox, validateCard, uid, today, daysUntil, prettyDate, load, save, el, toast, shuffle, registerSW, qr };
 })(typeof window !== 'undefined' ? window : globalThis);
