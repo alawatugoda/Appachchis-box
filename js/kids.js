@@ -250,7 +250,7 @@
     const head = isTeam
       ? el('div', { class: 'turn' }, el('div', { class: 'face' }, '🤝'),
           el('div', {}, el('div', { class: 'nm' }, n === 1 ? 'Family card!' : 'Team card!'),
-            el('div', { class: 'sub' }, n === 1 ? 'Do this one with Amma or Appachchi 💕' : box.k.map(k => k.n).join('  ·  '))))
+            el('div', { class: 'sub' }, n === 1 ? 'Do this one 💕' : box.k.map(k => k.n).join('  ·  '))))
       : el('div', { class: 'turn' }, face(kid),
           el('div', {}, el('div', { class: 'nm' }, kid.n + "'s turn!"), el('div', { class: 'sub' }, n === 1 ? "It's your card 👉" : 'Pass the tab to ' + kid.n + ' 👉')));
 
