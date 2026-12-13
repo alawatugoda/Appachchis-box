@@ -578,3 +578,13 @@ body[data-theme="christmas"] .panel.newbox { border-top-color: #e8f5e9; backgrou
 /* the one log-in card: who is logging in? */
 .whopick { gap: 8px; }
 .whopick .btn.sel { background: var(--gift, #e65100); color: #fff; }
+
+/* each world has its own colours: buttons, the gate and its greeting follow the theme */
+body[data-theme="christmas"] { --gift: #1f7a45; --gift-dark: #135230; }
+body[data-theme="avurudu"] { --gift: #e65100; --gift-dark: #a63c00; }
+body[data-theme="christmas"] .gate { background: rgba(18, 44, 92, .55); }
+body[data-theme="christmas"] .gate-card { border-top-color: #c62828; background: linear-gradient(#ffffff, #f2f7ff); }
+body[data-theme="christmas"] .gate-card .ayu { color: #c62828; }
+body[data-theme="avurudu"] .gate { background: rgba(120, 52, 0, .45); }
+body[data-theme="avurudu"] .gate-card { border-top-color: #ffb300; background: linear-gradient(#fffdf6, #fff3df); }
+body[data-theme="avurudu"] .gate-card .ayu { color: #d84315; }
