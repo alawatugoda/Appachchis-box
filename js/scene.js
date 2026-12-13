@@ -263,6 +263,7 @@
     if (g.Stroll && Stroll.setTheme) Stroll.setTheme(def.stroll || null);
     if (S && S.useMusic) S.useMusic(def.music || null);
     document.body.dataset.theme = def.id;
+    document.dispatchEvent(new CustomEvent('pp:theme', { detail: def.id }));   // the page can follow (the gate's greeting)
     container.innerHTML = def.build();   // all of it is our own drawing code, no outside text
     const svg = container.querySelector('svg.scene');
     const c = { svg, S, play };

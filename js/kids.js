@@ -651,12 +651,21 @@
   }
   Folk.applyTheme();
   $('gateBtn').prepend(Folk.icon('pettiya', 'mid'), ' ');
+  // the box on the gate button wears the theme too
+  Folk.onSkin(() => { const ic = $('gateBtn').querySelector('.fico'); if (ic) ic.replaceWith(Folk.icon('pettiya', 'mid')); });
   $('gift').innerHTML = Folk.SVG.pettiya();
   // when the theme dresses the app differently, redraw the box on the opening screen
   Folk.onSkin(() => { const gf = $('gift'); if (gf && !gf.classList.contains('opening')) gf.innerHTML = Folk.SVG.pettiya(); });
   /* ---------------- the theme: Appachchi can change the kids' world any time ----------------
      `theme` is what this tablet last showed; `target` is what Appachchi has picked now.
      When they differ, the next tap on the gate (or coming back home) plays that theme's surprise. */
+  // the gate greets in the world the kids are in now (the new world stays a surprise until they tap)
+  function greet(id) {
+    const g = (THEMES.get(id).greet) || ['ආයුබෝවන්! 🙏', 'si'];
+    const ayu = document.querySelector('#gate .ayu');
+    if (ayu) { ayu.textContent = g[0]; ayu.lang = g[1]; }
+  }
+  document.addEventListener('pp:theme', e => greet(e.detail));
   const THEME_KEY = 'pp.kids.theme';
   let theme = THEMES.DEFAULT, target = null, knownResolve;
   try { const t = localStorage.getItem(THEME_KEY); if (THEMES.valid(t)) theme = t; } catch (e) { /* ignore */ }

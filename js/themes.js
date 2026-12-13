@@ -7,9 +7,9 @@
   const LIST = [
     // files: what the kids' page loads only when this theme is picked (the Perahera village is always there)
     // reward: what the children light with each finished card, named to match the theme's picture
-    { id: 'perahera', label: 'Perahera village', emoji: '🐘', files: [], reward: ['pahana', 'pahan'] },
-    { id: 'christmas', label: 'Snowy Christmas', emoji: '🎄', files: ['js/xmas.js', 'js/theme-christmas.js'], reward: ['candle', 'candles'] },
-    { id: 'avurudu', label: 'Avurudu morning', emoji: '🌅', files: ['js/avurudu.js', 'js/theme-avurudu.js'], reward: ['pahana', 'pahan'] }
+    { id: 'perahera', label: 'Perahera village', emoji: '🐘', files: [], reward: ['pahana', 'pahan'], greet: ['ආයුබෝවන්! 🙏', 'si'] },
+    { id: 'christmas', label: 'Snowy Christmas', emoji: '🎄', files: ['js/xmas.js', 'js/theme-christmas.js'], reward: ['candle', 'candles'], greet: ['Merry Christmas! 🎄', 'en'] },
+    { id: 'avurudu', label: 'Avurudu morning', emoji: '🌅', files: ['js/avurudu.js', 'js/theme-avurudu.js'], reward: ['pahana', 'pahan'], greet: ['සුබ අවුරුද්දක්! 🌅', 'si'] }
   ];
   g.THEMES = {
     DEFAULT: 'perahera',

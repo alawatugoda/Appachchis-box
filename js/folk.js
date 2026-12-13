@@ -31,7 +31,14 @@
      skin = { pettiya() → svg, icons: { name: svg inside a 48×48 box }, pahana(lit) → svg, petals: [() → svg] } */
   let SKIN = null;
   const skinWatchers = [];
-  function setSkin(sk) { SKIN = sk || null; skinWatchers.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } }); }
+  function setSkin(sk) {
+    SKIN = sk || null;
+    // anything already on the page changes into the new world's things: icons, the box, the pahan (candles at Christmas)
+    document.querySelectorAll('.fico[data-icon]').forEach(n => { n.innerHTML = `<svg viewBox="0 0 48 48">${(SKIN && SKIN.icons && SKIN.icons[n.dataset.icon]) || ICONS[n.dataset.icon] || ''}</svg>`; });
+    document.querySelectorAll('.pico').forEach(n => { n.innerHTML = SVG.pahana(true); });
+    document.querySelectorAll('.lamps').forEach(row => { row.querySelectorAll('.pahana').forEach(p => { const t = document.createElement('div'); t.innerHTML = SVG.pahana(p.classList.contains('lit')); p.replaceWith(t.firstElementChild); }); });
+    skinWatchers.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } });
+  }
   function onSkin(fn) { skinWatchers.push(fn); }
 
   const SVG = {
@@ -721,6 +728,7 @@
   function icon(name, cls) {
     const s = document.createElement('span');
     s.className = 'fico' + (cls ? ' ' + cls : '');
+    s.dataset.icon = name;
     s.setAttribute('aria-hidden', 'true');
     s.innerHTML = `<svg viewBox="0 0 48 48">${(SKIN && SKIN.icons && SKIN.icons[name]) || ICONS[name] || ''}</svg>`;
     return s;
