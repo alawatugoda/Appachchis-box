@@ -80,6 +80,44 @@ GitHub repo එකට ගිහින් **Add file → Upload files** ඔබල
 - **🔁 Send again:** පරණ පෙට්ටියක්ම ආයෙත් යවන්න. ("Reset" කරන්න ඕනේ වුණොත් මේක පාවිච්චි කරන්න.)
 - **🗑️ Delete:** පෙට්ටිය සහ ඒකට ළමයි එවපු ඔක්කොම මකනවා.
 
+## 🌍 ළමයින්ගේ ලෝකය (theme) සඳහා එක වතාවක් කරන update එක
+Theme එක Supabase එකේ save කරන්න `family` table එකට අලුත් column එකක් ඕනේ. කලින් setup කරපු project එකක නම් මේ එක පේළිය එක වතාවක් විතරක් Run කරන්න:
+
+1. Supabase → **SQL Editor** → **New query**
+2. මේක paste කරලා **Run** ඔබන්න:
+   ```sql
+   alter table public.family add column if not exists theme text check (theme ~ '^[a-z0-9-]{1,24}$');
+   ```
+
+අලුතෙන් setup කරන project එකකට මේක ඕනේ නැහැ, මොකද `supabase/setup.sql` එකේ දැනටමත් තියෙනවා.
+
+## 👧👦 ළමයි ගාණ (1–6) සඳහා එක වතාවක් කරන update එක
+දැන් අප්පච්චිට ළමයි 1 ඉඳන් 6 දක්වා දාන්න පුළුවන්. කලින් setup කරපු project එකක නම් මේක එක වතාවක් විතරක් Run කරන්න (ආයෙත් Run කළාට කමක් නැහැ):
+
+1. Supabase → **SQL Editor** → **New query**
+2. මේක paste කරලා **Run** ඔබන්න:
+   ```sql
+   alter table public.replies drop constraint if exists replies_slot_check;
+   alter table public.replies add constraint replies_slot_check check (slot between 0 and 7);
+
+   create or replace function public.finish_box(p_box uuid, p_earned int)
+   returns int language plpgsql security definer set search_path = public as $$
+   declare n int := least(greatest(coalesce(p_earned, 0), 0), 40);   -- up to 6 children, each card with a bonus
+           total int;
+   begin
+     if public.my_role() is null then raise exception 'not a family member'; end if;
+     update public.boxes set finished_at = now(), earned = n
+      where id = p_box and finished_at is null;
+     if found then
+       update public.family set stars = stars + n, updated_at = now() where id = 1;
+     end if;
+     select stars into total from public.family where id = 1;
+     return total;
+   end $$;
+   ```
+
+මේකෙන් වෙන්නේ: ළමයි 6 දෙනෙක්ගේ, team card එකේ සහ group video එකේ replies save කරන්න ඉඩ දෙන එක, සහ එක box එකකින් පහන් 40ක් දක්වා දල්වන්න ඉඩ දෙන එක (කලින් 12යි). අලුතෙන් setup කරන project එකකට මේක ඕනේ නැහැ.
+
 ## දැනගන්න ඕනේ දේවල්
 - **Free plan එකේ project pause වෙනවා:** සතියක් විතර කිසි පාවිච්චියක් නැත්නම් Supabase project එක pause කරනවා. හැමදාම පාවිච්චි කරනවා නම් ප්‍රශ්නයක් නෑ. Pause වුණොත් Supabase dashboard එකට ගිහින් **Restore project** ඔබන්න.
 - **Storage එක 1 GB යි:** ෆොටෝ app එකෙන්ම පොඩි කරලා තමයි upload කරන්නේ. Videos ලොකු නිසා, ගොඩක් video ආවොත් පරණ පෙට්ටි 🗑️ Delete කරන්න. එක video එකක් 50 MB ට අඩු වෙන්න ඕනේ (විනාඩියකට අඩු video).

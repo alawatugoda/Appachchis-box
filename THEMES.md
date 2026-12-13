@@ -1,0 +1,84 @@
+# Themes
+
+Appachchi can change the kids' world (theme) any time from his page, separately from the boxes. The next time the kids open the app, the first tap ("Tap to start your surprise") plays that theme's surprise, and the whole app has changed:
+
+- the home scene
+- the box (on the home scene and on the "Who's here?" screen)
+- the icons (sound button, prize, celebration, small box, home) and the pahan Appachchi's prize counts
+- the walkers on the card pages
+- the finale and its falling decorations
+- the music
+- the page colours (top band, letter paper)
+
+Opening the app again shows the same world without the surprise, until Appachchi changes it again.
+
+Themes today: **Perahera village** (the everyday one), **Snowy Christmas**, **Avurudu morning**.
+
+## How it fits together
+
+| Piece | File | What it does |
+|---|---|---|
+| Theme list | `js/themes.js` | The choices on Appachchi's page, and each theme's files. Only a listed theme is accepted. |
+| Theme engine | `js/scene.js` | Loads a theme's files when needed, mounts its scene, handles touches, plays the surprise. Holds the template (`Scene.kit.layout`) and the Perahera village. |
+| A theme | `js/theme-<id>.js` | The scene, what each character does, the surprise, the walkers, the finale and the music. |
+| A theme's characters | `js/<id>.js`, made by `tools/<id>_chars.py` | Cartoon characters added to `window.Chibi`. |
+| Walkers and finale | `js/stroll.js` | Uses the theme's `stroll` pack (or the Perahera one). |
+| Sounds and music | `js/folk.js` (`Folk.Sound`) | Shared sound effects, and the instruments a theme's music plays. |
+
+Theme files are **loaded only when that theme is picked**, so the app stays quick however many themes there are. If a theme's files can't load, the kids keep the world they have.
+
+In Supabase mode the chosen theme is saved in the `theme` column of the `family` table (see SUPABASE-SETUP.md for the one-line update). In WhatsApp-link mode it travels inside the next box link as `th`.
+
+## Adding a new theme (example: `vesak`)
+
+1. **List it** in `js/themes.js`:
+   ```js
+   { id: 'vesak', label: 'Vesak lanterns', emoji: '🏮', files: ['js/vesak.js', 'js/theme-vesak.js'] }
+   ```
+   It now appears on Appachchi's page.
+
+2. **Draw its characters** in `tools/vesak_chars.py`, copying `tools/avurudu_chars.py`. It uses the helpers in `tools/make_chars.py` (`head`, `body`, `arm`, `shadow`) and `tools/side_chars.py` (side views). Front views are plain names; side views (for walkers) start with `s_` and face right.
+   ```
+   python3 tools/vesak_chars.py js/vesak.js
+   ```
+
+3. **Write the theme** in `js/theme-vesak.js`, copying `js/theme-avurudu.js`. The scene is built from the template, so you only fill in its places:
+   ```js
+   const { actor, chibi, faceLeft, turn, pacer, layout, sceneFall, rain, revealTitle } = Scene.kit;
+   Scene.addTheme({
+     id: 'vesak',
+     build: () => layout({
+       id: 'vesak', label: 'Vesak night',
+       sky: ['#0b1d3a', '#24427a'], ground: ['#efe6d2', '#d9cba8'],
+       back: '…stars, moon…',
+       skyLane: [[actor('lantern', chibi('s_lantern', 0.6), 'fly'), 160]],
+       left: '…a pandal…', leftAct: 'pandal',
+       right: '…a bo tree…',
+       middle: '…pacers…', guards: '…two by the box…',
+       band: ['…', '…', '…', '…', '…', '…'],
+       bottomLane: [[actor('kid', chibi('s_kid', 0.58), 'walking'), 100]],
+       front: sceneFall(20)
+     }),
+     react: { kid: (t, { S, play }) => { play(t, 'hop', 700); S && S.star(); } },
+     tap: { pandal: (t, { svg, play }) => play(svg, 'sparkle', 2500) },
+     reveal: (ov, { S }) => { revealTitle(ov, 'Happy Vesak!', 'The lanterns are lit'); rain(ov, 40, '<i></i>', 'flakebit'); return 3600; },
+     stroll: { cast: {…}, pool: […], decor: [() => '<svg…>'], finale: { back: […], front: […], sound(s, T) {…} } },
+     skin: { pettiya: () => '<svg class="pettiya" viewBox="0 0 240 210">…rays, box-body, lid…</svg>',
+             pahana: lit => '<svg class="pahana…">…</svg>', petals: [() => '<svg…>'],
+             icons: { soundAll: '…48×48…', lotus: '…', araliya: '…' } },
+     music(I, bus, t0) { /* schedule one loop with I.flute, I.bell, I.rabanBoom… and return its end time */ }
+   });
+   ```
+   - The scene is 1000 × 960, and the box with Appachchi sits in the middle by itself.
+   - Anything touchable gets a `data-act` name; say what it does in `react` (people and animals) or `tap` (things).
+   - `skin` dresses the app: keep the box's `rays`, `box-body` and `lid` groups (they animate when the box opens) and the pahan's `flame-g`. Any icon you leave out keeps its Perahera look.
+   - `stroll.cast` entries are `[side view, front view, what they do when touched, class while performing in the finale]`.
+   - Put new animation CSS in `css/style.css` under `.scene.vesak`, page colours under `body[data-theme="vesak"]`, and the surprise background under `.reveal-vesak`.
+
+4. **Bump `VERSION`** in `sw.js`. Theme files are cached the first time they load, so there is nothing to add to its list.
+
+## Care with themes
+
+- Nothing from films or cartoons (no known characters); folk figures like Santa or a snowman are fine.
+- Religious festivals: show the customs (lanterns, food, lamps), never sacred figures.
+- Before a theme goes to families, ask someone from that culture to look at it.
