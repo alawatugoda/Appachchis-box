@@ -6,7 +6,6 @@
   const STORE = 'pp.dad.v2';
   const EMOJIS = ['🦁', '🐯', '🐼', '🐰', '🦊', '🐨', '🐸', '🐵', '🦄', '🐧', '🐶', '🐱', '🐢', '🦋', '🐝', '🌟'];
   const GROUPS = { big: 'Big (~9)', mid: 'Middle (~7)', small: 'Little (~5)' };
-  const EMAIL = /^[^\s@'"\\]+@[^\s@'"\\]+\.[^\s@'"\\]+$/;
 
   const s = PP.load(STORE, {
     kids: [
@@ -19,11 +18,6 @@
     team: null,
     reward: { x: '', s: '' },
     md: '',
-    due: '',
-    lang: 'en',
-    giftUrl: '',
-    giftLabel: '',
-    theme_stack: { base: 'perahera', region: '', event: '', occasion: '' },
     theme: 'perahera',
     sent: 0
   });
@@ -181,18 +175,9 @@
     rs.value = s.reward.s || '';
     const md = el('input', { type: 'date', oninput: e => { s.md = e.target.value; persist(); } });
     md.value = s.md || '';
-    const due = el('input', { type: 'date', oninput: e => { s.due = e.target.value; persist(); } });
-    due.value = s.due || '';
-    const lang = PP.languagePicker(value => {
-      s.lang = value; persist();
-      if (CLOUD) Cloud.setFamily({ language: value }).catch(e => toast(e.message));
-    });
-    lang.value = s.lang || PP.language();
     return el('div', { class: 'panel' }, el('h2', {}, Folk.icon('lotus'), ' Prize & meeting day'),
       el('p', { class: 'muted', style: 'margin-top:0' }, "Leave empty if you don't need them. Each finished card lights a ", el('span', { 'data-reward': 1 }, THEMES.word(nowTheme(), 1)), " for the kids."),
       el('label', { class: 'lbl' }, 'Prize (a real-world treat)'), rx,
-      el('label', { class: 'lbl' }, PP.t('completeBy')), due,
-      el('label', { class: 'lbl' }, PP.t('language')), lang,
       el('div', { class: 'two' },
         el('div', {}, el('label', { class: 'lbl' }, ['How many ', el('span', { 'data-reward': 2 }, THEMES.word(nowTheme(), 2)), ' 🪔']), rs),
         el('div', {}, el('label', { class: 'lbl' }, '✈️ Next time we meet'), md)));
@@ -202,77 +187,31 @@
      Cloud mode: saved straight away for the family; the kids get it as a surprise the next time they open the app.
      Link mode: it travels with the next box link. */
   let liveTheme = null;   // what the family has now (cloud), from the family row
-  let liveStack = null;
-  const nowTheme = () => {
-    const stack = CLOUD ? (liveStack || { base: liveTheme }) : (s.theme_stack || { base: s.theme });
-    return THEMES.resolveStack(stack);
-  };
+  const nowTheme = () => CLOUD ? (THEMES.valid(liveTheme) ? liveTheme : THEMES.DEFAULT) : (THEMES.valid(s.theme) ? s.theme : THEMES.DEFAULT);
   // the page's colours and the reward's name follow the kids' world
   const paintTheme = () => { document.body.dataset.theme = nowTheme(); document.querySelectorAll('[data-reward]').forEach(n => { n.textContent = THEMES.word(nowTheme(), +n.dataset.reward); }); };
   function themePanel() {
     const row = el('div', { class: 'row', role: 'radiogroup', 'aria-label': "The kids' world" });
-    const getStack = () => Object.assign({ base: THEMES.DEFAULT, region: '', event: '', occasion: '' }, CLOUD ? (liveStack || {}) : (s.theme_stack || {}));
-    const setStack = async patch => {
-      const stack = Object.assign(getStack(), patch);
-      const theme = THEMES.resolveStack(stack);
-      if (!CLOUD) {
-        s.theme_stack = stack; s.theme = theme; persist();
-      } else {
-        try {
-          await Cloud.setFamily({ theme_stack: stack, theme });
-          liveStack = stack; liveTheme = theme;
-        } catch (e) {
-          toast(e.message || "Couldn't save 📶");
-          return;
-        }
+    const cur = nowTheme;
+    const paint = () => [...row.children].forEach(b => { const on = b.dataset.v === cur(); b.classList.toggle('teal', on); b.classList.toggle('ghost', !on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    THEMES.list.forEach(t => row.append(el('button', { class: 'btn small', role: 'radio', 'data-v': t.id, onclick: async () => {
+      if (!CLOUD) { s.theme = t.id; persist(); paint(); paintTheme(); return; }
+      if (t.id === cur()) return;
+      try {
+        await Cloud.setFamily({ theme: t.id });
+        liveTheme = t.id; paint(); paintTheme();
+        toast(t.emoji + " Done! The kids will get a surprise next time they open the app.");
+      } catch (e) {
+        toast(/theme/.test(e.message || '') ? 'Supabase needs one small update first (see SUPABASE-SETUP.md).' : (e.message || "Couldn't save 📶"));
       }
-      paint(); paintTheme();
-      toast('🌍 Theme stack saved. The next event can replace the current one.');
-    };
-    const paint = () => {
-      const stack = getStack();
-      [...row.children].forEach(b => {
-        const on = b.dataset.v === stack.base;
-        b.classList.toggle('teal', on); b.classList.toggle('ghost', !on);
-        b.setAttribute('aria-checked', on ? 'true' : 'false');
-      });
-      regionSel.value = stack.region || '';
-      eventSel.value = stack.event || '';
-      occasionSel.value = stack.occasion || '';
-      eventFrom.value = stack.eventFrom || '';
-      eventTo.value = stack.eventTo || '';
-      occasionFrom.value = stack.occasionFrom || '';
-      occasionTo.value = stack.occasionTo || '';
-    };
-    THEMES.stackOptions('base').forEach(t => row.append(el('button', { class: 'btn small', role: 'radio', 'data-v': t.id, onclick: () => setStack({ base: t.id }) }, t.emoji + ' ' + t.label)));
-    const select = (label, options, value, onChange) => {
-      const sel = el('select', { onchange: e => onChange(e.target.value) },
-        el('option', { value: '' }, 'None'),
-        options.map(t => el('option', { value: t.id, selected: t.id === value }, t.emoji + ' ' + t.label)));
-      return { node: el('label', { class: 'lbl' }, label, sel), sel };
-    };
-    const region = select('Region/country theme', THEMES.stackOptions('region'), getStack().region, value => setStack({ region: value }));
-    const event = select('Festival/event theme', THEMES.stackOptions('event'), getStack().event, value => setStack({ event: value }));
-    const occasion = select('Special occasion theme', THEMES.stackOptions('occasion'), getStack().occasion, value => setStack({ occasion: value }));
-    const regionSel = region.sel, eventSel = event.sel, occasionSel = occasion.sel;
-    const eventFrom = el('input', { type: 'date', onchange: e => setStack({ eventFrom: e.target.value }) });
-    const eventTo = el('input', { type: 'date', onchange: e => setStack({ eventTo: e.target.value }) });
-    const occasionFrom = el('input', { type: 'date', onchange: e => setStack({ occasionFrom: e.target.value }) });
-    const occasionTo = el('input', { type: 'date', onchange: e => setStack({ occasionTo: e.target.value }) });
-    const suggested = THEMES.suggest();
-    const suggestBtn = suggested ? el('button', { class: 'btn ghost small', onclick: () => setStack({ event: suggested, eventFrom: PP.today(), eventTo: PP.today() }) }, '✨ Suggest: ' + THEMES.get(suggested).label) : null;
+    } }, t.emoji + ' ' + t.label)));
     paint();
     themePanel.paint = paint;
     return el('div', { class: 'panel' }, el('h2', {}, "🌍 The kids' world"),
       el('p', { class: 'muted', style: 'margin-top:0' }, CLOUD
         ? "Change it any time. When the kids next open the app, it starts with a surprise and their world has changed."
         : 'This goes with the next box link. When the kids open it, their world changes as a surprise.'),
-      row,
-      el('div', { class: 'two' }, region.node, event.node),
-      el('div', { class: 'two' }, el('label', { class: 'lbl' }, 'Event starts', eventFrom), el('label', { class: 'lbl' }, 'Event ends', eventTo)),
-      occasion.node,
-      el('div', { class: 'two' }, el('label', { class: 'lbl' }, 'Occasion starts', occasionFrom), el('label', { class: 'lbl' }, 'Occasion ends', occasionTo)),
-      suggestBtn);
+      row);
   }
 
   /* ---------- 5. build & send ---------- */
@@ -300,13 +239,10 @@
       };
       const box = {
         v: 1, id: PP.uid(), d: PP.today(), m: (s.msg || '').trim(),
-        k: s.kids.map((k, i) => ({ n: kidName(k, i), e: k.e || '⭐', a: k.a, g: k.g })),
+        k: s.kids.map((k, i) => ({ n: kidName(k, i), e: k.e || '⭐', a: k.a })),
         c: s.slots.map(clean), t: clean(s.team),
         r: s.reward.x && s.reward.x.trim() ? { x: s.reward.x.trim(), s: parseInt(s.reward.s, 10) || 30 } : null,
         md: s.md || null,
-        due: s.due || null,
-        lang: s.lang || PP.language(),
-        theme_stack: s.theme_stack,
         th: !CLOUD && THEMES.valid(s.theme) && s.theme !== THEMES.DEFAULT ? s.theme : undefined
       };
       if (CLOUD) {
@@ -383,10 +319,7 @@
       const reps = await Cloud.replies(boxes.map(b => b.row));
       const urls = await Cloud.fileUrls(reps.map(r => r.file_path));
       renderStars(fam);
-      liveTheme = fam.theme || null;
-      liveStack = fam.theme_stack || null;
-      if (fam.language) { s.lang = fam.language; PP.setLanguage(fam.language); persist(); }
-      if (themePanel.paint) themePanel.paint(); paintTheme();
+      liveTheme = fam.theme || null; if (themePanel.paint) themePanel.paint(); paintTheme();
       renderFeed(boxes, reps, urls);
     } catch (e) {
       fill(feedPanel, el('h2', {}, Folk.icon('postbox'), ' From the kids'), el('p', { class: 'muted' }, "Couldn't load 📶 " + (e.message || '')));
@@ -437,10 +370,8 @@
       return el('div', { class: 'feedbox' },
         el('div', { class: 'feedhead' }, el('strong', {}, Folk.icon('pettiya'), ' ' + PP.prettyDate(b.d)), status),
         el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, (b.m || '').slice(0, 90) + ((b.m || '').length > 90 ? '…' : '')),
-        b.due ? el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, '📅 Complete by ' + PP.prettyDate(b.due)) : null,
         rows.length ? rows : el('p', { class: 'muted', style: 'margin:8px 0 0' }, b.openedAt ? 'Nothing sent yet…' : 'Waiting for the kids 🙂'),
         el('div', { class: 'row', style: 'margin-top:10px' },
-          el('button', { class: 'btn ghost small', onclick: () => shareReport(b, mine) }, '📄 ' + PP.t('pdfReport')),
           el('button', { class: 'btn ghost small', onclick: async () => {
             try { const copy = Object.assign({}, b); ['row', 'openedAt', 'finishedAt', 'earned', 'createdAt'].forEach(k => delete copy[k]); copy.id = PP.uid(); copy.d = PP.today(); await Cloud.sendBox(copy); toast('🔁 Sent again!'); loadFeed(); }
             catch (e) { toast(e.message); }
@@ -454,190 +385,6 @@
       el('button', { class: 'btn ghost small', onclick: loadFeed }, '🔄')),
       el('div', { style: 'height:10px' }),
       items.length ? items : el('p', { class: 'muted' }, 'No boxes yet. Make the first one below!'));
-  }
-
-  async function shareReport(box, replies) {
-    if (!(window.html2canvas && window.jspdf && window.jspdf.jsPDF)) {
-      toast('PDF tools are not available. Check the internet and try again.');
-      return;
-    }
-    const waWindow = window.open('', '_blank');
-    if (waWindow) waWindow.opener = null;
-    const report = el('div', { class: 'pdf-report' },
-      el('h1', {}, "Appachchi's Box — Task report"),
-      el('p', {}, 'Date: ' + PP.prettyDate(box.d) + (box.due ? ' · Complete by: ' + PP.prettyDate(box.due) : '')),
-      el('p', {}, 'Points earned: ' + (box.earned || 0)),
-      box.m ? el('p', {}, 'Message: ' + box.m) : null,
-      el('h2', {}, 'Tasks'),
-      ...box.c.map((card, i) => {
-        const response = replies.find(r => r.slot === i);
-        const answer = response ? responseText(response) : 'Not completed yet';
-        const reaction = response && response.reaction ? ' · Elder reaction: ' + response.reaction : '';
-        return el('div', { class: 'pdf-task' },
-          el('strong', {}, box.k[i].n + ': ' + card.q),
-          el('p', {}, answer + reaction));
-      }),
-      el('div', { class: 'pdf-task' },
-        el('strong', {}, 'Team task: ' + box.t.q),
-        el('p', {}, responseText(replies.find(r => r.slot === box.k.length)) || 'Not completed yet')));
-    report.style.cssText = 'position:fixed;left:-10000px;top:0;width:760px;padding:36px;background:#fff;color:#222;font-family:Arial,sans-serif;';
-    document.body.append(report);
-    try {
-      const canvas = await html2canvas(report, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-      const pdf = new jspdf.jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const width = pageWidth;
-      const height = canvas.height * width / canvas.width;
-      let position = 0;
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, position, width, height);
-      let remaining = height - pageHeight;
-      while (remaining > 0) {
-        position -= pageHeight;
-        pdf.addPage();
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, position, width, height);
-        remaining -= pageHeight;
-      }
-      const blob = pdf.output('blob');
-      const file = new File([blob], 'appachchis-box-' + box.d + '.pdf', { type: 'application/pdf' });
-      const text = "Task report from Appachchi's Box — " + PP.prettyDate(box.d);
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ title: 'Task report', text, files: [file] });
-          if (waWindow) waWindow.close();
-          toast('Report shared!', 'ola');
-          return;
-        }
-        catch (e) {
-          if (e && e.name === 'AbortError') {
-            if (waWindow) waWindow.close();
-            return;
-          }
-        }
-      }
-      const url = URL.createObjectURL(blob);
-      const a = el('a', { href: url, download: file.name }); a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      if (waWindow) waWindow.location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
-      else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
-      toast('PDF downloaded. Attach it in WhatsApp.', 'ola');
-    } catch (e) {
-      if (waWindow) waWindow.close();
-      toast("Couldn't create the PDF 😕 " + (e.message || ''));
-    } finally {
-      report.remove();
-    }
-  }
-
-  function responseText(r) {
-    if (!r) return '';
-    if (r.kind === 'text' || r.kind === 'quiz') return r.body || '';
-    if (r.kind === 'drawing' || r.kind === 'photo') return 'A drawing/photo was shared';
-    if (r.kind === 'voice') return 'A voice message was shared';
-    if (r.kind === 'video') return 'A video was shared';
-    if (r.kind === 'done') return 'Completed';
-    return 'Skipped';
-  }
-
-  const cfg = window.PP_CONFIG || {};
-  const giftPanel = el('div', { class: 'panel stack' },
-    el('h2', { style: 'margin:0' }, '🎁 Gift partner'),
-    el('p', { class: 'muted', style: 'margin:0' }, 'Use a country-specific partner checkout. The app does not collect or store a delivery address.'));
-  const giftUrl = el('input', { type: 'url', placeholder: 'https://gift-partner.example', 'aria-label': 'Gift partner URL', value: s.giftUrl || cfg.giftUrl || '' });
-  const giftLabel = el('input', { type: 'text', maxlength: 60, placeholder: 'Gift partner name', 'aria-label': 'Gift partner name', value: s.giftLabel || cfg.giftLabel || '' });
-  const giftOpen = el('button', { class: 'btn teal', onclick: () => {
-    const url = (giftUrl.value || '').trim();
-    if (!/^https?:\/\/\S+$/i.test(url)) { toast('Enter a valid https:// gift partner URL'); return; }
-    s.giftUrl = url; s.giftLabel = giftLabel.value.trim(); persist();
-    window.open(url, '_blank', 'noopener');
-  } }, s.giftLabel || cfg.giftLabel || 'Open gift partner');
-  giftUrl.addEventListener('input', () => { s.giftUrl = giftUrl.value.trim(); persist(); });
-  giftLabel.addEventListener('input', () => { s.giftLabel = giftLabel.value.trim(); persist(); giftOpen.textContent = s.giftLabel || 'Open gift partner'; });
-  giftPanel.append(el('div', { class: 'two' }, giftLabel, giftUrl), giftOpen);
-  const adPanel = cfg.adUrl && /^https?:\/\/\S+$/i.test(cfg.adUrl)
-    ? el('div', { class: 'panel center' }, el('a', { class: 'btn ghost', href: cfg.adUrl, target: '_blank', rel: 'noopener sponsored' }, cfg.adLabel || 'Advertisement'))
-    : null;
-
-  const elderPanel = el('div', { class: 'panel stack' });
-  async function renderElders() {
-    fill(elderPanel, el('h2', { style: 'margin:0' }, PP.t('elderAccess')),
-      el('p', { class: 'muted', style: 'margin:0' }, 'Only the family owner can add or remove elder accounts. Existing Supabase users are authorized here.'));
-    try {
-      const owner = await Cloud.isOwner();
-      if (!owner) {
-        elderPanel.append(el('p', { class: 'muted' }, 'You are an authorized elder, but only the owner can manage access.'));
-        return;
-      }
-      const list = await Cloud.elderList();
-      const email = el('input', { type: 'email', placeholder: 'Elder e-mail', 'aria-label': 'Elder e-mail' });
-      const add = el('button', { class: 'btn teal small', onclick: async () => {
-        if (!EMAIL.test(email.value.trim())) { toast('Type a valid e-mail'); return; }
-        try { await Cloud.inviteElder(email.value); email.value = ''; toast('Elder authorized'); renderElders(); }
-        catch (e) { toast(e.message); }
-      } }, PP.t('inviteElder'));
-      elderPanel.append(el('div', { class: 'paste' }, email, add));
-      list.forEach(row => elderPanel.append(el('div', { class: 'row' },
-        el('span', {}, row.email + (row.is_owner ? ' (owner)' : '')),
-        row.is_owner ? null : el('button', { class: 'btn ghost small', onclick: async () => {
-          if (!confirm('Remove this elder account?')) return;
-          try { await Cloud.removeElder(row.email); toast('Elder removed'); renderElders(); }
-          catch (e) { toast(e.message); }
-        } }, 'Remove'))));
-    } catch (e) {
-      elderPanel.append(el('p', { class: 'muted' }, "Owner controls need the latest setup SQL. " + (e.message || '')));
-    }
-  }
-
-  const researchPanel = el('div', { class: 'panel stack' });
-  let researchConsent = false;
-  async function renderResearch() {
-    fill(researchPanel, el('h2', { style: 'margin:0' }, PP.t('research')),
-      el('p', { class: 'muted', style: 'margin:0' }, 'Export only anonymous aggregate task metrics. Nicknames, emails, addresses, and text responses are excluded.'));
-    try {
-      const fam = await Cloud.family();
-      researchConsent = !!fam.research_consent;
-      const consent = el('label', { class: 'lbl' },
-        el('input', { type: 'checkbox', checked: researchConsent, onchange: async e => {
-          researchConsent = e.target.checked;
-          try { await Cloud.setFamily({ research_consent: researchConsent }); }
-          catch (err) { toast(err.message); e.target.checked = !researchConsent; }
-        } }), ' ' + PP.t('consent'));
-      const exportBtn = el('button', { class: 'btn teal', disabled: !researchConsent, onclick: exportResearch }, '⬇️ Export anonymous CSV');
-      consent.querySelector('input').addEventListener('change', () => { exportBtn.disabled = !consent.querySelector('input').checked; });
-      researchPanel.append(consent, exportBtn);
-    } catch (e) {
-      researchPanel.append(el('p', { class: 'muted' }, "Research export needs the latest setup SQL. " + (e.message || '')));
-    }
-
-  }
-  async function exportResearch() {
-    try {
-      const { boxes, replies } = await Cloud.researchRows();
-      const rows = [['task_type', 'language', 'theme', 'age_group', 'completed', 'response_minutes']];
-      boxes.forEach(box => {
-        const data = box.data || {};
-        const n = Array.isArray(data.k) ? data.k.length : 0;
-        replies.filter(r => r.box_id === box.id).forEach(r => {
-          const card = r.slot === n ? data.t : (data.c || [])[r.slot];
-          const kid = data.k && data.k[r.slot];
-          const minutes = Math.max(0, Math.round((new Date(r.created_at) - new Date(box.created_at)) / 60000));
-          rows.push([
-            card && card.y ? card.y : 'unknown',
-            ['en', 'si', 'ta'].includes(data.lang) ? data.lang : 'en',
-            THEMES.resolveStack(data.theme_stack || { base: data.th }),
-            kid && kid.g ? kid.g : '',
-            r.kind === 'skip' ? 0 : 1,
-            minutes
-          ]);
-        });
-      });
-      const csv = rows.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = el('a', { href: url, download: 'anonymous-family-research.csv' }); a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('Anonymous CSV downloaded');
-    } catch (e) { toast(e.message || "Couldn't export"); }
   }
 
   Folk.applyTheme();
@@ -654,17 +401,15 @@
           const link = Cloud.joinLink('index.html');
           try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch (e) { toast(link); }
         } }, '📋 Copy link')));
-      app.append(...[starsPanel, themePanel(), feedPanel, kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), sendPanel(), tabletPanel, elderPanel, researchPanel, giftPanel, adPanel,
+      app.append(starsPanel, themePanel(), feedPanel, kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), sendPanel(), tabletPanel,
         el('div', { class: 'center' }, el('button', { class: 'linkbtn', onclick: async () => { await Cloud.logout(); location.reload(); } }, 'Log out'),
-          ' · ', el('a', { class: 'linkbtn', href: 'setup.html' }, 'Family space'))].filter(Boolean));
+          ' · ', el('a', { class: 'linkbtn', href: 'setup.html' }, 'Family space')));
       feedPanel.append(el('p', {}, '⏳ Loading…'));
       loadFeed();
-      renderElders();
-      renderResearch();
       Cloud.watch(['boxes', 'replies', 'family'], loadFeed);
     });
   } else {
-    app.append(...[kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), themePanel(), sendPanel(), giftPanel, adPanel].filter(Boolean));
+    app.append(kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), themePanel(), sendPanel());
   }
   persist();
   PP.registerSW();

@@ -31,8 +31,7 @@
       cloud.stars = fam.stars || 0;
       cloud.reward = fam.reward && fam.reward.x ? { x: String(fam.reward.x).slice(0, 120), s: Math.max(1, parseInt(fam.reward.s, 10) || 20) } : null;
       cloud.meet = fam.meet || null;
-      if (fam.language) PP.setLanguage(fam.language);
-      themeArrived(THEMES.resolveStack(fam.theme_stack || { base: fam.theme }));
+      themeArrived(fam.theme);
       cloud.current = current;
       cloud.shelf = shelf.map(b => ({ box: b, earned: b.earned }));
       cloud.ready = true;
@@ -95,8 +94,7 @@
     if (h.current) {
       body.append(el('div', { class: 'panel newbox stack' },
         el('div', { class: 'giftmini' }, Folk.icon('pettiya', 'huge')),
-        el('h2', {}, PP.t('newBox')),
-        h.current.due ? el('p', { class: 'muted', style: 'margin:0' }, '📅 ' + PP.t('completeBy').replace(' (optional)', '') + ' ' + PP.prettyDate(h.current.due)) : null,
+        el('h2', {}, 'A new box from Appachchi is here!'),
         el('button', { class: 'btn', onclick: () => startBox(h.current, false) }, "Let's open it! ➜")
       ));
     }
@@ -177,7 +175,7 @@
         return;
       }
       state.current = b;
-      themeArrived(THEMES.resolveStack(b.theme_stack || { base: b.th }));
+      themeArrived(b.th);
       if (b.r) state.reward = b.r;
       if (b.md) state.meet = b.md;
       save();

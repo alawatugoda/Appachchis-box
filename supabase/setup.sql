@@ -12,10 +12,8 @@
 create table if not exists public.members (
   user_id    uuid primary key references auth.users(id) on delete cascade,
   role       text not null check (role in ('appachchi', 'kids')),
-  is_owner   boolean not null default false,
   created_at timestamptz not null default now()
 );
-alter table public.members add column if not exists is_owner boolean not null default false;
 
 create table if not exists public.boxes (
   id          uuid primary key default gen_random_uuid(),
@@ -52,50 +50,12 @@ create table if not exists public.family (
 insert into public.family (id) values (1) on conflict (id) do nothing;
 -- the kids' world (theme) that Appachchi picks; added later, so older projects get it here too
 alter table public.family add column if not exists theme text check (theme ~ '^[a-z0-9-]{1,24}$');
-alter table public.family add column if not exists theme_stack jsonb;
-alter table public.family add column if not exists language text check (language in ('en','si','ta'));
-alter table public.family add column if not exists research_consent boolean not null default false;
 
 -- ---------- who is who ----------
 create or replace function public.my_role()
 returns text language sql stable security definer set search_path = public as $$
   select role from public.members where user_id = auth.uid()
 $$;
-
-create or replace function public.my_owner()
-returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce((select is_owner from public.members where user_id = auth.uid()), false)
-$$;
-
-create or replace function public.family_elder_list()
-returns table(email text, role text, is_owner boolean) language sql stable security definer set search_path = public as $$
-  select u.email::text, m.role, m.is_owner
-  from public.members m join auth.users u on u.id = m.user_id
-  where m.role = 'appachchi' and public.my_owner()
-  order by m.created_at
-$$;
-
-create or replace function public.invite_elder(p_email text)
-returns void language plpgsql security definer set search_path = public as $$
-declare uid uuid;
-begin
-  if not public.my_owner() then raise exception 'only the family owner can authorize elders'; end if;
-  select id into uid from auth.users where lower(email) = lower(trim(p_email));
-  if uid is null then raise exception 'create this Supabase user first, then authorize it here'; end if;
-  insert into public.members(user_id, role, is_owner) values(uid, 'appachchi', false)
-  on conflict(user_id) do update set role = 'appachchi', is_owner = false;
-end $$;
-
-create or replace function public.remove_elder(p_email text)
-returns void language plpgsql security definer set search_path = public as $$
-declare target uuid;
-begin
-  if not public.my_owner() then raise exception 'only the family owner can remove elders'; end if;
-  select id into target from auth.users where lower(email) = lower(trim(p_email));
-  if target is null then return; end if;
-  if target = auth.uid() then raise exception 'the owner cannot remove their own account'; end if;
-  delete from public.members where user_id = target and role = 'appachchi' and is_owner = false;
-end $$;
 
 -- ---------- row level security: only our two family accounts can see anything ----------
 alter table public.members enable row level security;
@@ -164,17 +124,9 @@ begin
 end $$;
 
 revoke all on function public.my_role()               from public, anon;
-revoke all on function public.my_owner()              from public, anon;
-revoke all on function public.family_elder_list()     from public, anon;
-revoke all on function public.invite_elder(text)      from public, anon;
-revoke all on function public.remove_elder(text)      from public, anon;
 revoke all on function public.open_box(uuid)          from public, anon;
 revoke all on function public.finish_box(uuid, int)   from public, anon;
 grant execute on function public.my_role()             to authenticated;
-grant execute on function public.my_owner()            to authenticated;
-grant execute on function public.family_elder_list()   to authenticated;
-grant execute on function public.invite_elder(text)    to authenticated;
-grant execute on function public.remove_elder(text)    to authenticated;
 grant execute on function public.open_box(uuid)        to authenticated;
 grant execute on function public.finish_box(uuid, int) to authenticated;
 
@@ -203,14 +155,14 @@ end $$;
 -- ---------- the two family accounts ----------
 insert into public.members (user_id, role)
 select id, 'appachchi' from auth.users where lower(email) = lower('appachchi@example.com')   -- <<< CHANGE ME
-on conflict (user_id) do update set role = excluded.role, is_owner = true;
+on conflict (user_id) do update set role = excluded.role;
 
 insert into public.members (user_id, role)
 select id, 'kids' from auth.users where lower(email) = lower('kids@example.com')             -- <<< CHANGE ME
 on conflict (user_id) do update set role = excluded.role;
 
 -- You should see 2 rows here: one 'appachchi' and one 'kids'. If not, check the e-mails above.
-select u.email, m.role, m.is_owner from public.members m join auth.users u on u.id = m.user_id;
+select u.email, m.role from public.members m join auth.users u on u.id = m.user_id;
 
 -- ---------------------------------------------------------------
 -- Update for families made before "any number of children" (safe to run again):

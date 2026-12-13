@@ -82,26 +82,3 @@ Add a line to the right group (`big`, `mid`, `small`, `team`) in `js/cards.js`:
 { y: 'quiz', q: '5 + 3 = ?', o: ['8', '7', '9'], a: 0 },   // a = number of the correct answer (starting at 0)
 ```
 Types: `draw` 🎨, `photo` 📷, `voice` 🎙️, `answer` ✏️, `quiz` ❓, `do` 💪
-
-## Asynchronous tasks and reports
-- Appachchi can set an optional **Complete by** date when sending a box.
-- The kids can complete the cards later; the existing points and elder reactions stay attached to each response.
-- In database mode, Appachchi can use **PDF + WhatsApp** in the feed to create a report, share it with the phone's share sheet, or download it and attach it in WhatsApp.
-- Reports contain only the box date, nicknames, task text, responses and reactions. They do not include login emails or family account details.
-
-## Languages and theme stacks
-- Choose English, Sinhala, or Tamil from the Appachchi page. The choice is saved to the family in database mode.
-- Theme stacks can combine a base, region/country, festival/event, and special occasion.
-- Event and occasion dates can be set so the higher layer appears only during that period.
-- Vesak and Nallur event themes are included; additional countries or festivals can be added to `js/themes.js`.
-
-## Multiple elders and research
-- The original Appachchi account is the family owner. The owner can authorize or remove other existing Supabase elder accounts from the Appachchi page.
-- The kids' login and redirect flow remain unchanged.
-- Optional anonymous research export creates a CSV containing task type, language, theme, age group, completion, and response delay only.
-- Research export is disabled until the family owner enables the consent switch.
-
-## Gift partners and elder-only advertising
-- `js/config.js` has optional `giftUrl`/`giftLabel` and `adUrl`/`adLabel` settings.
-- Gift partner checkout is shown only on Appachchi's elder page. The app does not collect a delivery address.
-- Ad links are rendered only on the elder page; the kids' page has no ad or tracking slot.
