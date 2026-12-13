@@ -81,7 +81,7 @@
     const kids = list.map((k, i) => {
       k = k || {};
       const a = typeof k.a === 'string' && /^(a:[a-z]{2,12}|k:[0-9]:[0-9]:[0-9])$/.test(k.a) ? k.a : undefined;
-      return { n: str(k.n, 30) || ('Kid ' + (i + 1)), e: str(k.e, 8) || '⭐', a };
+      return { n: str(k.n, 30) || ('Kid ' + (i + 1)), e: str(k.e, 8) || '⭐', a, g: ['big', 'mid', 'small'].includes(k.g) ? k.g : 'mid' };
     });
     const cards = kids.map((_, i) => validateCard(Array.isArray(b.c) ? b.c[i] : null));
     let reward = null;
@@ -89,6 +89,16 @@
       const s = parseInt(b.r.s, 10);
       reward = { x: str(b.r.x, 120), s: s > 0 && s < 1000 ? s : 20 };
     }
+    const stack = b.theme_stack && typeof b.theme_stack === 'object' ? {
+      base: g.THEMES && THEMES.valid(b.theme_stack.base) ? b.theme_stack.base : undefined,
+      region: g.THEMES && THEMES.valid(b.theme_stack.region) ? b.theme_stack.region : undefined,
+      event: g.THEMES && THEMES.valid(b.theme_stack.event) ? b.theme_stack.event : undefined,
+      occasion: g.THEMES && THEMES.valid(b.theme_stack.occasion) ? b.theme_stack.occasion : undefined,
+      eventFrom: isDate(b.theme_stack.eventFrom) ? b.theme_stack.eventFrom : null,
+      eventTo: isDate(b.theme_stack.eventTo) ? b.theme_stack.eventTo : null,
+      occasionFrom: isDate(b.theme_stack.occasionFrom) ? b.theme_stack.occasionFrom : null,
+      occasionTo: isDate(b.theme_stack.occasionTo) ? b.theme_stack.occasionTo : null
+    } : null;
     return {
       v: 1,
       id: (str(b.id, 24).replace(/[^a-zA-Z0-9]/g, '')) || uid(),
@@ -99,6 +109,9 @@
       t: validateCard(b.t),
       r: reward,
       md: isDate(b.md) ? b.md : null,
+      due: isDate(b.due) ? b.due : null,
+      lang: ['en', 'si', 'ta'].includes(b.lang) ? b.lang : 'en',
+      theme_stack: stack,
       th: g.THEMES && THEMES.valid(b.th) && b.th !== THEMES.DEFAULT ? b.th : undefined
     };
   }

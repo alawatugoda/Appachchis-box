@@ -118,6 +118,10 @@
     async login(email, password) { must(await sb.auth.signInWithPassword({ email: email.trim(), password })); },
     async logout() { await sb.auth.signOut(); },
     async role() { return must(await sb.rpc('my_role')); },
+    async isOwner() { return must(await sb.rpc('my_owner')); },
+    async elderList() { return must(await sb.rpc('family_elder_list')); },
+    async inviteElder(email) { must(await sb.rpc('invite_elder', { p_email: email.trim() })); },
+    async removeElder(email) { must(await sb.rpc('remove_elder', { p_email: email.trim() })); },
 
     async family() { return must(await sb.from('family').select('*').eq('id', 1).single()); },
     async setFamily(patch) { must(await sb.from('family').update(Object.assign({ updated_at: new Date().toISOString() }, patch)).eq('id', 1)); },
@@ -130,6 +134,12 @@
       let q = sb.from('boxes').select('*').order('created_at', { ascending: false }).limit(limit || 30);
       if (onlyFinished) q = q.not('finished_at', 'is', null);
       return must(await q).map(rowToBox);
+    },
+    async researchRows() {
+      const boxes = must(await sb.from('boxes').select('id,created_at,data').order('created_at', { ascending: true }));
+      if (!boxes.length) return { boxes: [], replies: [] };
+      const replies = must(await sb.from('replies').select('box_id,slot,kind,created_at').in('box_id', boxes.map(b => b.id)).order('created_at', { ascending: true }));
+      return { boxes, replies };
     },
     async sendBox(box) { return rowToBox(must(await sb.from('boxes').insert({ data: box }).select().single())); },
     async openBox(row) { must(await sb.rpc('open_box', { p_box: row })); },
@@ -182,24 +192,26 @@
     loginScreen(mount, opts) {
       const { el, toast } = PP;
       const WHO = {
-        kids: { label: "🧒 Kids' tablet", hint: "Type the kids' e-mail and password once. The tablet stays logged in." },
-        appachchi: { label: '👴 Appachchi', hint: 'Use the Appachchi e-mail and password. You only need to do this once on this phone.' }
+        kids: { label: "🧒 Kids' tablet", email: PP.t('kidsLogin'), hint: "Type the kids' e-mail and password once. The tablet stays logged in." },
+        appachchi: { label: '👴 Appachchi', email: PP.t('appachchiLogin'), hint: 'Use the Appachchi e-mail and password. You only need to do this once on this phone.' }
       };
       return new Promise(resolve => {
         let who = opts.role || 'kids';
-        const email = el('input', { type: 'email', autocomplete: 'username', placeholder: 'E-mail', 'aria-label': 'E-mail' });
-        const pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Password', 'aria-label': 'Password' });
+        const email = el('input', { type: 'email', autocomplete: 'username', placeholder: PP.t('appachchiLogin'), 'aria-label': PP.t('appachchiLogin') });
+        const pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: PP.t('password'), 'aria-label': PP.t('password') });
         const btn = el('button', { class: 'btn wide', type: 'submit' }, '🔓 Log in');
         const hint = el('p', { class: 'muted', style: 'margin:0' });
         const pick = el('div', { class: 'row whopick', role: 'radiogroup', 'aria-label': 'Who is logging in?' });
         const paint = () => {
           hint.textContent = WHO[who].hint;
+          email.placeholder = WHO[who].email;
+          email.setAttribute('aria-label', WHO[who].email);
           pick.querySelectorAll('button').forEach(b => { const on = b.dataset.v === who; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on); });
         };
         Object.entries(WHO).forEach(([v, w]) => pick.append(el('button', { type: 'button', class: 'btn small ghost', role: 'radio', 'data-v': v, onclick: () => { who = v; paint(); email.focus(); } }, w.label)));
         paint();
         const form = el('form', { class: 'panel stack login' },
-          el('h2', {}, "🔓 Log in to Appachchi's Box"),
+          el('h2', {}, '🔓 ' + PP.t('login')),
           el('p', { style: 'margin:0;font-weight:700' }, 'Who is logging in?'), pick,
           hint,
           email, pw, btn,

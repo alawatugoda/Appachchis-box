@@ -1,9 +1,12 @@
 /* Offline cache for the app files. Bump VERSION after changing any file. */
-const VERSION = 'pettiya-v34';
+const VERSION = 'pettiya-v35';
 const FILES = [
   './', 'index.html', 'appachchi.html', 'setup.html', 'manifest.json', 'js/setup.js', 'js/vendor/qrcode.js',
-  'css/style.css', 'js/common.js', 'js/cards.js', 'js/kids.js', 'js/appachchi.js', 'js/folk.js', 'js/config.js', 'js/cloud.js', 'js/themes.js',
+  'css/style.css', 'js/common.js', 'js/locales.js', 'js/cards.js', 'js/kids.js', 'js/appachchi.js', 'js/folk.js', 'js/config.js', 'js/cloud.js', 'js/themes.js',
   'js/avatars.js', 'js/chibi.js', 'js/scene.js', 'js/stroll.js',
+  'js/avurudu.js', 'js/theme-avurudu.js', 'js/xmas.js', 'js/theme-christmas.js',
+  'js/aussie.js', 'js/theme-aussie.js', 'js/desert.js', 'js/theme-desert.js',
+  'js/theme-vesak.js', 'js/theme-nallur.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 self.addEventListener('install', e => {
