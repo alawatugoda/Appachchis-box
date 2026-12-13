@@ -109,7 +109,7 @@
   /* ---------------- the whole scene ---------------- */
   function build() {
     const W = 1000, H = 960;
-    let s = `<svg class="scene" viewBox="0 0 ${W} ${H}" role="img" aria-label="Perahera village">
+    let s = `<svg class="scene" viewBox="0 0 ${W} ${H}" role="img" aria-label="Old Kandy">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1414"/><stop offset="1" stop-color="#7d2320"/></linearGradient>
         <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecd6"/><stop offset="1" stop-color="#ead8b2"/></linearGradient>
