@@ -138,7 +138,8 @@ audio, video { width: 100%; margin-top: 12px; }
 
 /* ---------- appachchi page ---------- */
 .dad h1 { font-size: 26px; }
-.kidrow { display: grid; grid-template-columns: 84px 1fr 150px; gap: 10px; margin-bottom: 10px; }
+.kidrow { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.kidrow select.grp { width: 150px; flex: none; }
 .slot { border: 2px solid var(--line); border-radius: 18px; padding: 16px; background: #fffdf9; }
 .slot + .slot { margin-top: 14px; }
 .slot-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -151,8 +152,8 @@ audio, video { width: 100%; margin-top: 12px; }
 label.lbl { display: block; font-weight: 700; margin: 12px 0 6px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 560px) {
-  .kidrow { grid-template-columns: 78px 1fr; }
-  .kidrow select.grp { grid-column: 1 / -1; }
+  .kidrow { flex-wrap: wrap; }
+  .kidrow select.grp { width: 100%; order: 5; }
   .two { grid-template-columns: 1fr; }
   .task { font-size: 22px; }
   .letter { font-size: 20px; }
@@ -487,3 +488,93 @@ body.celebrating main { padding-bottom: 260px; }
 #toast .fico svg { width: 1.5em; height: 1.5em; }
 #gateBtn .fico { background: #fffaf0; border-radius: 50%; padding: 5px; vertical-align: middle; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
 #gateBtn .fico svg { width: 40px; height: 40px; }
+
+/* =================== snowy Christmas village (a Christmas box) =================== */
+.scene .flake { animation: snowfall 9s linear infinite; }
+@keyframes snowfall { from { transform: translate(0, 0); } 50% { transform: translate(14px, 490px); } to { transform: translate(-6px, 985px); } }
+.scene .fly > .bobber { animation: flybob 1.4s ease-in-out infinite alternate; }
+@keyframes flybob { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+.scene .hop > .bobber { animation: hop .7s ease; transform-origin: 50% 100%; }
+@keyframes hop { 30% { transform: translateY(-22px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.05, .95); } }
+.scene .waving .arm { animation: snowwave .4s ease-in-out 4 alternate; }
+@keyframes snowwave { to { transform: rotate(-24deg); } }
+.scene .waving .armL { animation-name: snowwaveL; }
+@keyframes snowwaveL { to { transform: rotate(24deg); } }
+.scene .tstar { transform-box: fill-box; transform-origin: center; }
+.scene.xmas .tstar.spinstar { animation: spinstar 1.2s ease; }
+@keyframes spinstar { 50% { transform: scale(1.5) rotate(36deg); } }
+.scene.xmas .tstar { animation: starglow 2.4s ease-in-out infinite; }
+@keyframes starglow { 50% { filter: drop-shadow(0 0 6px #fff3b0); } }
+@media (prefers-reduced-motion: reduce) { .scene .flake { animation: none; opacity: 0; } }
+
+/* =================== theme surprise (Appachchi changed the theme) =================== */
+.reveal { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .5s; display: grid; place-items: center; }
+.reveal.on { opacity: 1; }
+.reveal.off { opacity: 0; transition-duration: .7s; }
+.reveal-perahera { background: radial-gradient(circle at 50% 45%, rgba(255, 236, 179, .92), rgba(179, 38, 30, .78)); }
+.reveal-christmas { background: radial-gradient(circle at 50% 45%, rgba(42, 74, 127, .9), rgba(13, 27, 61, .96)); }
+.reveal .rtitle { text-align: center; max-width: 92vw; transform: scale(.6); transition: transform .9s cubic-bezier(.2, 1.6, .4, 1); }
+.reveal.on .rtitle { transform: scale(1); }
+.reveal .rbig { font-size: clamp(34px, 7.4vw, 80px); line-height: 1.2; font-weight: 800; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.25), 0 0 24px rgba(255,255,255,.35); }
+.reveal-perahera .rbig { color: #fffaf0; }
+.reveal .rsmall { font-size: clamp(18px, 3.4vw, 28px); font-weight: 700; color: #fff; opacity: .9; margin-top: 6px; }
+.reveal .rbit { position: absolute; top: -60px; animation: rfall 2.6s linear forwards; transform: scale(var(--sz, 1)); }
+.reveal .flakebit i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.8); }
+@keyframes rfall { from { translate: 0 0; } to { translate: var(--sway, 0) 110vh; } }
+@media (prefers-reduced-motion: reduce) { .reveal .rbit { display: none; } .reveal .rtitle { transition: none; transform: none; } }
+
+/* themes reach the page itself */
+.stroller.singing .sbob { animation: sway .8s ease-in-out infinite alternate; }
+body[data-theme="christmas"] .band { background: repeating-linear-gradient(135deg, #c62828 0 18px, #fffaf0 18px 30px, #2e7d4f 30px 48px, #fffaf0 48px 60px); }
+body[data-theme="christmas"] .letter { background: #f7fbff; border-color: #a9c7e8; }
+body[data-theme="christmas"] { background-image: radial-gradient(circle at 20% 10%, rgba(120,170,230,.14), transparent 40%), radial-gradient(circle at 85% 70%, rgba(46,125,79,.08), transparent 45%); }
+body[data-theme="avurudu"] .letter { background: #fffbef; border-color: #f0b56a; }
+body[data-theme="avurudu"] { background-image: radial-gradient(circle at 20% 10%, rgba(255,170,60,.16), transparent 40%), radial-gradient(circle at 85% 70%, rgba(198,40,40,.08), transparent 45%); }
+
+/* =================== Avurudu morning =================== */
+.scene.avurudu .swing { transform-box: fill-box; transform-origin: 50% 0; animation: swing 2.8s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.scene.avurudu .swing.swinghigh { animation: swinghigh 1.2s ease-in-out 2 alternate; }
+@keyframes swinghigh { 0% { transform: rotate(-9deg); } 50% { transform: rotate(22deg); } 100% { transform: rotate(-18deg); } }
+.scene.avurudu .puff { animation: puff 4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes puff { from { transform: translate(0, 0) scale(.6); opacity: .8; } to { transform: translate(18px, -70px) scale(1.6); opacity: 0; } }
+.scene.avurudu .pot { transform-box: fill-box; transform-origin: 50% 0; animation: potsway 3s ease-in-out infinite alternate; }
+@keyframes potsway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.scene.avurudu .pot.potshake { animation: potshake .9s ease; }
+@keyframes potshake { 20% { transform: rotate(16deg); } 45% { transform: rotate(-12deg); } 70% { transform: rotate(6deg); } }
+.scene.avurudu .swinging .armR { animation: kanaswing .9s ease; }
+@keyframes kanaswing { 40% { transform: rotate(-38deg); } }
+.scene.avurudu .sun { transform-box: fill-box; transform-origin: center; animation: sunbreathe 4s ease-in-out infinite alternate; }
+@keyframes sunbreathe { to { transform: scale(1.06); } }
+.scene.avurudu .cloud { animation: drift 30s linear infinite alternate; }
+@keyframes drift { to { transform: translateX(40px); } }
+.scene.avurudu .fly .armR, .scene.xmas .fly .armR { transform-box: fill-box; transform-origin: 90% 80%; animation: flap .35s ease-in-out infinite alternate; }
+@keyframes flap { to { transform: rotate(-30deg); } }
+.reveal-avurudu { background: radial-gradient(circle at 50% 45%, rgba(255, 224, 150, .94), rgba(230, 120, 40, .82)); }
+
+/* family setup */
+.qr { display: inline-block; padding: 10px; background: #fff; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.qr svg { display: block; }
+
+/* the new-box panel takes the colours of the kids' world */
+body[data-theme="avurudu"] .panel.newbox { border-top-color: #ffe08a; background: linear-gradient(135deg, #ff8f00, #e65100); }
+body[data-theme="christmas"] .panel.newbox { border-top-color: #e8f5e9; background: linear-gradient(135deg, #2e7d32, #1b5e20); }
+
+/* children's cartoon avatars */
+.av { display: inline-flex; vertical-align: middle; }
+.av svg, .face svg.avatar { display: block; }
+.face svg.avatar { width: 100%; height: 100%; }
+.avbtn { border: 3px solid transparent; background: none; border-radius: 50%; padding: 2px; cursor: pointer; line-height: 0; }
+.avbtn.sel { border-color: var(--gift, #e65100); }
+.avbtn.big { flex: none; }
+.avpick { background: rgba(255,255,255,.6); border-radius: 14px; padding: 10px; margin: 6px 0 12px; }
+.avrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { min-width: 34px; height: 34px; border-radius: 17px; border: 2px solid #3a1f12; background: #fff; font: inherit; font-size: 14px; padding: 0 10px; cursor: pointer; }
+.chip.sel { outline: 3px solid var(--gift, #e65100); outline-offset: 2px; }
+.kidrow .avbtn + input { flex: 1; min-width: 0; }
+.slot-head .av { margin-right: 4px; }
+.who-mini .av { margin-right: 2px; }
+
+/* the one log-in card: who is logging in? */
+.whopick { gap: 8px; }
+.whopick .btn.sel { background: var(--gift, #e65100); color: #fff; }
