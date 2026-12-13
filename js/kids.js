@@ -37,10 +37,10 @@
       cloud.ready = true;
       if (!$('home').hidden) {
         renderHome();
-        if (!first && current && current.row !== hadBox) { S.koha(); Folk.petals(25); toast('A new box from Appachchi!', 'pettiya'); }
+        if (!first && current && current.row !== hadBox) { S.koha(); Folk.petals(25); toast(t('k.newbox.toast'), 'pettiya'); }
       }
     } catch (e) {
-      toast('No internet? Trying again soon… 📶');
+      toast(t('k.nointernet'));
     }
   }
 
@@ -54,7 +54,7 @@
     return d;
   }
   const N = () => (box ? box.k.length : 3);              // how many children this box is for
-  const everyone = n => n === 1 ? 'you' : n === 2 ? 'both of you' : n === 3 ? 'all three of you' : 'all of you';
+  const everyone = n => n === 1 ? t('k.every.1') : n === 2 ? t('k.every.2') : n === 3 ? t('k.every.3') : t('k.every.n');
 
   const SCREENS = ['home', 'closed', 'msg', 'card', 'end'];
   const $ = id => document.getElementById(id);
@@ -68,6 +68,7 @@
   let review = false;    // reopening a finished box: no stars
   let step = 0;          // 0..3 (3 = team card)
   let responses = [];    // per step: { kind, blob, ext, text, ok }
+  let flipped = {};      // per step: showing a ready-made card in the kids' own language (🌐)
   let earned = 0;
   let groupVideo = null;
 
@@ -89,19 +90,19 @@
     const h = H();
     if (typeof scene !== 'undefined' && scene) scene.setNewBox(h.ready && !!h.current);
     body.replaceChildren();
-    if (!h.ready) { body.append(el('div', { class: 'panel center' }, el('p', {}, '⏳ Loading…'))); return; }
+    if (!h.ready) { body.append(el('div', { class: 'panel center' }, el('p', {}, t('loading')))); return; }
 
     if (h.current) {
       body.append(el('div', { class: 'panel newbox stack' },
         el('div', { class: 'giftmini' }, Folk.icon('pettiya', 'huge')),
-        el('h2', {}, 'A new box from Appachchi is here!'),
-        el('button', { class: 'btn', onclick: () => startBox(h.current, false) }, "Let's open it! ➜")
+        el('h2', {}, t('k.newbox.title')),
+        el('button', { class: 'btn', onclick: () => startBox(h.current, false) }, t('k.newbox.open'))
       ));
     }
 
     const stats = el('div', { class: 'stats' });
     const starStat = el('div', { class: 'stat' },
-      el('div', { class: 'muted' }, "Our team's " + W(2)),
+      el('div', { class: 'muted' }, t('k.ourteam', { reward: W(2) })),
       el('div', { class: 'big' }, Folk.lampIcon('mid'), ' ' + h.stars));
     if (h.reward) {
       const total = Math.min(h.reward.s, 10);
@@ -111,36 +112,36 @@
         el('div', { style: 'margin-top:8px;font-weight:700' }, Folk.icon('lotus'), ' ' + h.reward.x),
         Folk.lamps(total, lit),
         el('div', { class: 'muted', style: 'margin-top:6px' },
-          left <= 0 ? [Folk.icon('araliya'), ' You won the prize! Tell Appachchi!'] : left + ' more ' + W(left) + ' to light!')
+          left <= 0 ? [Folk.icon('araliya'), ' ' + t('k.prize.won')] : t('k.more.light', { n: left, reward: W(left) }))
       );
     }
     stats.append(starStat);
     const days = PP.daysUntil(h.meet);
     if (days !== null && days >= 0) {
       stats.append(el('div', { class: 'stat' },
-        el('div', { class: 'muted' }, 'Until we see Appachchi'),
-        el('div', { class: 'big' }, days === 0 ? '✈️ Today!' : '✈️ ' + days + (days === 1 ? ' day' : ' days'))));
+        el('div', { class: 'muted' }, t('k.until')),
+        el('div', { class: 'big' }, days === 0 ? '✈️ ' + t('k.today') : '✈️ ' + I18N.tn('k.days', days))));
     }
     body.append(stats);
 
     if (!h.current) {
       body.append(el('div', { class: 'panel center' },
         el('div', {}, Folk.icon('postbox', 'huge')),
-        el('p', { style: 'font-size:20px;font-weight:700;margin:6px 0' }, "Today's box hasn't arrived yet."),
-        el('p', { class: 'muted', style: 'margin:0' }, CLOUD ? "When Appachchi sends it, it will pop up right here!" : 'Appachchi will send a link on WhatsApp. Just tap it!')
+        el('p', { style: 'font-size:20px;font-weight:700;margin:6px 0' }, t('k.notyet')),
+        el('p', { class: 'muted', style: 'margin:0' }, CLOUD ? t('k.notyet.cloud') : t('k.notyet.link'))
       ));
     }
 
     if (!CLOUD) {
-      const input = el('input', { type: 'text', placeholder: 'Paste the box link here', inputmode: 'url', 'aria-label': 'Box link' });
+      const input = el('input', { type: 'text', placeholder: t('k.paste.ph'), inputmode: 'url', 'aria-label': t('k.paste.aria') });
       body.append(el('div', { class: 'panel' },
-        el('label', { class: 'lbl', style: 'margin-top:0' }, "🔗 Link didn't open when you tapped it?"),
+        el('label', { class: 'lbl', style: 'margin-top:0' }, t('k.paste.label')),
         el('div', { class: 'paste' }, input,
           el('button', { class: 'btn teal small', onclick: () => {
             const m = input.value.match(/#b=([A-Za-z0-9_-]+)/) || input.value.trim().match(/^([zj][A-Za-z0-9_-]{10,})$/);
-            if (!m) { toast("That's not a box link 😕"); return; }
+            if (!m) { toast(t('k.paste.bad')); return; }
             openCode(m[1]);
-          } }, 'Open'))
+          } }, t('open')))
       ));
     }
 
@@ -152,14 +153,14 @@
           el('div', { style: 'font-weight:700' }, PP.prettyDate(entry.box.d)),
           el('div', { class: 'muted', style: 'font-size:14px' }, Folk.lampIcon(), ' ' + (entry.earned || 0))));
       });
-      body.append(el('div', { class: 'panel' }, el('h2', {}, '📚 Box shelf'), shelf));
+      body.append(el('div', { class: 'panel' }, el('h2', {}, t('k.shelf')), shelf));
     }
 
     if (CLOUD) {
       body.append(el('div', { class: 'center' }, el('button', { class: 'linkbtn', onclick: async () => {
-        if (!confirmSafe('Log out of this tab?')) return;
+        if (!confirmSafe(t('k.logout.ask'))) return;
         await Cloud.logout(); location.reload();
-      } }, 'Log out')));
+      } }, t('logout'))));
     }
   }
   function confirmSafe(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
@@ -170,7 +171,7 @@
       const b = await PP.decodeBox(code);
       history.replaceState(null, '', location.pathname + location.search);
       if (state.done[b.id]) {
-        toast("You already opened this box. Let's look again!", 'pettiya');
+        toast(t('k.again'), 'pettiya');
         startBox(b, true);
         return;
       }
@@ -181,14 +182,14 @@
       save();
       startBox(b, false);
     } catch (e) {
-      toast(e.message === 'no-decompress' ? 'This browser is too old. Please update Chrome / Safari.' : "This link doesn't work 😕");
+      toast(e.message === 'no-decompress' ? t('k.oldbrowser') : t('k.badlink'));
       renderHome(); show('home');
     }
   }
 
   let reviewReplies = null;
   function startBox(b, isReview) {
-    box = b; review = isReview; step = 0; responses = []; earned = 0; groupVideo = null; reviewReplies = null;
+    box = b; review = isReview; step = 0; responses = []; flipped = {}; earned = 0; groupVideo = null; reviewReplies = null;
     if (CLOUD && b.row && !isReview) Cloud.openBox(b.row).catch(() => {});
     if (CLOUD && b.row && isReview) reviewReplies = loadReviewReplies(b.row);
     if (isReview) { show('msg'); renderMsg(); return; }
@@ -201,9 +202,9 @@
     list.replaceChildren();
     const gift = $('gift');
     gift.classList.remove('opening');
-    gift.onclick = () => { S.dum(); gift.classList.remove('knock'); void gift.offsetWidth; gift.classList.add('knock'); toast(box.k.length === 1 ? 'Tap your picture below 👇' : 'Everyone, tap your pictures below 👇'); };
+    gift.onclick = () => { S.dum(); gift.classList.remove('knock'); void gift.offsetWidth; gift.classList.add('knock'); toast(box.k.length === 1 ? t('k.tap.one') : t('k.tap.all')); };
     const hint = $('closed').querySelector('.who-hint');
-    if (hint) hint.textContent = box.k.length === 1 ? 'Tap your picture and the box opens!' : 'When ' + everyone(box.k.length) + ' tap your own picture, the box opens!';
+    if (hint) hint.textContent = box.k.length === 1 ? t('k.hint.one') : t('k.hint.all', { who: everyone(box.k.length) });
     box.k.forEach((k, i) => {
       const b = el('button', { class: 'who', 'aria-pressed': 'false', onclick: () => {
         if (here.has(i)) { here.delete(i); b.classList.remove('here'); b.setAttribute('aria-pressed', 'false'); return; }
@@ -226,12 +227,14 @@
     const sec = $('msg');
     setTimeout(() => S.koha(), 250);
     sec.replaceChildren(
-      el('h1', { class: 'center' }, review ? [Folk.icon('pettiya'), ' Box from ' + PP.prettyDate(box.d)] : [Folk.icon('ola'), ' A message from Appachchi']),
-      el('div', { class: 'letter', style: 'margin-top:14px' }, box.m || 'Love you, my little ones! 💕', el('div', { class: 'from' }, '— Appachchi')),
-      el('p', { class: 'muted center' }, box.k[0].n + ', read this out loud for everyone 📖'),
+      el('h1', { class: 'center' }, review ? [Folk.icon('pettiya'), ' ' + t('k.boxfrom', { date: PP.prettyDate(box.d) })] : [Folk.icon('ola'), ' ' + t('k.msg.title')]),
+      el('div', { class: 'letter', style: 'margin-top:14px', lang: box.l || null }, box.m || t('k.msg.default'), el('div', { class: 'from' }, '— ' + t('appachchi'))),
+      // Appachchi's words come exactly as he wrote them; say which language, so a grown-up knows to help
+      box.l && box.l !== I18N.lang && box.m ? el('p', { class: 'muted center', style: 'margin:8px 0 0' }, t('k.wrotein', { lang: I18N.name(box.l) })) : null,
+      el('p', { class: 'muted center' }, t('k.readaloud', { name: box.k[0].n })),
       el('div', { class: 'row center', style: 'margin-top:18px' },
-        el('button', { class: 'btn', onclick: () => { step = 0; show('card'); renderCard(); } }, review ? "Let's see the cards ➜" : "Let's start! ➜"),
-        review ? el('button', { class: 'btn ghost', onclick: goHome }, Folk.icon('house'), ' Home') : null)
+        el('button', { class: 'btn', onclick: () => { step = 0; show('card'); renderCard(); } }, review ? t('k.seecards') : t('k.start')),
+        review ? el('button', { class: 'btn ghost', onclick: goHome }, Folk.icon('house'), ' ' + t('home')) : null)
     );
   }
 
@@ -241,7 +244,11 @@
     if (!review) S.turn();
     const n = N(), last = n;                 // steps 0..n-1 are the children, step n is the team card
     const isTeam = step === last;
-    const card = isTeam ? box.t : box.c[step];
+    const sentCard = isTeam ? box.t : box.c[step];
+    // a ready-made card carries its ID: the kids can tap 🌐 to read it in their own language, or as Appachchi sent it
+    const mineCard = sentCard.i && I18N.card(sentCard.i);
+    const canFlip = !!(mineCard && box.l && box.l !== I18N.lang);
+    const card = canFlip && flipped[step] ? Object.assign({}, sentCard, mineCard) : sentCard;
     const kid = isTeam ? null : box.k[step];
 
     const dots = el('div', { class: 'dots', 'aria-hidden': 'true' },
@@ -249,16 +256,16 @@
 
     const head = isTeam
       ? el('div', { class: 'turn' }, el('div', { class: 'face' }, '🤝'),
-          el('div', {}, el('div', { class: 'nm' }, n === 1 ? 'Family card!' : 'Team card!'),
-            el('div', { class: 'sub' }, n === 1 ? 'Do this one 💕' : box.k.map(k => k.n).join('  ·  '))))
+          el('div', {}, el('div', { class: 'nm' }, n === 1 ? t('k.familycard') : t('k.teamcard')),
+            el('div', { class: 'sub' }, n === 1 ? t('k.familycard.sub') : box.k.map(k => k.n).join('  ·  '))))
       : el('div', { class: 'turn' }, face(kid),
-          el('div', {}, el('div', { class: 'nm' }, kid.n + "'s turn!"), el('div', { class: 'sub' }, n === 1 ? "It's your card 👉" : 'Pass the tab to ' + kid.n + ' 👉')));
+          el('div', {}, el('div', { class: 'nm' }, t('k.turn', { name: kid.n })), el('div', { class: 'sub' }, n === 1 ? t('k.yourcard') : t('k.pass', { name: kid.n }))));
 
     // the youngest goes last: the older ones read the card to them
     const older = box.k.slice(0, n - 1).map(k => k.n);
-    const helper = n >= 2 && step === n - 1 && box.k[n - 1] ? el('div', { class: 'helper' }, '📖 ' + (older.length === 1 ? older[0] : older.slice(0, -1).join(', ') + ' and ' + older[older.length - 1]) + ', please read this to ' + box.k[n - 1].n + '. You can help too!') : null;
+    const helper = n >= 2 && step === n - 1 && box.k[n - 1] ? el('div', { class: 'helper' }, '📖 ' + t('k.helper', { older: older.length === 1 ? older[0] : t('k.and', { a: older.slice(0, -1).join(', '), b: older[older.length - 1] }), name: box.k[n - 1].n })) : null;
 
-    const doneBtn = el('button', { class: 'btn teal', disabled: true }, '✔ Done! ' + (step < last ? 'Next' : 'Finish'));
+    const doneBtn = el('button', { class: 'btn teal', disabled: true }, '✔ ' + (step < last ? t('k.done.next') : t('k.done.finish')));
     const ui = review ? null : buildResponse(card, ready => { doneBtn.disabled = !ready; });
 
     doneBtn.onclick = async () => {
@@ -266,10 +273,10 @@
       const r = await ui.get();
       if (CLOUD && box.row) {
         const label = doneBtn.textContent;
-        doneBtn.textContent = '📤 Sending to Appachchi…';
+        doneBtn.textContent = t('k.sending');
         try { await Cloud.saveReply(box.row, step, r); }
         catch (e) {
-          toast("Couldn't send 😕 Check the internet and tap again.");
+          toast(t('k.sendfail'));
           doneBtn.textContent = label; doneBtn.disabled = false;
           return;
         }
@@ -283,14 +290,14 @@
     };
 
     // going back: a card that was already done can be kept as it is, or done again
-    const back = step > 0 ? el('button', { class: 'btn ghost', onclick: prevStep }, '⬅ Back') : null;
+    const back = step > 0 ? el('button', { class: 'btn ghost', onclick: prevStep }, t('k.back')) : null;
     const before = !review && responses[step] && responses[step].kind !== 'skip';
-    const keep = before ? el('button', { class: 'btn', onclick: nextStep }, step < last ? 'Keep it, next ➜' : 'Keep it, finish ➜') : null;
+    const keep = before ? el('button', { class: 'btn', onclick: nextStep }, step < last ? t('k.keep.next') : t('k.keep.finish')) : null;
     const nav = review
       ? el('div', { class: 'row center' }, back,
-          el('button', { class: 'btn', onclick: nextStep }, step < last ? 'Next card ➜' : ['Done ', Folk.icon('house')]))
+          el('button', { class: 'btn', onclick: nextStep }, step < last ? t('k.nextcard') : [t('k.donehome') + ' ', Folk.icon('house')]))
       : el('div', { class: 'stack' },
-          before ? el('p', { class: 'center muted', style: 'margin:0' }, '✅ You already did this one! Keep it, or do it again.') : null,
+          before ? el('p', { class: 'center muted', style: 'margin:0' }, t('k.already')) : null,
           el('div', { class: 'row center' }, back, keep, doneBtn),
           el('div', { class: 'row center' }, el('button', { class: 'linkbtn', onclick: () => {
             if (!before) {
@@ -298,14 +305,17 @@
               if (CLOUD && box.row) Cloud.saveReply(box.row, step, { kind: 'skip' }).catch(() => {});
             }
             nextStep();
-          } }, 'Not now, maybe later')));
+          } }, t('k.later'))));
 
     const sent = review && reviewReplies ? el('div', { class: 'sent stack' }, el('p', { class: 'muted' }, '⏳')) : null;
     if (sent) fillSent(sent, step);
     sec.replaceChildren(dots, el('div', { class: 'panel' },
       head, helper,
-      el('span', { class: 'badge' }, PP.TYPE_LABELS[card.y]),
-      el('div', { class: 'task' }, card.q || '...'),
+      el('div', { class: 'row', style: 'gap:8px;justify-content:space-between' },
+        el('span', { class: 'badge' }, PP.TYPE_LABELS[card.y]),
+        canFlip ? el('button', { class: 'btn ghost small flipbtn', onclick: () => { flipped[step] = !flipped[step]; renderCard(); } },
+          flipped[step] ? t('k.flip.sent', { lang: I18N.name(box.l) }) : t('k.flip.mine', { lang: I18N.name(I18N.lang) })) : null),
+      el('div', { class: 'task', lang: canFlip && flipped[step] ? I18N.lang : (box.l || null) }, card.q || '...'),
       ui ? ui.node : null, sent,
       el('div', { style: 'height:16px' }),
       nav));
@@ -320,8 +330,8 @@
     try {
       const { list, urls } = await reviewReplies;
       const mine = list.filter(r => r.slot === slot || (slot === N() && r.slot === N() + 1));
-      node.replaceChildren(...(mine.length ? mine.map(r => replyView(r, urls)) : [el('p', { class: 'muted' }, 'Nothing was sent for this card.')]));
-    } catch (e) { node.replaceChildren(el('p', { class: 'muted' }, "Couldn't load what you sent 📶")); }
+      node.replaceChildren(...(mine.length ? mine.map(r => replyView(r, urls)) : [el('p', { class: 'muted' }, t('k.nothingsent'))]));
+    } catch (e) { node.replaceChildren(el('p', { class: 'muted' }, t('k.loadsentfail'))); }
   }
   function replyView(r, urls) {
     const url = r.file_path && urls[r.file_path];
@@ -331,9 +341,9 @@
     else if (r.kind === 'video' && url) main = el('video', { controls: true, playsinline: true, src: url });
     else if (r.kind === 'text') main = el('div', { class: 'said' }, '“' + (r.body || '') + '”');
     else if (r.kind === 'quiz') main = el('div', { class: 'said' }, '✅ ' + (r.body || ''));
-    else if (r.kind === 'done') main = el('div', { class: 'said' }, '✅ Done!');
-    else main = el('div', { class: 'muted' }, '⏭️ Skipped');
-    return el('div', { class: 'sentitem' }, main, r.reaction ? el('div', { class: 'reaction' }, 'Appachchi: ' + r.reaction) : null);
+    else if (r.kind === 'done') main = el('div', { class: 'said' }, '✅ ' + t('k.r.done'));
+    else main = el('div', { class: 'muted' }, '⏭️ ' + t('k.r.skipped'));
+    return el('div', { class: 'sentitem' }, main, r.reaction ? el('div', { class: 'reaction' }, t('appachchi') + ': ' + r.reaction) : null);
   }
 
   function prevStep() {
@@ -357,13 +367,13 @@
       case 'voice': return voiceUI(onReady);
       case 'answer': return answerUI(onReady);
       case 'quiz': return quizUI(card, onReady);
-      default: onReady(true); return { node: el('p', { class: 'muted' }, 'When you are finished, tap ✔ 👇'), get: async () => ({ kind: 'done' }) };
+      default: onReady(true); return { node: el('p', { class: 'muted' }, t('k.whenfinished')), get: async () => ({ kind: 'done' }) };
     }
   }
 
   function drawUI(onReady) {
     const W = 1200, H = 800;
-    const canvas = el('canvas', { class: 'pad', width: W, height: H, 'aria-label': 'Drawing board' });
+    const canvas = el('canvas', { class: 'pad', width: W, height: H, 'aria-label': t('k.drawboard') });
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -386,16 +396,16 @@
     const colors = ['#222222', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#ec407a', '#8d6e63'];
     const pal = el('div', { class: 'palette' });
     const swatches = colors.map(c => {
-      const s = el('button', { class: 'swatch' + (c === color ? ' sel' : ''), 'aria-label': 'Colour ' + c, onclick: () => {
+      const s = el('button', { class: 'swatch' + (c === color ? ' sel' : ''), 'aria-label': t('k.colour') + ' ' + c, onclick: () => {
         color = c; swatches.forEach(x => x.classList.remove('sel')); s.classList.add('sel'); eraser.classList.remove('sel');
       } });
       s.style.background = c; return s;
     });
-    const thin = el('button', { class: 'tool', title: 'Thin', onclick: () => { size = 8; thin.classList.add('sel'); thick.classList.remove('sel'); } }, '✏️');
-    const thick = el('button', { class: 'tool sel', title: 'Thick', onclick: () => { size = 24; thick.classList.add('sel'); thin.classList.remove('sel'); } }, '🖌️');
+    const thin = el('button', { class: 'tool', title: t('k.thin'), onclick: () => { size = 8; thin.classList.add('sel'); thick.classList.remove('sel'); } }, '✏️');
+    const thick = el('button', { class: 'tool sel', title: t('k.thick'), onclick: () => { size = 24; thick.classList.add('sel'); thin.classList.remove('sel'); } }, '🖌️');
     size = 24;
-    const eraser = el('button', { class: 'tool', title: 'Eraser', onclick: () => { color = '#ffffff'; swatches.forEach(x => x.classList.remove('sel')); eraser.classList.add('sel'); } }, '🧽');
-    const clear = el('button', { class: 'tool', title: 'Clear all', onclick: () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); drew = false; onReady(false); } }, '🗑️');
+    const eraser = el('button', { class: 'tool', title: t('k.eraser'), onclick: () => { color = '#ffffff'; swatches.forEach(x => x.classList.remove('sel')); eraser.classList.add('sel'); } }, '🧽');
+    const clear = el('button', { class: 'tool', title: t('k.clear'), onclick: () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); drew = false; onReady(false); } }, '🗑️');
     pal.append(...swatches, thin, thick, eraser, clear);
 
     return {
@@ -408,13 +418,13 @@
     let file = null, url = null;
     const input = el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true });
     const img = el('img', { class: 'preview-img', alt: '', hidden: true });
-    const btn = el('button', { class: 'btn', onclick: () => input.click() }, '📷 Take a photo');
+    const btn = el('button', { class: 'btn', onclick: () => input.click() }, t('k.photo'));
     input.addEventListener('change', () => {
       if (!input.files || !input.files[0]) return;
       file = input.files[0];
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(file); img.src = url; img.hidden = false;
-      btn.textContent = '🔄 Take another photo';
+      btn.textContent = t('k.photo.again');
       onReady(true);
     });
     ui_cleanup = () => { if (url) URL.revokeObjectURL(url); };
@@ -426,11 +436,11 @@
 
   function voiceUI(onReady) {
     let rec = null, chunks = [], blob = null, stream = null, t0 = 0, tick = null, url = null;
-    const timer = el('div', { class: 'timer' }, 'Tap 🎙️ to record');
+    const timer = el('div', { class: 'timer' }, t('k.rec.tap'));
     const audio = el('audio', { controls: true, hidden: true });
     audio.addEventListener('play', () => S.duck(true));
     audio.addEventListener('pause', () => S.duck(false));
-    const btn = el('button', { class: 'rec', 'aria-label': 'Record' }, '🎙️');
+    const btn = el('button', { class: 'rec', 'aria-label': t('k.rec') }, '🎙️');
     const fallback = el('input', { type: 'file', accept: 'audio/*', capture: 'user', hidden: true });
 
     fallback.addEventListener('change', () => {
@@ -440,7 +450,7 @@
     function showAudio() {
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(blob); audio.src = url; audio.hidden = false;
-      timer.textContent = '✅ Got it! Tap 🎙️ to record again';
+      timer.textContent = t('k.rec.got');
       onReady(true);
     }
     function stopAll() {
@@ -455,7 +465,7 @@
       if (!navigator.mediaDevices || !window.MediaRecorder) { S.duckWhileAway(); fallback.click(); return; }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch (e) { toast('Please allow the microphone 🎙️'); return; }
+      } catch (e) { toast(t('k.rec.allow')); return; }
       chunks = [];
       rec = new MediaRecorder(stream);
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
@@ -469,7 +479,7 @@
       t0 = Date.now(); audio.hidden = true; onReady(false);
       tick = setInterval(() => {
         const s = Math.floor((Date.now() - t0) / 1000);
-        timer.textContent = '🔴 ' + s + 's — tap ⏹️ to stop';
+        timer.textContent = '🔴 ' + t('k.rec.secs', { s });
         if (s >= 90) stopAll();
       }, 250);
     };
@@ -481,7 +491,7 @@
   }
 
   function answerUI(onReady) {
-    const ta = el('textarea', { placeholder: 'Write here...', maxlength: 1000, 'aria-label': 'Answer' });
+    const ta = el('textarea', { placeholder: t('k.write.ph'), maxlength: 1000, 'aria-label': t('k.write.aria') });
     ta.addEventListener('input', () => onReady(ta.value.trim().length > 0));
     return { node: ta, get: async () => ({ kind: 'text', text: ta.value.trim() }) };
   }
@@ -496,11 +506,11 @@
         tries++;
         if (i === card.a) {
           solved = true; b.classList.add('right'); S.correct(); confetti(18);
-          toast(tries === 1 ? 'Correct! A bonus ' + W(1) + '!' : 'Correct!', 'araliya');
+          toast(tries === 1 ? t('k.correct.bonus', { reward: W(1) }) : t('k.correct'), 'araliya');
           onReady(true);
         } else {
           b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); S.wrong();
-          toast('Oops! Try again 🤔');
+          toast(t('k.wrong'));
         }
       } }, t);
       wrap.append(b);
@@ -526,7 +536,7 @@
   async function finishBox() {
     if (CLOUD && box.row) {
       try { cloud.stars = await Cloud.finishBox(box.row, earned); }
-      catch (e) { toast("Couldn't save the " + W(2) + " 😕 They'll be added when the internet is back."); cloud.stars += earned; }
+      catch (e) { toast(t('k.savefail', { reward: W(2) })); cloud.stars += earned; }
       cloud.current = null;
       refreshCloud();
     } else {
@@ -555,14 +565,14 @@
       if (!(vInput.files && vInput.files[0])) return;
       groupVideo = vInput.files[0];
       vPrev.src = URL.createObjectURL(groupVideo); vPrev.hidden = false;
-      vBtn.textContent = '🔄 Record again';
+      vBtn.textContent = t('k.v.again');
       if (useCloud) {
-        vStatus.textContent = '📤 Sending the video to Appachchi…';
-        try { await Cloud.saveReply(box.row, N() + 1, { kind: 'video', blob: groupVideo, ext: 'mp4' }); vStatus.textContent = '✅ Appachchi got your video!'; S.star(); }
-        catch (e) { vStatus.textContent = /size|large|exceed/i.test(e.message || '') ? '😕 That video is too long. Try a shorter one!' : "😕 Couldn't send the video. Try again."; }
+        vStatus.textContent = t('k.v.sending');
+        try { await Cloud.saveReply(box.row, N() + 1, { kind: 'video', blob: groupVideo, ext: 'mp4' }); vStatus.textContent = t('k.v.got'); S.star(); }
+        catch (e) { vStatus.textContent = /size|large|exceed/i.test(e.message || '') ? t('k.v.long') : t('k.v.fail'); }
       }
     });
-    const vBtn = el('button', { class: 'btn ghost', onclick: () => { S.duckWhileAway(); vInput.click(); } }, N() === 1 ? '🎥 Record a video for Appachchi' : '🎥 Record a video of ' + everyone(N()));
+    const vBtn = el('button', { class: 'btn ghost', onclick: () => { S.duckWhileAway(); vInput.click(); } }, N() === 1 ? t('k.v.one') : t('k.v.all', { who: everyone(N()) }));
     const files = el('div', { class: 'filelist' });
 
     let rewardLine = null, lampRow = null;
@@ -572,38 +582,38 @@
       lampRow = Folk.lamps(total, Math.min(total, Math.floor(h.stars / h.reward.s * total)));
       lampRow.style.justifyContent = 'center';
       rewardLine = left <= 0
-        ? el('p', { class: 'center', style: 'font-size:22px;font-weight:800' }, Folk.icon('lotus', 'mid'), ' Prize won: ' + h.reward.x + '!')
-        : el('p', { class: 'center muted' }, Folk.icon('lotus'), ' ' + h.reward.x + ' — ' + left + ' more ' + W(left) + ' to light');
+        ? el('p', { class: 'center', style: 'font-size:22px;font-weight:800' }, Folk.icon('lotus', 'mid'), ' ' + t('k.prizewon', { prize: h.reward.x }))
+        : el('p', { class: 'center muted' }, Folk.icon('lotus'), ' ' + h.reward.x + ' — ' + t('k.more.light2', { n: left, reward: W(left) }));
     }
 
     sec.replaceChildren(
       el('div', { class: 'panel stack' },
         el('div', { class: 'starburst' }, Folk.lampIcon('huge')),
-        el('div', { class: 'earned' }, "Today's " + W(2) + ' +' + earned, ' ', Folk.lampIcon('mid')),
-        el('p', { class: 'center', style: 'font-size:20px' }, (N() === 1 ? 'Great job! ' : 'Great job, team! ') + 'You have lit ' + h.stars + ' ' + W(h.stars) + '.'),
+        el('div', { class: 'earned' }, t('k.todays', { reward: W(2), n: earned }), ' ', Folk.lampIcon('mid')),
+        el('p', { class: 'center', style: 'font-size:20px' }, (N() === 1 ? t('k.great.one') : t('k.great.team')) + ' ' + t('k.youlit', { n: h.stars, reward: W(h.stars) })),
         rewardLine, lampRow,
         useCloud
-          ? el('h2', { class: 'center', style: 'margin-top:22px' }, Folk.icon('ola'), ' Appachchi can see everything now!')
-          : el('h2', { class: 'center', style: 'margin-top:22px' }, Folk.icon('ola'), " Let's send it to Appachchi"),
-        el('p', { class: 'center muted', style: 'margin:0' }, 'If you like, record a little video message for Appachchi together!'),
+          ? el('h2', { class: 'center', style: 'margin-top:22px' }, Folk.icon('ola'), ' ' + t('k.dadsees'))
+          : el('h2', { class: 'center', style: 'margin-top:22px' }, Folk.icon('ola'), ' ' + t('k.letssend')),
+        el('p', { class: 'center muted', style: 'margin:0' }, t('k.v.suggest')),
         el('div', { class: 'row center' }, vBtn), vInput, vPrev, vStatus,
         useCloud ? null : el('div', { class: 'row center' },
-          el('button', { class: 'btn teal', onclick: () => shareAll(files) }, '📤 Send to Appachchi')),
+          el('button', { class: 'btn teal', onclick: () => shareAll(files) }, t('k.sendto'))),
         files,
-        el('div', { class: 'row center' }, el('button', { class: 'btn ghost', onclick: goHome }, Folk.icon('house'), ' Home'))
+        el('div', { class: 'row center' }, el('button', { class: 'btn ghost', onclick: goHome }, Folk.icon('house'), ' ' + t('home')))
       ));
   }
 
   function summaryText() {
-    const lines = ["🎁 Appachchi's Box — " + PP.prettyDate(box.d), ''];
-    const label = { drawing: '🎨 drawing', photo: '📷 photo', voice: '🎙️ voice message', done: '✅ Done!', skip: '⏭️ Will do later' };
+    const lines = ['🎁 ' + t('appname') + ' — ' + PP.prettyDate(box.d), ''];
+    const label = { drawing: '🎨 ' + t('k.s.drawing'), photo: '📷 ' + t('k.s.photo'), voice: '🎙️ ' + t('k.s.voice'), done: '✅ ' + t('k.r.done'), skip: '⏭️ ' + t('k.s.later') };
     [...Array(N() + 1).keys()].forEach(i => {
-      const who = i === N() ? '🤝 Team' : box.k[i].e + ' ' + box.k[i].n;
+      const who = i === N() ? '🤝 ' + t('team') : box.k[i].e + ' ' + box.k[i].n;
       const r = responses[i] || { kind: 'skip' };
       const ans = r.kind === 'text' ? '“' + r.text + '”' : r.kind === 'quiz' ? '✅ ' + r.text : (label[r.kind] || '');
       lines.push(who + ': ' + ans);
     });
-    lines.push('', '🪔 Today +' + earned + '  |  Total ' + W(2) + ' ' + H().stars);
+    lines.push('', '🪔 ' + t('k.s.total', { n: earned, reward: W(2), total: H().stars }));
     return lines.join('\n');
   }
 
@@ -622,21 +632,21 @@
       try {
         if (out.length && navigator.canShare && navigator.canShare({ files: out })) {
           await navigator.share({ files: out, text });
-          toast('Sent!', 'ola');
+          toast(t('sent'), 'ola');
           return;
         }
-        if (!out.length) { await navigator.share({ text }); toast('Sent!', 'ola'); return; }
+        if (!out.length) { await navigator.share({ text }); toast(t('sent'), 'ola'); return; }
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
     }
     // Fallback: download each file, then send the summary on WhatsApp.
-    listEl.replaceChildren(el('p', { class: 'muted' }, 'Download these files and send them to Appachchi on WhatsApp:'));
+    listEl.replaceChildren(el('p', { class: 'muted' }, t('k.download')));
     out.forEach(f => {
       const a = el('a', { href: URL.createObjectURL(f), download: f.name }, '⬇️ ' + f.name);
       listEl.append(a);
     });
-    listEl.append(el('a', { href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, '💬 Send the summary on WhatsApp'));
+    listEl.append(el('a', { href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, t('k.summary.wa')));
   }
 
   function goHome() {
@@ -661,7 +671,7 @@
      When they differ, the next tap on the gate (or coming back home) plays that theme's surprise. */
   // the gate greets in the world the kids are in now (the new world stays a surprise until they tap)
   function greet(id) {
-    const g = (THEMES.get(id).greet) || ['ආයුබෝවන්! 🙏', 'si'];
+    const g = THEMES.greet(id);
     const ayu = document.querySelector('#gate .ayu');
     if (ayu) { ayu.textContent = g[0]; ayu.lang = g[1]; }
   }
@@ -693,7 +703,7 @@
     onBox() {
       const h = H();
       if (h.current) { startBox(h.current, false); return; }
-      S.dum(); toast(CLOUD ? "No new box yet. Appachchi's next box will pop up here!" : "No new box yet. Tap Appachchi's WhatsApp link when it comes!", 'pettiya');
+      S.dum(); toast(CLOUD ? t('k.nonew.cloud') : t('k.nonew.link'), 'pettiya');
     }
   };
   let scene = Scene.mount($('scene'), sceneOpts);
@@ -728,7 +738,7 @@
       setInterval(() => { if (!$('home').hidden && document.visibilityState === 'visible') refreshCloud(); }, 120000);
     });
   } else {
-    if (window.PP_CONFIG && PP_CONFIG.supabaseUrl && !(window.Cloud && Cloud.libLoaded)) toast('📶 Database not reachable, using link mode');
+    if (window.PP_CONFIG && PP_CONFIG.supabaseUrl && !(window.Cloud && Cloud.libLoaded)) toast(t('k.linkmode'));
     route();
     if (!target) themeArrived(theme);
   }

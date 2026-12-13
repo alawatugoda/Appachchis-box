@@ -699,7 +699,8 @@
   /* sound button: drum (music + sounds) / temple bell (sounds only) / quiet drum (off) */
   function audioButton() {
     const labels = { all: 'soundAll', sfx: 'bell', off: 'soundOff' };   // our own drum / temple bell icons
-    const titles = { all: 'Music and sounds on', sfx: 'Sounds only', off: 'Sound off' };
+    const tt = (k, en) => (g.t ? g.t(k) : en);
+    const titles = { all: tt('snd.all', 'Music and sounds on'), sfx: tt('snd.sfx', 'Sounds only'), off: tt('snd.off', 'Sound off') };
     const b = document.createElement('button');
     b.className = 'audiobtn';
     const paint = () => { b.replaceChildren(icon(labels[Sound.mode])); b.title = titles[Sound.mode]; b.setAttribute('aria-label', titles[Sound.mode]); };

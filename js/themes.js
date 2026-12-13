@@ -19,7 +19,18 @@
     list: LIST,
     valid: id => LIST.some(t => t.id === id),
     get: id => LIST.find(t => t.id === id) || LIST[0],
+    // a theme's name and gate greeting in this device's language (js/lang/*.js), falling back to the English here
+    label: id => { const th = LIST.find(t => t.id === id) || LIST[0], k = 'theme.' + th.id; return g.I18N && I18N.t(k) !== k ? I18N.t(k) : th.label; },
+    greet: id => {
+      const th = LIST.find(t => t.id === id) || LIST[0], k = 'greet.' + th.id;
+      if (g.I18N && I18N.t(k) !== k) return [I18N.t(k), th.id === 'perahera' ? 'si' : I18N.lang];
+      return th.greet || ['ආයුබෝවන්! 🙏', 'si'];
+    },
     // the reward's name for a count: word('christmas', 1) → 'candle', word('christmas', 5) → 'candles'
-    word: (id, n) => { const r = (LIST.find(t => t.id === id) || LIST[0]).reward || ['pahana', 'pahan']; return n === 1 ? r[0] : r[1]; }
+    word: (id, n) => {
+      const th = LIST.find(t => t.id === id) || LIST[0], k = 'reward.' + th.id;
+      if (g.I18N && I18N.t(k + '.other') !== k + '.other') return I18N.tn(k, n);
+      const r = th.reward || ['pahana', 'pahan']; return n === 1 ? r[0] : r[1];
+    }
   };
 })(window);

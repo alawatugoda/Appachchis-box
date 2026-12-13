@@ -5,13 +5,14 @@
   const dec = new TextDecoder();
   const TYPES = ['draw', 'photo', 'voice', 'answer', 'quiz', 'do'];
 
+  const tt = (k, en) => (g.t ? g.t(k) : en);   // the card type's name in this device's language
   const TYPE_LABELS = {
-    draw: '🎨 Draw',
-    photo: '📷 Photo',
-    voice: '🎙️ Voice',
-    answer: '✏️ Write',
-    quiz: '❓ Quiz',
-    do: '💪 Do it'
+    draw: '🎨 ' + tt('type.draw', 'Draw'),
+    photo: '📷 ' + tt('type.photo', 'Photo'),
+    voice: '🎙️ ' + tt('type.voice', 'Voice'),
+    answer: '✏️ ' + tt('type.answer', 'Write'),
+    quiz: '❓ ' + tt('type.quiz', 'Quiz'),
+    do: '💪 ' + tt('type.do', 'Do it')
   };
 
   /* ---------- base64url ---------- */
@@ -63,6 +64,8 @@
   function validateCard(c) {
     c = c && typeof c === 'object' ? c : {};
     const out = { y: TYPES.includes(c.y) ? c.y : 'do', q: str(c.q) };
+    // a ready-made card's ID ('big.3'): lets the kids read it in their own language
+    if (typeof c.i === 'string' && /^(big|mid|small|team)\.\d{1,3}$/.test(c.i)) out.i = c.i;
     if (out.y === 'quiz') {
       const o = Array.isArray(c.o) ? c.o.slice(0, 4).map(x => str(x, 80)).filter(Boolean) : [];
       if (o.length < 2) { out.y = 'do'; }
@@ -99,6 +102,7 @@
       t: validateCard(b.t),
       r: reward,
       md: isDate(b.md) ? b.md : null,
+      l: typeof b.l === 'string' && /^[a-z]{2,3}$/.test(b.l) ? b.l : undefined,   // the language Appachchi wrote in
       th: g.THEMES && THEMES.valid(b.th) && b.th !== THEMES.DEFAULT ? b.th : undefined
     };
   }
@@ -122,9 +126,10 @@
   }
   function prettyDate(iso) {
     if (!isDate(iso)) return '';
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const [y, m, d] = iso.split('-').map(Number);
-    return months[m - 1] + ' ' + d;
+    // the month's name in this device's language (Intl knows every language's month names)
+    try { return new Intl.DateTimeFormat(g.I18N ? I18N.lang : 'en', { month: 'short', day: 'numeric' }).format(new Date(y, m - 1, d)); }
+    catch (e) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + d; }
   }
 
   function load(key, fallback) {

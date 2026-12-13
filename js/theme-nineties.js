@@ -64,6 +64,9 @@
       tomorrow: 'Show one shop label or pretend receipt.'
     }
   };
+  // the activities in this device's language (js/lang/<code>.js → nineties), when it has them
+  const LOC = g.PP_LANG && g.I18N && g.PP_LANG[I18N.lang] && g.PP_LANG[I18N.lang].nineties;
+  if (LOC) Object.keys(LOC).forEach(k => { if (ACTIVITIES[k]) Object.assign(ACTIVITIES[k], LOC[k]); });
 
   const TUNES = {
     fort: [261.63, 329.63, 392, 329.63],
@@ -115,17 +118,17 @@
 
   function build() {
     const activities = [
-      activity(125, 610, 'fort', 'Blanket fort', 'fort'),
-      activity(375, 610, 'decoder', 'Secret code', 'decoder'),
-      activity(625, 610, 'treasure', 'Treasure hunt', 'treasure'),
-      activity(875, 610, 'plane', 'Paper plane', 'plane'),
-      activity(125, 720, 'lantern', 'Paper lantern', 'lantern'),
-      activity(375, 720, 'postcard', 'Make-believe postcard', 'postcard'),
-      activity(625, 720, 'story', 'Story chain', 'story'),
-      activity(875, 720, 'shop', 'Shop game', 'shop')
+      activity(125, 610, 'fort', ACTIVITIES.fort.title, 'fort'),
+      activity(375, 610, 'decoder', ACTIVITIES.decoder.title, 'decoder'),
+      activity(625, 610, 'treasure', ACTIVITIES.treasure.title, 'treasure'),
+      activity(875, 610, 'plane', ACTIVITIES.plane.title, 'plane'),
+      activity(125, 720, 'lantern', ACTIVITIES.lantern.title, 'lantern'),
+      activity(375, 720, 'postcard', ACTIVITIES.postcard.title, 'postcard'),
+      activity(625, 720, 'story', ACTIVITIES.story.title, 'story'),
+      activity(875, 720, 'shop', ACTIVITIES.shop.title, 'shop')
     ].join('');
     return layout({
-      id: 'nineties', label: '90s imagination clubhouse',
+      id: 'nineties', label: t('scene.nineties'),
       sky: [PURPLE, '#8a63c8'], ground: ['#f2caff', '#c7a9ee'], back: back(),
       middle: activities,
       dad: 'appachchi',
@@ -142,7 +145,7 @@
   }
 
   function reveal(ov, { S }) {
-    revealTitle(ov, 'The imagination box!', 'Eight ways to make a 90s-style day');
+    revealTitle(ov, t('rv.nineties'), t('rv.nineties.sub'));
     rain(ov, 38, i => `<svg viewBox="-14 -14 28 28" width="26" height="26"><circle r="9" fill="${i % 3 === 0 ? PINK : i % 3 === 1 ? CYAN : YELLOW}"/><path d="M-12 0 L12 0 M0 -12 L0 12" stroke="${CREAM}" stroke-width="2"/></svg>`, 'flakebit');
     if (S) S.openFanfare();
     return 3600;
@@ -243,9 +246,9 @@
     const container = svg.parentElement;
     const selected = readBox();
     const treasure = element('div', 'nineties-treasure');
-    const treasureTitle = element('strong', '', 'Treasure box');
+    const treasureTitle = element('strong', '', t('n.treasure'));
     const treasureCount = element('span', 'nineties-treasure-count');
-    const openTreasure = element('button', 'nineties-treasure-open', 'Open');
+    const openTreasure = element('button', 'nineties-treasure-open', t('open'));
     const treasureList = element('div', 'nineties-treasure-list');
     treasureList.hidden = true;
     treasure.append(treasureTitle, treasureCount, openTreasure, treasureList);
@@ -257,7 +260,7 @@
     detail.setAttribute('aria-labelledby', 'nineties-detail-title');
     const closeDetail = element('button', 'nineties-detail-close', '×');
     closeDetail.type = 'button';
-    closeDetail.setAttribute('aria-label', 'Close activity details');
+    closeDetail.setAttribute('aria-label', t('n.close.aria'));
     const detailTitle = element('h2', '', '');
     detailTitle.id = 'nineties-detail-title';
     const detailBody = element('div', 'nineties-detail-body');
@@ -266,7 +269,7 @@
 
     function renderTreasure() {
       const n = selected.length;
-      treasureCount.textContent = n ? `${n} ${n === 1 ? 'activity' : 'activities'} ready to open` : 'No activities yet';
+      treasureCount.textContent = n ? I18N.tn('n.ready', n) : t('n.none');
       openTreasure.disabled = n === 0;
       treasureList.replaceChildren(...selected.map(kind => element('span', 'nineties-treasure-item', ACTIVITIES[kind].title)));
     }
@@ -274,7 +277,7 @@
 
     openTreasure.addEventListener('click', () => {
       treasureList.hidden = !treasureList.hidden;
-      openTreasure.textContent = treasureList.hidden ? 'Open' : 'Close';
+      openTreasure.textContent = treasureList.hidden ? t('open') : t('close');
     });
     closeDetail.addEventListener('click', () => { detail.hidden = true; });
 
@@ -283,14 +286,14 @@
       if (!activity) return;
       detailTitle.textContent = activity.title;
       const sections = [
-        ['What you need', element('p', '', activity.need)],
-        ['3 steps', (() => {
+        [t('n.need'), element('p', '', activity.need)],
+        [t('n.steps'), (() => {
           const ol = element('ol');
           activity.steps.forEach(step => ol.append(element('li', '', step)));
           return ol;
         })()],
-        ["Elder's part", element('p', '', activity.elder)],
-        ['Show tomorrow', element('p', '', activity.tomorrow)]
+        [t('n.elder'), element('p', '', activity.elder)],
+        [t('n.tomorrow'), element('p', '', activity.tomorrow)]
       ];
       detailBody.replaceChildren();
       sections.forEach(([label, content]) => {
@@ -298,7 +301,7 @@
         section.append(element('h3', '', label), content);
         detailBody.append(section);
       });
-      const put = element('button', 'nineties-put', 'Put in the box');
+      const put = element('button', 'nineties-put', t('n.put'));
       put.type = 'button';
       put.addEventListener('click', () => {
         if (!selected.includes(kind)) selected.push(kind);

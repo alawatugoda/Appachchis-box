@@ -54,7 +54,7 @@
     back += `<path d="M0 228 Q250 214 500 226 T1000 222" stroke="#fff" stroke-width="7" fill="none" opacity=".9"/>`;
     const kids = ['au_kid1', 'au_kid2', 'au_kid3', 'au_kid2', 'au_kid1', 'au_kid3'];
     return layout({
-      id: 'aussie', label: 'Aussie summer Christmas beach',
+      id: 'aussie', label: t('scene.aussie'),
       sky: ['#6fcaf7', '#c9efff'], ground: [SAND, '#ecc98a'], back,
       // seagulls gliding over the water
       skyLane: [
@@ -205,7 +205,7 @@
     laughs: ['santa', 'koala'],
     // the surprise: a wave rolls in, seagulls call, starfish and beach balls rain down
     reveal(ov, { S }) {
-      revealTitle(ov, "G'day! Merry Christmas!", 'Christmas at the beach');
+      revealTitle(ov, t('rv.aussie'), t('rv.aussie.sub'));
       rain(ov, 60, i => DECOR[i % DECOR.length]());
       if (S) { S.wave(); setTimeout(() => S.gull(), 700); setTimeout(() => S.hoho(), 1500); setTimeout(() => S.jingle(), 2300); }
       return 3800;

@@ -69,7 +69,7 @@
     back += palm(40, 214, 70) + palm(300, 212, 60) + palm(640, 214, 74) + palm(960, 212, 64);
     const ladies = ['av_raban_1', 'av_raban_2', 'av_raban_3', 'av_raban_2', 'av_raban_1', 'av_raban_3'];
     return layout({
-      id: 'avurudu', label: 'Avurudu morning village',
+      id: 'avurudu', label: t('scene.avurudu'),
       sky: ['#ffcf8a', '#fff1d6'], ground: ['#eef5d2', '#dbe9b0'], back,
       // koha birds flying across the morning sky
       skyLane: [
@@ -224,7 +224,7 @@
     laughs: [],
     // the surprise: a raban roll, the koha's call and red flowers falling
     reveal(ov, { S }) {
-      revealTitle(ov, 'සුබ අලුත් අවුරුද්දක් වේවා!', 'Happy Sinhala and Tamil New Year');
+      revealTitle(ov, 'සුබ අලුත් අවුරුද්දක් වේවා!', t('rv.avurudu.sub'));
       rain(ov, 60, i => DECOR[i % 2 ? 0 : (i % 5)]());
       if (S) { S.drum('raban'); setTimeout(() => S.koha(), 900); setTimeout(() => S.drum('raban'), 2300); }
       return 4000;

@@ -81,7 +81,7 @@
     back += `<path d="M0 222 Q120 176 260 206 Q380 172 520 204 Q660 168 800 200 Q900 178 1000 196 L1000 240 L0 240Z" fill="#eaf2fa" ${sw}/>`;
     const singers = ['red', 'green', 'blue', 'green', 'red', 'blue'];
     return layout({
-      id: 'xmas', label: 'Snowy Christmas village',
+      id: 'xmas', label: t('scene.christmas'),
       sky: ['#0d1b3d', '#2a4a7f'], ground: ['#ffffff', '#d6e6f5'], back,
       // Santa's sleigh flies across the sky, right to left
       skyLane: [
@@ -240,7 +240,7 @@
     laughs: ['santa'],
     // the surprise: a flurry of snow, sleigh bells and a jolly ho ho ho
     reveal(ov, { S }) {
-      revealTitle(ov, 'Merry Christmas!', 'It snowed in the village');
+      revealTitle(ov, t('rv.christmas'), t('rv.christmas.sub'));
       rain(ov, 70, '<i></i>', 'flakebit');
       if (S) { S.jingle(); setTimeout(() => S.hoho(), 900); setTimeout(() => S.jingle(), 1700); setTimeout(() => S.chime(), 2300); }
       return 3800;

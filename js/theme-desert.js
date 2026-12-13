@@ -44,7 +44,7 @@
     back += `<path d="M120 200 Q220 176 300 198" stroke="${DUNE3}" stroke-width="4" fill="none" opacity=".7"/><path d="M600 196 Q700 172 780 194" stroke="${DUNE3}" stroke-width="4" fill="none" opacity=".7"/>`;
     const kids = ['de_kid1', 'de_kid2', 'de_kid3', 'de_kid2', 'de_kid1', 'de_kid3'];
     return layout({
-      id: 'desert', label: 'Desert winter camp at night',
+      id: 'desert', label: t('scene.desert'),
       sky: ['#141a46', '#3b3f8f'], ground: ['#e6b26c', '#cf9550'], back,
       // a falcon flying across the night sky
       skyLane: [
@@ -197,7 +197,7 @@
     laughs: [],
     // the surprise: the fire flares up, the falcon calls, lanterns and stars drift down
     reveal(ov, { S }) {
-      revealTitle(ov, 'Marhaba! مرحبا', 'A winter night in the desert');
+      revealTitle(ov, 'Marhaba! مرحبا', t('rv.desert.sub'));
       rain(ov, 50, i => DECOR[i % DECOR.length]());
       if (S) { S.crackle(); setTimeout(() => S.falcon(), 800); setTimeout(() => S.pluck(3), 1600); setTimeout(() => S.star(), 2300); }
       return 3800;

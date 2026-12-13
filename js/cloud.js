@@ -182,16 +182,16 @@
     loginScreen(mount, opts) {
       const { el, toast } = PP;
       const WHO = {
-        kids: { label: "🧒 Kids' tablet", hint: "Type the kids' e-mail and password once. The tablet stays logged in." },
-        appachchi: { label: '👴 Appachchi', hint: 'Use the Appachchi e-mail and password. You only need to do this once on this phone.' }
+        kids: { label: t('l.kids'), hint: t('l.kids.hint') },
+        appachchi: { label: '👴 ' + t('appachchi'), hint: t('l.dad.hint') }
       };
       return new Promise(resolve => {
         let who = opts.role || 'kids';
-        const email = el('input', { type: 'email', autocomplete: 'username', placeholder: 'E-mail', 'aria-label': 'E-mail' });
-        const pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Password', 'aria-label': 'Password' });
-        const btn = el('button', { class: 'btn wide', type: 'submit' }, '🔓 Log in');
+        const email = el('input', { type: 'email', autocomplete: 'username', placeholder: t('l.email'), 'aria-label': t('l.email') });
+        const pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: t('l.password'), 'aria-label': t('l.password') });
+        const btn = el('button', { class: 'btn wide', type: 'submit' }, t('l.login'));
         const hint = el('p', { class: 'muted', style: 'margin:0' });
-        const pick = el('div', { class: 'row whopick', role: 'radiogroup', 'aria-label': 'Who is logging in?' });
+        const pick = el('div', { class: 'row whopick', role: 'radiogroup', 'aria-label': t('l.who') });
         const paint = () => {
           hint.textContent = WHO[who].hint;
           pick.querySelectorAll('button').forEach(b => { const on = b.dataset.v === who; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on); });
@@ -199,21 +199,22 @@
         Object.entries(WHO).forEach(([v, w]) => pick.append(el('button', { type: 'button', class: 'btn small ghost', role: 'radio', 'data-v': v, onclick: () => { who = v; paint(); email.focus(); } }, w.label)));
         paint();
         const form = el('form', { class: 'panel stack login' },
-          el('h2', {}, "🔓 Log in to Appachchi's Box"),
-          el('p', { style: 'margin:0;font-weight:700' }, 'Who is logging in?'), pick,
+          el('h2', {}, t('l.title')),
+          el('p', { style: 'margin:0;font-weight:700' }, t('l.who')), pick,
           hint,
           email, pw, btn,
           el('p', { class: 'muted center', style: 'margin:6px 0 0;font-size:15px' },
-            own ? ['🏠 Family space: ' + ref.slice(0, 6) + '… · ', el('a', { href: 'setup.html' }, 'change')]
-              : ['New family? ', el('a', { href: 'setup.html' }, 'Set up your own family space'), ' (about 15 minutes, free)']),
+            own ? ['🏠 ' + t('l.space', { ref: ref.slice(0, 6) + '…' }) + ' · ', el('a', { href: 'setup.html' }, t('l.change'))]
+              : [t('l.newfamily') + ' ', el('a', { href: 'setup.html' }, t('l.setup')), ' ' + t('l.setup.time')]),
+          el('div', { class: 'center' }, I18N.picker()),
           joinBox());
         function joinBox() {
-          const inp = el('input', { type: 'text', placeholder: 'Paste the link here', 'aria-label': 'Family link', autocomplete: 'off' });
-          return el('details', { class: 'muted', style: 'font-size:15px' }, el('summary', { style: 'cursor:pointer' }, 'Got a family link from Appachchi? Paste it here'),
+          const inp = el('input', { type: 'text', placeholder: t('l.join.ph'), 'aria-label': t('l.join.aria'), autocomplete: 'off' });
+          return el('details', { class: 'muted', style: 'font-size:15px' }, el('summary', { style: 'cursor:pointer' }, t('l.join.label')),
             el('div', { class: 'paste', style: 'margin-top:8px' }, inp, el('button', { class: 'btn teal small', type: 'button', onclick: () => {
-              if (joinFromText(inp.value)) { toast('Joined your family space! 🎉'); setTimeout(() => location.reload(), 600); }
-              else toast("That doesn't look like a family link 😕");
-            } }, 'Join')));
+              if (joinFromText(inp.value)) { toast(t('l.joined')); setTimeout(() => location.reload(), 600); }
+              else toast(t('l.join.bad'));
+            } }, t('l.join'))));
         }
         form.addEventListener('submit', async e => {
           e.preventDefault();
@@ -221,13 +222,13 @@
           try {
             await Cloud.login(email.value, pw.value);
             const role = await Cloud.role();
-            if (!role) { await Cloud.logout(); throw new Error('This account is not in the family list yet (see the setup guide).'); }
+            if (!role) { await Cloud.logout(); throw new Error(t('l.notmember')); }
             if (Cloud.goToPageFor(role, opts)) return;     // the other page is the right one for this account
             mount.replaceChildren();
             resolve(role);
           } catch (err) {
-            toast(/Invalid login/i.test(err.message) ? 'Wrong e-mail or password 😕' : err.message);
-            btn.disabled = false; btn.textContent = '🔓 Log in';
+            toast(/Invalid login/i.test(err.message) ? t('l.wrong') : err.message);
+            btn.disabled = false; btn.textContent = t('l.login');
           }
         });
         mount.replaceChildren(form);
