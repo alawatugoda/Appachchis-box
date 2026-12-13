@@ -82,3 +82,13 @@ In Supabase mode the chosen theme is saved in the `theme` column of the `family`
 - Nothing from films or cartoons (no known characters); folk figures like Santa or a snowman are fine.
 - Religious festivals: show the customs (lanterns, food, lamps), never sacred figures.
 - Before a theme goes to families, ask someone from that culture to look at it.
+
+
+## Appachchi's costume (the `dad` slot)
+
+Appachchi is always the one behind the box. A theme dresses him by naming a whole costume in `layout({ dad: 'dad_mytheme' })`:
+a character in `g.Chibi`, drawn with `tools/costumes.py` (`appachchi_in('mytheme')`) so his face, glasses and beard stay the same in every world.
+Add the costume to the theme's character file (see `XMAS['dad_christmas']` in `tools/xmas_chars.py`). If the name is missing, his everyday clothes are used.
+`dress` still works for something small drawn on top of him.
+
+Themes so far: perahera (everyday clothes), christmas (Santa coat), avurudu (all white), aussie (beach shirt and Santa hat), desert (puffer jacket and beanie).
