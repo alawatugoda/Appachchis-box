@@ -360,20 +360,31 @@ def appachchi(gift=True):
     else:
         s += f'<path d="M-30 -140 Q-46 -146 -50 -134 L-44 -124 Q-36 -134 -30 -128Z" fill="{SHIRT}" {S}/>'
         s += arm('M-44 -130 Q-56 -112 -50 -96', SKIN, (-50, -94))
-    # head: short neat hair, warm smile
-    s += head(eyes='open', mouth='grin', mustache=HAIR, earrings=False)
+    # head: a round face, thin short hair, a full beard, round glasses and a warm smile
     y = -182
-    # short, neat beard
-    s += f'<path d="M-41 {y+12} Q-40 {y+40} 0 {y+47} Q40 {y+40} 41 {y+12} Q32 {y+26} 18 {y+28} Q0 {y+40} -18 {y+28} Q-32 {y+26} -41 {y+12}Z" fill="{HAIR}" {S}/>'
-    s += f'<path d="M-15 {y+14} Q0 {y+34} 15 {y+14} Z" fill="#7a1f12" {S2}/><path d="M-12 {y+15} L12 {y+15} L11 {y+19} L-11 {y+19}Z" fill="#fff"/>'
+    s += f'<circle cx="-44" cy="{y+4}" r="9" fill="{SKIN}" {S}/><circle cx="44" cy="{y+4}" r="9" fill="{SKIN}" {S}/>'
+    s += f'<circle cx="0" cy="{y}" r="45" fill="{SKIN}" {S}/>'
+    s += f'<circle cx="-24" cy="{y+12}" r="7" fill="#f08a80" opacity=".5"/><circle cx="24" cy="{y+12}" r="7" fill="#f08a80" opacity=".5"/>'
+    for x in (-17, 17):
+        s += f'<ellipse cx="{x}" cy="{y-3}" rx="5.5" ry="7" fill="{INK}"/><circle cx="{x+2}" cy="{y-6}" r="2.2" fill="#fff"/>'
+    s += f'<path d="M-27 {y-19} Q-17 {y-24} -8 {y-19} M8 {y-19} Q17 {y-24} 27 {y-19}" stroke="{HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    s += f'<path d="M-3 {y+6} Q0 {y+9} 3 {y+6}" stroke="{INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    # full beard round the face, from the sideburns to the chin
+    s += (f'<path d="M-44 {y-6} Q-48 {y+30} -24 {y+46} Q0 {y+58} 24 {y+46} Q48 {y+30} 44 {y-6} '
+          f'Q40 {y+10} 30 {y+16} Q18 {y+30} 0 {y+31} Q-18 {y+30} -30 {y+16} Q-40 {y+10} -44 {y-6}Z" fill="{HAIR}" {S}/>')
+    s += f'<path d="M-30 {y+30} Q-24 {y+40} -14 {y+44} M30 {y+30} Q24 {y+40} 14 {y+44}" stroke="#4a3a30" stroke-width="2" fill="none"/>'
+    # smile and moustache
+    s += f'<path d="M-13 {y+16} Q0 {y+31} 13 {y+16} Z" fill="#7a1f12" {S2}/><path d="M-10 {y+17} L10 {y+17} L9 {y+20} L-9 {y+20}Z" fill="#fff"/>'
     s += (f'<path d="M0 {y+13} Q-10 {y+6} -20 {y+12} Q-25 {y+15} -24 {y+10} Q-22 {y+17} -14 {y+16} Q-6 {y+16} 0 {y+15} '
           f'Q6 {y+16} 14 {y+16} Q22 {y+17} 24 {y+10} Q25 {y+15} 20 {y+12} Q10 {y+6} 0 {y+13}Z" fill="{HAIR}" {S2}/>')
-    # glasses
-    s += f'<rect x="-31" y="{y-14}" width="27" height="22" rx="7" fill="rgba(255,255,255,.18)" stroke="#1a1a1a" stroke-width="4.5"/>'
-    s += f'<rect x="4" y="{y-14}" width="27" height="22" rx="7" fill="rgba(255,255,255,.18)" stroke="#1a1a1a" stroke-width="4.5"/>'
-    s += f'<path d="M-4 {y-6} Q0 {y-10} 4 {y-6} M-31 {y-8} L-42 {y-4} M31 {y-8} L42 {y-4}" stroke="#1a1a1a" stroke-width="4" fill="none" stroke-linecap="round"/>'
-    s += f'<path d="M-43 {y-14} Q-44 {y-47} 0 {y-46} Q44 {y-47} 43 {y-14} Q40 {y-30} 28 {y-33} Q12 {y-29} 0 {y-36} Q-18 {y-30} -34 {y-31} Q-41 {y-26} -43 {y-14}Z" fill="{HAIR}" {S}/>'
-    s += f'<path d="M-4 {y-37} Q8 {y-43} 22 {y-40}" stroke="#4a3a30" stroke-width="2.5" fill="none"/>'
+    # round glasses
+    for x in (-17, 17):
+        s += f'<circle cx="{x}" cy="{y-3}" r="13" fill="rgba(255,255,255,.18)" stroke="#1a1a1a" stroke-width="4"/>'
+    s += f'<path d="M-4 {y-5} Q0 {y-9} 4 {y-5} M-30 {y-6} L-44 {y-2} M30 {y-6} L44 {y-2}" stroke="#1a1a1a" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+    # thin, short hair
+    s += (f'<path d="M-42 {y-12} Q-42 {y-44} 0 {y-46} Q42 {y-44} 42 {y-12} Q38 {y-28} 26 {y-32} '
+          f'Q10 {y-30} 0 {y-34} Q-12 {y-30} -26 {y-32} Q-38 {y-28} -42 {y-12}Z" fill="{HAIR}" opacity=".85" {S2}/>')
+    s += ''.join(f'<path d="M{x} {y-34} q2 -6 6 -8" stroke="#4a3a30" stroke-width="1.6" fill="none"/>' for x in (-20, -6, 8, 20))
     return s
 
 
