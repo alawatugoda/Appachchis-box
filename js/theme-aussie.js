@@ -189,6 +189,7 @@
         <rect x="5" y="12" width="38" height="8" rx="4" fill="#fff" ${IK}/><rect x="17" y="8" width="14" height="5" rx="2.5" fill="${BL}" ${IK}/>`,
       soundAll: `${uke(false)}<path d="M40 6 L40 15" stroke="#3a1f12" stroke-width="2"/><ellipse cx="37.5" cy="15.5" rx="3" ry="2.3" fill="#3a1f12"/>`,
       soundOff: `<g opacity=".6">${uke(true)}</g><path d="M8 40 L40 8" stroke="${RED}" stroke-width="4" stroke-linecap="round"/>`,
+      meet: `<path d="M6 24 L40 10 L34 16 L44 20 L40 22 L30 20 L20 30 L16 28 L22 20 L12 22Z" fill="#fff" ${IK}/><path d="M2 40 Q12 34 22 40 Q32 46 46 38" stroke="#29b6d8" stroke-width="4" fill="none"/>`,
       lotus: `${[...Array(8)].map((_, i) => `<path d="M24 24 L24 4" stroke="#ff8f00" stroke-width="3" stroke-linecap="round" transform="rotate(${i * 45} 24 24)"/>`).join('')}<circle cx="24" cy="24" r="11" fill="${YEL}" ${IK}/>
         <path d="M14 16 Q20 4 32 8 Q36 12 36 16 Q24 14 14 16Z" fill="${RED}" ${IK}/><circle cx="37" cy="15" r="3" fill="#fff" ${IK}/>`,
       araliya: `<g transform="translate(4 4)">${star('#ff8a65', true)}</g><path d="M4 6 L6 10 M44 6 L42 10 M4 42 L8 40 M44 42 L40 40" stroke="#f2b705" stroke-width="2.4" stroke-linecap="round"/>`

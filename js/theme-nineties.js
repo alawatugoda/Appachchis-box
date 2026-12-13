@@ -94,7 +94,7 @@
   }
 
   function activity(x, y, act, label, icon) {
-    const inner = `<g transform="translate(0 -64) scale(.62)">${activityIcon(icon)}</g><text x="0" y="10" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="${CREAM}" stroke="${PURPLE}" stroke-width="3" paint-order="stroke">${label}</text>`;
+    const inner = `<g transform="translate(0 -64) scale(.62)">${activityIcon(icon)}</g><text x="0" y="10" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="${PURPLE}" stroke="${CREAM}" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${label}</text>`;
     return `<g transform="translate(${x} ${y})">${actor(act, inner, 'activity', 'data-big="1"')}</g>`;
   }
 
@@ -171,6 +171,36 @@
     }
     return t0 + 16 * beat;
   }
+
+  /* walkers for the card pages and the finale: 90s kids with roller skates, a yo-yo, a paper kite and a paper plane
+     (drawn in js/nineties.js, made by tools/nineties_chars.py) */
+  const DECOR = [
+    () => `<svg viewBox="-18 -18 36 36" width="34" height="34"><path d="M0 -15 L5 -5 L15 -2 L7 5 L8 15 L0 10 L-8 15 L-7 5 L-15 -2 L-5 -5Z" fill="${YELLOW}" stroke="${INK}" stroke-width="1.5"/></svg>`,
+    () => `<svg viewBox="-24 -14 48 28" width="40" height="24"><path d="M-20 3 L22 -8 L-7 11Z" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M-7 11 L-2 1 L22 -8Z" fill="${CREAM}" stroke="${INK}" stroke-width="1.5"/></svg>`,
+    () => `<svg viewBox="-16 -16 32 32" width="30" height="30"><circle r="11" fill="${PINK}" stroke="${INK}" stroke-width="1.5"/><circle r="4" fill="${CREAM}"/></svg>`,
+    () => `<svg viewBox="-16 -20 32 40" width="28" height="36"><path d="M0 -17 L13 0 L0 17 L-13 0Z" fill="${CYAN}" stroke="${INK}" stroke-width="1.5"/><path d="M0 -17 L0 17 M-13 0 L13 0" stroke="${INK}" stroke-width="1.2"/></svg>`
+  ];
+  const tuneFor = i => (s, d, r) => { s && s.tune && s.tune([NT.C5, NT.E5, NT.G4, NT.C5].slice(0, 2 + (i % 3))); r(d, 'hop', 700); };
+  const STROLL = {
+    cast: {
+      skater: ['s_n_skater', 'n_skater_cheer', tuneFor(0), 'singing'],
+      yoyo: ['s_n_yoyo', 'n_yoyo_cheer', tuneFor(1), 'singing'],
+      kite: ['s_n_kite', 'n_kite_cheer', tuneFor(2), 'singing'],
+      plane: ['s_n_plane', 'n_plane_cheer', tuneFor(3), 'singing'],
+      paper: ['s_n_paper', 's_n_paper2', (s, d, r) => { s && s.star(); r(d, 'hop', 700); }]
+    },
+    pool: ['skater', 'kite', 'yoyo', 'paper', 'plane', 'skater', 'yoyo', 'kite', 'paper', 'plane'],
+    big: [], views: { paper: '-80 -120 160 140', kite: '-140 -340 300 360' }, speed: { skater: 95, paper: 110 }, decor: DECOR,
+    finale: {
+      back: ['skater', 'yoyo', 'kite', 'plane', 'yoyo', 'skater'], backNarrow: ['skater', 'yoyo', 'kite', 'plane'],
+      front: ['plane', 'kite', 'paper', 'skater', 'yoyo'], frontNarrow: ['plane', 'paper', 'skater', 'yoyo'],
+      sound(s, T, back) {
+        back.forEach((k, i) => T(() => s.tune && s.tune([NT.C5, NT.E5, NT.G4].slice(0, 1 + (i % 3))), 3500 + i * 380));
+        T(() => s.star(), 3900 + back.length * 380);
+        T(() => s.tune && s.tune([NT.C5, NT.A4, NT.G4, NT.E4, NT.D4, NT.E4, NT.G4, NT.C5]), 6000);
+      }
+    }
+  };
 
   const IK = `stroke="${INK}" stroke-width="2" stroke-linejoin="round"`;
   function box() {
@@ -294,6 +324,7 @@
     reveal,
     start,
     music,
+    stroll: STROLL,
     skin: {
       pettiya: box,
       pahana: lamp,
@@ -310,6 +341,7 @@
         house: `<path d="M5 22 L24 7 L43 22 L39 22 L39 40 L9 40 L9 22Z" fill="${PURPLE}" ${IK}/><path d="M18 40 L18 29 Q24 24 30 29 L30 40Z" fill="${YELLOW}" ${IK}/>`,
         soundAll: `<rect x="6" y="10" width="36" height="28" rx="5" fill="${PURPLE}" ${IK}/><circle cx="17" cy="24" r="7" fill="${CREAM}" ${IK}/><circle cx="31" cy="24" r="7" fill="${CREAM}" ${IK}/><path d="M22 10 L27 5" stroke="${PINK}" stroke-width="3"/>`,
         soundOff: `<rect x="6" y="10" width="36" height="28" rx="5" fill="#9e9e9e" ${IK}/><path d="M10 40 L38 8" stroke="${PINK}" stroke-width="5"/>`,
+        meet: `<path d="M4 30 L44 14 L16 38Z" fill="#fff" ${IK}/><path d="M16 38 L20 24 L44 14Z" fill="${CREAM}" ${IK}/><path d="M6 42 Q14 36 22 42" stroke="${PINK}" stroke-width="3" fill="none" stroke-dasharray="3 3"/>`,
         bell: `<path d="M24 6 L24 12 M10 36 Q10 14 24 14 Q38 14 38 36Z" fill="${YELLOW}" ${IK}/><path d="M7 36 L41 36" stroke="${INK}" stroke-width="4"/>`
       }
     }

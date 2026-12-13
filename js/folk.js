@@ -732,6 +732,9 @@
   /* =================== small icons in our own style (used instead of off-theme emoji) =================== */
   const IK = 'stroke="#3a1f12" stroke-width="2.2" stroke-linejoin="round"';
   const ICONS = {
+    // meeting day: a little plane flying home with a heart
+    meet: `<path d="M6 26 L42 12 L36 18 L44 22 L40 24 L30 22 L20 32 L16 30 L22 22 L12 24Z" fill="#90caf9" ${IK}/>
+      <path d="M10 40 C4 34 6 30 10 32 C14 30 16 34 10 40Z" fill="#e53935"/><path d="M14 38 Q24 36 30 28" stroke="#9e9e9e" stroke-width="1.6" fill="none" stroke-dasharray="2 3"/>`,
     // geta bera: the Kandyan drum, lying across
     bera: `<path d="M8 16 Q24 11 40 16 L40 32 Q24 37 8 32Z" fill="#c62828" ${IK}/>
       <path d="M11 17 L15 31 L19 16 L23 32 L27 16 L31 32 L35 16 L38 30" stroke="#fffaf0" stroke-width="1.8" fill="none"/>

@@ -207,6 +207,8 @@
       soundAll: `<g transform="translate(-2 2)">${raban(false)}</g><path d="M38 4 L38 13" stroke="#3a1f12" stroke-width="2"/><ellipse cx="35.5" cy="13.5" rx="3" ry="2.3" fill="#3a1f12"/>
         <path d="M45 7 L45 14" stroke="#3a1f12" stroke-width="2"/><ellipse cx="42.8" cy="14.5" rx="2.6" ry="2" fill="#3a1f12"/>`,
       soundOff: `<g opacity=".7">${raban(true)}</g><path d="M8 40 L40 8" stroke="#c62828" stroke-width="4" stroke-linecap="round"/>`,
+      meet: `<circle cx="24" cy="30" r="10" fill="#ffca28" stroke="#3a1f12" stroke-width="2"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M24 30 L24 14" stroke="#ff8f00" stroke-width="3" stroke-linecap="round" transform="rotate(${-90 + i * 30} 24 30)"/>`).join('')}<circle cx="24" cy="30" r="9" fill="#ffca28"/>
+        <path d="M4 40 L44 40" stroke="#3a1f12" stroke-width="2.4"/><path d="M30 12 q4 -4 8 0 q4 -4 8 0" stroke="#3a1f12" stroke-width="2" fill="none"/>`,
       lotus: `<circle cx="24" cy="24" r="10" fill="#ffb300" ${IK}/>${[...Array(8)].map((_, i) => `<path d="M24 24 L24 6" stroke="#f2b705" stroke-width="3" stroke-linecap="round" transform="rotate(${i * 45} 24 24)"/>`).join('')}<circle cx="24" cy="24" r="10" fill="#ffb300" ${IK}/>`,
       araliya: `${[0, 72, 144, 216, 288].map(a => `<path d="M24 24 C17 17 18 7 24 6 C30 7 31 17 24 24Z" fill="#e53935" stroke="#3a1f12" stroke-width="1.6" transform="rotate(${a} 24 24)"/>`).join('')}
         <circle cx="24" cy="24" r="5" fill="#f2b705"/><path d="M6 8 L8 12 M42 8 L40 12 M4 30 L8 30 M44 30 L40 30" stroke="#d99a00" stroke-width="2.4" stroke-linecap="round"/>`

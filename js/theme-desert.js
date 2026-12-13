@@ -181,6 +181,8 @@
         <path d="M5 20 L43 20 L43 15 Q24 6 5 15Z" fill="${TEAK}" ${IK}/>${[10, 17, 24, 31, 38].map(x => `<circle cx="${x}" cy="${x === 24 ? 11 : 13}" r="1.6" fill="${BRASS}"/>`).join('')}`,
       soundAll: `${drum(false)}<path d="M41 6 L41 15" stroke="#3a1f12" stroke-width="2"/><ellipse cx="38.5" cy="15.5" rx="3" ry="2.3" fill="#3a1f12"/>`,
       soundOff: `<g opacity=".6">${drum(true)}</g><path d="M8 40 L40 8" stroke="${RED}" stroke-width="4" stroke-linecap="round"/>`,
+      meet: `<circle cx="34" cy="12" r="6" fill="#fff8e1" ${IK}/><path d="M4 40 Q16 30 26 38 Q36 30 46 40Z" fill="#e9b46a" ${IK}/>
+        <path d="M12 34 L12 24 Q14 18 18 22 L22 20 Q28 18 30 26 L32 34" fill="none" stroke="#a97c43" stroke-width="4" stroke-linecap="round"/>`,
       lotus: `<g transform="translate(4 2)">${lantern(true)}</g>`,
       araliya: dallahIcon + `<path d="M4 6 L6 10 M44 42 L40 40 M4 42 L8 40" stroke="#f2b705" stroke-width="2.4" stroke-linecap="round"/>`
     }

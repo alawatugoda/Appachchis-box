@@ -220,6 +220,8 @@
         <path d="M16 10 Q8 4 6 12 Q12 14 16 10Z M32 10 Q40 4 42 12 Q36 14 32 10Z" fill="#1f5e3a"/><circle cx="24" cy="9" r="3" fill="${XR}"/>`,
       soundOff: `<g opacity=".55"><path d="M12 34 Q12 10 24 10 Q36 10 36 34Z" fill="#9e9e9e" ${IK}/><path d="M10 34 L38 34" stroke="#3a1f12" stroke-width="3"/></g>
         <path d="M8 40 L40 8" stroke="${XR}" stroke-width="4" stroke-linecap="round"/>`,
+      meet: `<path d="M6 30 Q14 38 30 36 L40 26" stroke="#3a1f12" stroke-width="2.2" fill="none"/><path d="M10 20 L34 20 Q40 20 40 26 L40 30 L12 30 Q6 30 6 24Z" fill="#c62828" stroke="#3a1f12" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M14 20 L18 10 L30 10 L28 20" fill="#2e7d32" stroke="#3a1f12" stroke-width="2"/><circle cx="24" cy="8" r="3" fill="#f2b705"/><path d="M6 40 Q20 44 40 38" stroke="#90caf9" stroke-width="3" fill="none"/>`,
       lotus: `<path d="M24 4 l6 13 l14 1 l-11 9 l4 14 l-13 -8 l-13 8 l4 -14 l-11 -9 l14 -1Z" fill="#f2b705" ${IK}/>`,
       araliya: `${[0, 60, 120].map(a => `<path d="M24 6 L24 42 M18 12 L24 18 L30 12 M18 36 L24 30 L30 36" stroke="#5c9ce6" stroke-width="3" stroke-linecap="round" fill="none" transform="rotate(${a} 24 24)"/>`).join('')}
         <path d="M4 6 L6 10 M44 6 L42 10 M4 42 L8 40 M44 42 L40 40" stroke="#f2b705" stroke-width="2.4" stroke-linecap="round"/>`,

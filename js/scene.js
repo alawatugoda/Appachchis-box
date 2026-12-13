@@ -491,6 +491,7 @@
   g.Scene = {
     mount, addTheme, reveal, load,
     has: id => !!THEMES[id],
+    skin: id => (THEMES[id] && THEMES[id].skin) || null,   // a theme's box, pahan and icons (Appachchi's page wears them too)
     kit: { INK, WHITE, RED, GOLD, WOOD, sw, pad, actor, chibi, faceLeft, turn, pacer, lane, theBox, layout, sceneFall, play, rain, revealTitle }
   };
 })(window);

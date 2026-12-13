@@ -179,8 +179,8 @@
       el('p', { class: 'muted', style: 'margin-top:0' }, "Leave empty if you don't need them. Each finished card lights a ", el('span', { 'data-reward': 1 }, THEMES.word(nowTheme(), 1)), " for the kids."),
       el('label', { class: 'lbl' }, 'Prize (a real-world treat)'), rx,
       el('div', { class: 'two' },
-        el('div', {}, el('label', { class: 'lbl' }, ['How many ', el('span', { 'data-reward': 2 }, THEMES.word(nowTheme(), 2)), ' 🪔']), rs),
-        el('div', {}, el('label', { class: 'lbl' }, '✈️ Next time we meet'), md)));
+        el('div', {}, el('label', { class: 'lbl' }, ['How many ', el('span', { 'data-reward': 2 }, THEMES.word(nowTheme(), 2)), ' ', Folk.lampIcon()]), rs),
+        el('div', {}, el('label', { class: 'lbl' }, [Folk.icon('meet'), ' Next time we meet']), md)));
   }
 
   /* ---------- the kids' world (theme): Appachchi can change it any time ----------
@@ -189,7 +189,14 @@
   let liveTheme = null;   // what the family has now (cloud), from the family row
   const nowTheme = () => CLOUD ? (THEMES.valid(liveTheme) ? liveTheme : THEMES.DEFAULT) : (THEMES.valid(s.theme) ? s.theme : THEMES.DEFAULT);
   // the page's colours and the reward's name follow the kids' world
-  const paintTheme = () => { document.body.dataset.theme = nowTheme(); document.querySelectorAll('[data-reward]').forEach(n => { n.textContent = THEMES.word(nowTheme(), +n.dataset.reward); }); };
+  const paintTheme = () => {
+    const id = nowTheme();
+    document.body.dataset.theme = id;
+    document.querySelectorAll('[data-reward]').forEach(n => { n.textContent = THEMES.word(id, +n.dataset.reward); });
+    // Appachchi's page wears the kids' world too: the box, the pahan, the prize and meeting-day icons
+    if (!window.Scene) return;
+    Scene.load(id).then(() => { if (nowTheme() === id) Folk.setSkin(Scene.skin(id)); });
+  };
   function themePanel() {
     const row = el('div', { class: 'row', role: 'radiogroup', 'aria-label': "The kids' world" });
     const cur = nowTheme;
@@ -331,7 +338,7 @@
     fill(starsPanel, 
       el('h2', {}, Folk.lampIcon('mid'), ' Team ', el('span', { 'data-reward': 2 }, THEMES.word(nowTheme(), 2)), ': ' + fam.stars),
       r ? el('p', { style: 'margin:0' }, Folk.icon('lotus'), ' ' + r.x + ' — ', fam.stars >= r.s ? [Folk.icon('araliya'), ' They reached it!'] : [(r.s - fam.stars) + ' more ', el('span', { 'data-reward': r.s - fam.stars }, THEMES.word(nowTheme(), r.s - fam.stars)), ' to go']) : el('p', { class: 'muted', style: 'margin:0' }, 'No prize set. Add one below when you send a box.'),
-      fam.meet ? el('p', { class: 'muted', style: 'margin:6px 0 0' }, '✈️ Meeting day: ' + fam.meet) : null,
+      fam.meet ? el('p', { class: 'muted', style: 'margin:6px 0 0' }, Folk.icon('meet'), ' Meeting day: ' + fam.meet) : null,
       el('div', { class: 'row', style: 'margin-top:12px' },
         el('button', { class: 'btn ghost small', onclick: async () => {
           if (!confirm('Prize given? This puts out all the ' + THEMES.word(nowTheme(), 2) + ' (back to 0) and clears the prize.')) return;
@@ -339,7 +346,7 @@
         } }, Folk.icon('araliya'), ' Prize given — start again'),
         fam.meet ? el('button', { class: 'btn ghost small', onclick: async () => {
           try { await Cloud.setFamily({ meet: null }); loadFeed(); } catch (e) { toast(e.message); }
-        } }, '✈️ Clear meeting day') : null)
+        } }, Folk.icon('meet'), ' Clear meeting day') : null)
     );
   }
 
@@ -389,6 +396,8 @@
 
   Folk.applyTheme();
   document.getElementById('heroBox').innerHTML = Folk.SVG.pettiya();
+  Folk.onSkin(() => { document.getElementById('heroBox').innerHTML = Folk.SVG.pettiya(); });   // the big box at the top changes with the theme
+  if (!CLOUD) paintTheme();
   if (CLOUD) {
     const sub = document.querySelector('.hero p');
     if (sub) sub.textContent = "Make it and send it. It pops up on the kids' tab by itself.";
