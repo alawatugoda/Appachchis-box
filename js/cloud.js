@@ -182,7 +182,7 @@
     loginScreen(mount, opts) {
       const { el, toast } = PP;
       const WHO = {
-        kids: { label: "🧒 Kids' tablet", hint: "Types the kids' e-mail and password once. The tablet stays logged in." },
+        kids: { label: "🧒 Kids' tablet", hint: "Type the kids' e-mail and password once. The tablet stays logged in." },
         appachchi: { label: '👴 Appachchi', hint: 'Use the Appachchi e-mail and password. You only need to do this once on this phone.' }
       };
       return new Promise(resolve => {
