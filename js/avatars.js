@@ -10,7 +10,7 @@
   const SKIN = ['#f6d1a8', '#e3ab7c', '#c68642', '#8d5524'];
   const HAIR = ['short', 'konde', 'ponytails', 'curly', 'long'];
   const SHIRT = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00'];
-  const BG = { tiger: '#ffe0b2', cat: '#fff3e0', rabbit: '#f3e5f5', elephant: '#e3f2fd', dog: '#efebe9', bear: '#fbe9e7', owl: '#e8f5e9', monkey: '#fff8e1', peacock: '#e0f7fa' };
+  const BG = { tiger: '#ffe0b2', cat: '#fff3e0', rabbit: '#f3e5f5', elephant: '#e3f2fd', dog: '#efebe9', bear: '#fbe9e7', owl: '#e8f5e9', monkey: '#fff8e1', peacock: '#e0f7fa', lion: '#fff3c4' };
   const ANIMALS = Object.keys(BG);
 
   const eyes = (y, d) => `<ellipse cx="${50 - d}" cy="${y}" rx="3.6" ry="4.6" fill="${INK}"/><ellipse cx="${50 + d}" cy="${y}" rx="3.6" ry="4.6" fill="${INK}"/>` +
@@ -43,6 +43,11 @@
     owl: () => `<path d="M26 30 L32 20 L40 30Z M74 30 L68 20 L60 30Z" fill="#8d6e63" ${S}/><ellipse cx="50" cy="56" rx="27" ry="30" fill="#a1887f" ${S}/>` +
       `<circle cx="39" cy="50" r="10" fill="#fff" ${S}/><circle cx="61" cy="50" r="10" fill="#fff" ${S}/>` + eyes(50, 11) +
       `<path d="M46 58 L54 58 L50 66Z" fill="#fbc02d" stroke="${INK}" stroke-width="1.4"/><path d="M38 72 Q50 78 62 72" stroke="#d7ccc8" stroke-width="3" fill="none"/>`,
+    lion: () => [...Array(14)].map((_, i) => { const a = i / 14 * Math.PI * 2; return `<circle cx="${(50 + Math.cos(a) * 28).toFixed(1)}" cy="${(52 + Math.sin(a) * 28).toFixed(1)}" r="11" fill="${i % 2 ? '#c8641e' : '#e07b24'}" ${S}/>`; }).join('') +
+      `<circle cx="50" cy="52" r="29" fill="#e07b24"/>` +
+      `<circle cx="30" cy="32" r="8" fill="#f2b84b" ${S}/><circle cx="70" cy="32" r="8" fill="#f2b84b" ${S}/><circle cx="30" cy="32" r="4" fill="#e8925a"/><circle cx="70" cy="32" r="4" fill="#e8925a"/>` +
+      `<circle cx="50" cy="54" r="23" fill="#f6c453" ${S}/><ellipse cx="50" cy="65" rx="13" ry="9" fill="#fff3d6"/>` + eyes(50, 9) +
+      `<path d="M45 59 L55 59 L50 64Z" fill="${INK}"/>` + `<path d="M50 64 L50 67 M50 67 Q45 71 42 68 M50 67 Q55 71 58 68" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>` + cheeks(60, 15),
     monkey: () => `<circle cx="22" cy="52" r="10" fill="#a1887f" ${S}/><circle cx="78" cy="52" r="10" fill="#a1887f" ${S}/>` +
       `<circle cx="50" cy="52" r="26" fill="#8d6e63" ${S}/><path d="M32 52 Q32 36 44 38 Q50 42 56 38 Q68 36 68 52 Q68 72 50 74 Q32 72 32 52Z" fill="#ffccbc"/>` +
       eyes(50, 8) + smile(62),
@@ -89,7 +94,7 @@
   }
 
   // a ready-made default for the first children (the old emoji families get matching animals)
-  const fromEmoji = e => ({ '🐯': 'a:tiger', '🐱': 'a:cat', '🐰': 'a:rabbit', '🐘': 'a:elephant', '🐶': 'a:dog', '🐻': 'a:bear', '🦉': 'a:owl', '🐵': 'a:monkey', '🦚': 'a:peacock' })[e] || null;
+  const fromEmoji = e => ({ '🦁': 'a:lion', '🐯': 'a:tiger', '🐱': 'a:cat', '🐰': 'a:rabbit', '🐘': 'a:elephant', '🐶': 'a:dog', '🐻': 'a:bear', '🦉': 'a:owl', '🐵': 'a:monkey', '🦚': 'a:peacock' })[e] || null;
 
   g.Avatars = { svg, valid, ANIMALS, SKIN, HAIR, SHIRT, fromEmoji };
 })(window);
