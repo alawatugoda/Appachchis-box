@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Make a box — Appachchi</title>
+  <title data-i18n="a.page.title">Make a box — Appachchi</title>
   <meta name="theme-color" content="#1fa595">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -14,13 +14,15 @@
   <main>
     <div class="hero">
       <div id="heroBox"></div>
-      <h1>Let's make today's box</h1>
-      <p class="muted" style="margin:0">Make it, then send the link to the kids' tab on WhatsApp.</p>
+      <h1 data-i18n="a.h1">Let's make today's box</h1>
+      <p class="muted" style="margin:0" data-i18n="a.hero.link">Make it, then send the link to the kids' tab on WhatsApp.</p>
     </div>
     <div id="app"></div>
   </main>
   <div id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="js/lang/en.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/common.js"></script>
   <script src="js/avatars.js"></script>

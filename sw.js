@@ -1,8 +1,8 @@
 /* Offline cache for the app files. Bump VERSION after changing any file. */
-const VERSION = 'pettiya-v37';
+const VERSION = 'pettiya-v39';
 const FILES = [
   './', 'index.html', 'appachchi.html', 'setup.html', 'manifest.json', 'js/setup.js', 'js/vendor/qrcode.js',
-  'css/style.css', 'js/common.js', 'js/cards.js', 'js/kids.js', 'js/appachchi.js', 'js/folk.js', 'js/config.js', 'js/cloud.js', 'js/themes.js',
+  'css/style.css', 'js/common.js', 'js/cards.js', 'js/kids.js', 'js/appachchi.js', 'js/folk.js', 'js/config.js', 'js/cloud.js', 'js/i18n.js', 'js/lang/en.js', 'js/lang/si.js', 'js/themes.js',
   'js/avatars.js', 'js/chibi.js', 'js/scene.js', 'js/stroll.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'
 ];

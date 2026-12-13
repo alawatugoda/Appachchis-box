@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Appachchi's Box</title>
+  <title data-i18n="appname">Appachchi's Box</title>
   <meta name="theme-color" content="#ff6b4a">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -19,10 +19,10 @@
     </section>
 
     <section id="closed" class="stage" hidden>
-      <h1>A box from Appachchi is here!</h1>
+      <h1 data-i18n="k.closed.title">A box from Appachchi is here!</h1>
       <div class="gift" id="gift" role="img" aria-label="Closed gift box">🎁</div>
-      <p style="font-size:22px;font-weight:700;margin:6px 0 0">Who's here? 👇</p>
-      <p class="muted who-hint" style="margin:2px 0 0">When everyone taps their own picture, the box opens!</p>
+      <p style="font-size:22px;font-weight:700;margin:6px 0 0" data-i18n="k.whohere">Who's here? 👇</p>
+      <p class="muted who-hint" style="margin:2px 0 0" data-i18n="k.hint.default">When everyone taps their own picture, the box opens!</p>
       <div id="whoList" class="who-list"></div>
     </section>
 
@@ -34,10 +34,12 @@
   <div class="gate" id="gate">
     <div class="gate-card">
       <div class="ayu" lang="si">ආයුබෝවන්! 🙏</div>
-      <button class="btn" id="gateBtn">Tap to start your surprise</button>
+      <button class="btn" id="gateBtn"><span data-i18n="k.gate">Tap to start your surprise</span></button>
     </div>
   </div>
 
+  <script src="js/lang/en.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/common.js"></script>
   <script src="js/avatars.js"></script>

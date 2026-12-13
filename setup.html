@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Set up your family space — Appachchi's Box</title>
+  <title data-i18n="s.page.title">Set up your family space — Appachchi's Box</title>
   <meta name="theme-color" content="#1fa595">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -13,13 +13,15 @@
   <main>
     <div class="hero">
       <div id="heroBox"></div>
-      <h1>Set up your family space</h1>
-      <p class="muted" style="margin:0">Your family's boxes, letters and drawings live in your own free Supabase project. Nobody else can see them. It takes about 15 minutes, once.</p>
+      <h1 data-i18n="s.h1">Set up your family space</h1>
+      <p class="muted" style="margin:0" data-i18n="s.intro">Your family's boxes, letters and drawings live in your own free Supabase project. Nobody else can see them. It takes about 15 minutes, once.</p>
     </div>
     <div id="app"></div>
   </main>
   <div id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="js/lang/en.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/common.js"></script>
   <script src="js/folk.js"></script>
