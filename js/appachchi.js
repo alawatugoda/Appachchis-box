@@ -143,7 +143,7 @@
       refreshHead();
     }
     function refreshHead() {
-      if (isTeam) head.textContent = s.kids.length === 1 ? '🤝 Family card (with Amma or Appachchi)' : '🤝 Team card (' + (s.kids.length === 2 ? 'both' : 'all ' + s.kids.length) + ')';
+      if (isTeam) head.textContent = s.kids.length === 1 ? '🤝 Family card' : '🤝 Team card (' + (s.kids.length === 2 ? 'both' : 'all ' + s.kids.length) + ')';
       else head.replaceChildren(avatarEl(s.kids[idx].a, 30), ' ' + kidName(s.kids[idx], idx));
     }
     render();
