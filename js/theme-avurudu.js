@@ -80,6 +80,7 @@
       left: gedara(), leftCls: 'gedara',
       right: tree(), rightCls: 'avtree',
       // the kana mutti game, and a lady bringing the kevili tray
+      dad: 'dad_avurudu',   // Appachchi all in white
       middle: kanaMutti() + pacer(800, 600, 0.7, 26, 130, 'lady', turn('s_av_lady', 'av_lady', 0.84), 'walking slow'),
       guards: pacer(382, 534, 0.8, 9, -26, 'kid', turn('s_av_boy', 'av_boy', 0.7)) + pacer(618, 534, 0.8, 9, 26, 'kid', turn('s_av_girl', 'av_girl', 0.7)),
       // raban players: touch one and she plays

@@ -9,7 +9,9 @@
     // reward: what the children light with each finished card, named to match the theme's picture
     { id: 'perahera', label: 'Perahera village', emoji: '🐘', files: [], reward: ['pahana', 'pahan'], greet: ['ආයුබෝවන්! 🙏', 'si'] },
     { id: 'christmas', label: 'Snowy Christmas', emoji: '🎄', files: ['js/xmas.js', 'js/theme-christmas.js'], reward: ['candle', 'candles'], greet: ['Merry Christmas! 🎄', 'en'] },
-    { id: 'avurudu', label: 'Avurudu morning', emoji: '🌅', files: ['js/avurudu.js', 'js/theme-avurudu.js'], reward: ['pahana', 'pahan'], greet: ['සුබ අවුරුද්දක්! 🌅', 'si'] }
+    { id: 'avurudu', label: 'Avurudu morning', emoji: '🌅', files: ['js/avurudu.js', 'js/theme-avurudu.js'], reward: ['pahana', 'pahan'], greet: ['සුබ අවුරුද්දක්! 🌅', 'si'] },
+    { id: 'aussie', label: 'Aussie summer Christmas', emoji: '🏖️', files: ['js/aussie.js', 'js/theme-aussie.js'], reward: ['starfish', 'starfish'], greet: ["G'day! Merry Christmas! ☀️", 'en'] },
+    { id: 'desert', label: 'Desert winter camp', emoji: '🏕️', files: ['js/desert.js', 'js/theme-desert.js'], reward: ['lantern', 'lanterns'], greet: ['Marhaba! 🏕️', 'en'] }
   ];
   g.THEMES = {
     DEFAULT: 'perahera',

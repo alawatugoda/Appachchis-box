@@ -345,9 +345,29 @@
     /* a theme can bring its own music: fn(I, bus, t0) schedules one loop and returns when it ends.
        I holds our instruments (bells, flute, drums…). null means the Perahera tune. */
     let customLoop = null;
+    /* a plucked string: a bright attack that fades fast (used for ukulele and oud-style tunes) */
+    function pluckStr(t, f, vol, dest) {
+      [[1, 1, 'triangle'], [2, 0.35, 'sine'], [3, 0.15, 'sine']].forEach(([m, a, type], i) => {
+        const o = ctx.createOscillator(), gn = ctx.createGain();
+        o.type = type; o.frequency.value = f * m; env(gn, t, vol * a, 0.004, 0.9 / (1 + i));
+        o.connect(gn).connect(dest || sfx); o.start(t); o.stop(t + 1);
+      });
+      hiss(t, f * 4, vol * 0.08, 0.02, dest);
+    }
+    /* a steel pan note: round, bell-like partials */
+    function pan(t, f, vol, dest) {
+      [[1, 1], [2, 0.5], [3.01, 0.18], [4.2, 0.08]].forEach(([m, a], i) => {
+        const o = ctx.createOscillator(), gn = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f * m; env(gn, t, vol * a, 0.008, 0.7 / (1 + i * 0.5));
+        o.connect(gn).connect(dest || sfx); o.start(t); o.stop(t + 0.8);
+      });
+    }
+    /* a goblet drum: deep doum and a sharp tek */
+    function doum(t, v, d) { v = hv(v); membrane(t, 95 * hz(), 0.5, 0.8 * v, d, 1.15); }
+    function tek(t, v, d) { v = hv(v); hiss(t, 3600, 0.4 * v, 0.03, d); membrane(t, 700 * hz(), 0.05, 0.18 * v, d); }
     function instruments() {
       return { ctx, N, tone, hiss, bell, flute, hornLine, membrane, boom, stick, cymbal, dum, ta,
-        getaDhom, getaTha, getaThath, dawBoom, dawStick, thamm, rabanBoom, rabanTak, udekki };
+        getaDhom, getaTha, getaThath, dawBoom, dawStick, thamm, rabanBoom, rabanTak, udekki, pluck: pluckStr, pan, doum, tek };
     }
     function useMusic(fn) {
       fn = fn || null;
@@ -546,6 +566,34 @@
         out.connect(sfx); out.connect(revIn || sfx);
         [o, lfo].forEach(x => { x.start(t); x.stop(t + 1.15); });
       },
+      gull() {
+        // a seagull: two quick falling cries
+        if (!can()) return;
+        [0, 0.28].forEach(d => {
+          const t = now() + d, o = ctx.createOscillator(), gn = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.22);
+          gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.05, t + 0.03); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+          o.connect(gn).connect(sfx); o.start(t); o.stop(t + 0.26);
+        });
+      },
+      wave() { if (can()) { const t = now(); hiss(t, 700, 0.25, 0.9); hiss(t + 0.2, 1400, 0.16, 0.8); hiss(t + 0.5, 3000, 0.08, 0.6); } },
+      pluck(i) {
+        // a soft plucked string (ukulele or oud), stepping up a friendly scale
+        if (!can()) return;
+        const f = [392, 440, 494, 587, 659, 784][(i || 0) % 6];
+        pluckStr(now(), f, 0.22); pluckStr(now() + 0.12, f * 1.5, 0.14);
+      },
+      falcon() {
+        // the falcon's high, thin call
+        if (!can()) return;
+        [0, 0.22, 0.44].forEach(d => {
+          const t = now() + d, o = ctx.createOscillator(), gn = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(2300, t); o.frequency.exponentialRampToValueAtTime(1700, t + 0.16);
+          gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.07, t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+          o.connect(gn).connect(sfx); o.start(t); o.stop(t + 0.2);
+        });
+      },
+      crackle() { if (!can()) return; for (let k = 0; k < 9; k++) hiss(now() + Math.random() * 0.8, 2500 + Math.random() * 3000, 0.12 + Math.random() * 0.12, 0.02); },
       chime() {
         // the tree's lights: a twinkling run of little bells
         if (!can()) return;

@@ -72,6 +72,9 @@
     avurudu: `<g transform="translate(74 30)">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-5" rx="3.4" ry="6" fill="#e53935" stroke="${INK}" stroke-width="1" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#f2b705"/></g>`
   };
 
+  DRESS.aussie = DRESS.christmas;   // a Santa hat at the beach too
+  DRESS.desert = `<path d="M24 38 Q22 8 50 8 Q78 8 76 38Z" fill="#c62828" ${S}/><path d="M22 40 Q50 28 78 40 L78 48 Q50 36 22 48Z" fill="#8e1b1b" ${S}/><circle cx="50" cy="6" r="7" fill="#fff" ${S}/>`;   // a warm beanie
+
   const valid = code => typeof code === 'string' && (/^a:[a-z]{2,12}$/.test(code) ? ANIMAL[code.slice(2)] !== undefined : /^k:[0-9]:[0-9]:[0-9]$/.test(code));
 
   function svg(code, theme, px) {

@@ -95,7 +95,7 @@
       middle: `<g transform="translate(150 560) scale(.62)">${actor('snowman', chibi('x_snowman', 1), 'serene')}</g>` +
         pacer(40, 600, 0.55, 12, 120, 'penguin', chibi('s_penguin', 1), 'walking') +
         pacer(800, 600, 0.7, 30, 140, 'santa', turn('x_santa', 'x_santa_laugh', 0.84), 'walking slow'),
-      dress: chibi('x_santa_hat', 1),
+      dad: 'dad_christmas',   // Appachchi in his Santa coat
       guards: pacer(382, 534, 0.8, 9, -26, 'guard', chibi('x_toy_soldier', 0.7)) + pacer(618, 534, 0.8, 9, 26, 'guard', chibi('x_toy_soldier', 0.7)),
       // carol singers: touch one and they sing a note
       band: singers.map((c, i) => actor('caroler', turn('x_carol_' + c, 'x_carol_' + c + '_sing', 0.6), 'serene turner', `data-note="${i}"`)),

@@ -388,11 +388,13 @@
     const span = dir === 'left' ? 1260 : 1120;
     return `<g transform="translate(0 ${y}) scale(${k})"><g class="lane lane-${dir}" style="--lw:${x}px;animation-duration:${Math.round((span + x) / speed)}s">${parts.join('')}</g></g>`;
   }
-  // the box in the middle with Appachchi behind it; `dress` is drawn on top of him (a hat, say)
-  function theBox(dress) {
+  // the box in the middle with Appachchi behind it, always him: `dad` names his costume for the theme
+  // (a character in g.Chibi, e.g. 'dad_christmas'); `dress` is drawn on top of him (a hat, say)
+  function theBox(dress, dad) {
     const box = (g.Folk && Folk.SVG.pettiya()) || '';
+    const who = dad && g.Chibi && g.Chibi[dad] ? dad : 'appachchi';
     return `<g class="sbox" data-act="box"><circle class="boxglow" cx="500" cy="420" r="118" fill="url(#glow)"/>
-      <g transform="translate(512 436) scale(.62)"><g class="dad">${chibi('appachchi', 1)}${dress || ''}</g></g>
+      <g transform="translate(512 436) scale(.62)"><g class="dad">${chibi(who, 1)}${dress || ''}</g></g>
       ${box.replace('<svg class="pettiya"', '<svg class="pettiya" x="400" y="320" width="200" height="175"')}
 </g>`;
   }
@@ -400,7 +402,7 @@
   /* the theme template: every scene has the same places, so a new theme only fills them in.
        sky / ground   [top colour, bottom colour]           back    sky things (stars, sun, hills), our SVG
        skyLane        walkers along the top, right-to-left  left / right  the two big buildings (data-act leftAct / rightAct)
-       middle         pacers and other people               dress   drawn on Appachchi behind the box (a hat…)
+       middle         pacers and other people               dad     Appachchi's costume (a g.Chibi name); dress: drawn on top of him
        guards         the two beside the box                band    up to 6 people in the front row (the right three face left)
        bottomLane     walkers along the bottom, left-to-right  front   drawn over everything (snow…), never catches a tap */
   function layout(o) {
@@ -420,7 +422,7 @@
     if (o.left) s += `<g transform="translate(0 468) scale(.78) translate(0 -468)"><g class="${o.leftCls || 'left'}"${act(o.leftAct)}>${o.left}</g></g>`;
     if (o.right) s += `<g transform="translate(1000 460) scale(.78) translate(-1000 -460)"><g class="${o.rightCls || 'right'}"${act(o.rightAct)}>${o.right}</g></g>`;
     s += o.middle || '';
-    s += theBox(o.dress);
+    s += theBox(o.dress, o.dad);
     s += o.guards || '';
     (o.band || []).forEach((m, i) => { if (m) s += `<g transform="translate(${[80, 220, 360, 650, 790, 925][i]} 782) scale(${i > 2 && o.bandMirror !== false ? -1 : 1} 1)">${m}</g>`; });
     if (o.bottomLane) s += lane(o.bottomLane, 'right', 950, o.bottomK || 0.9, o.bottomSpeed || 34);
