@@ -248,6 +248,9 @@ XMAS = {
     's_carol_blue': lambda: s_caroler('#1f5fae', '#163f75', '#f2b705', '#c62828', '#c62828'),
 }
 
+from costumes import appachchi_in
+XMAS['dad_christmas'] = lambda: appachchi_in('christmas')   # Appachchi in his Santa coat, behind the box
+
 if __name__ == '__main__':
     out = sys.argv[1]
     data = {k: f() for k, f in XMAS.items()}

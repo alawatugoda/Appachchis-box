@@ -146,6 +146,9 @@ AV = {
     's_av_girl': lambda: side_girl(), 's_av_girl2': lambda: side_girl('#00897b', '#ffd54f'),
 }
 
+from costumes import appachchi_in
+AV['dad_avurudu'] = lambda: appachchi_in('avurudu')   # Appachchi all in white, behind the box
+
 if __name__ == '__main__':
     out = sys.argv[1]
     data = {k: f() for k, f in AV.items()}
