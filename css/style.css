@@ -643,3 +643,24 @@ body[data-theme="nineties"] .gate-card .ayu { color: #563fa4; }
   .nineties-detail { left: 6px; right: 6px; bottom: 6px; max-height: 82%; padding: 14px; }
   .nineties-detail-body { grid-template-columns: 1fr; }
 }
+
+/* longer languages: German, Dutch, French run 30–40% longer than English, and Sinhala, Tamil and Hindi letters sit taller.
+   Buttons, chips and headings wrap onto a second line instead of spilling out, and very long words break. */
+.btn, .chip, .linkbtn, .whopick .btn, .nineties-treasure-open, .nineties-put {
+  max-width: 100%; min-width: 0; text-align: center; line-height: 1.25;
+  overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto;
+}
+.btn { border-radius: 30px; }            /* a pill on one line, a rounded box when the words need two */
+.btn.small { line-height: 1.2; border-radius: 23px; }
+.gate-card .btn { border-radius: 36px; }
+.btn > .fico, .btn > .pico, .btn > svg { flex: none; }
+h1, h2, h3, .slot-head, .feedhead, .who-mini, .turn .nm, .turn .sub, .muted, label, .lbl, .status, .nm, .ayu, figcaption {
+  overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; min-width: 0;
+}
+.slot-head, .feedhead { flex-wrap: wrap; gap: 8px; }
+.row > * { min-width: 0; }
+:lang(si), :lang(ta), :lang(hi) { line-height: 1.55; }
+
+/* languages: the 🌐 picker, and the button that shows a ready-made card in the kids' own language */
+.langpick { width: auto; display: inline-block; font-size: 15px; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; margin-top: 8px; }
+.flipbtn { font-size: 14px; min-height: 38px; padding: 6px 14px; }
