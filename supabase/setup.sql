@@ -30,7 +30,7 @@ create index if not exists boxes_created_idx on public.boxes (created_at desc);
 create table if not exists public.replies (
   id         uuid primary key default gen_random_uuid(),
   box_id     uuid not null references public.boxes(id) on delete cascade,
-  slot       int  not null check (slot between 0 and 4),
+  slot       int  not null check (slot between 0 and 7),   -- each child (up to 6), then the team card, then the group video
   kind       text not null check (kind in ('drawing', 'photo', 'voice', 'text', 'quiz', 'done', 'skip', 'video')),
   body       text check (char_length(body) <= 1000),
   file_path  text check (char_length(file_path) <= 300),
@@ -48,6 +48,8 @@ create table if not exists public.family (
   updated_at timestamptz not null default now()
 );
 insert into public.family (id) values (1) on conflict (id) do nothing;
+-- the kids' world (theme) that Appachchi picks; added later, so older projects get it here too
+alter table public.family add column if not exists theme text check (theme ~ '^[a-z0-9-]{1,24}$');
 
 -- ---------- who is who ----------
 create or replace function public.my_role()
@@ -108,7 +110,7 @@ end $$;
 -- finish a box and add its stars (only once per box); returns the new star total
 create or replace function public.finish_box(p_box uuid, p_earned int)
 returns int language plpgsql security definer set search_path = public as $$
-declare n int := least(greatest(coalesce(p_earned, 0), 0), 12);
+declare n int := least(greatest(coalesce(p_earned, 0), 0), 40);   -- up to 6 children, each card with a bonus
         total int;
 begin
   if public.my_role() is null then raise exception 'not a family member'; end if;
@@ -161,3 +163,9 @@ on conflict (user_id) do update set role = excluded.role;
 
 -- You should see 2 rows here: one 'appachchi' and one 'kids'. If not, check the e-mails above.
 select u.email, m.role from public.members m join auth.users u on u.id = m.user_id;
+
+-- ---------------------------------------------------------------
+-- Update for families made before "any number of children" (safe to run again):
+-- lets replies come from up to 6 children, the team card and the group video.
+alter table public.replies drop constraint if exists replies_slot_check;
+alter table public.replies add constraint replies_slot_check check (slot between 0 and 7);
