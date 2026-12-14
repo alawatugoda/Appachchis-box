@@ -664,3 +664,15 @@ h1, h2, h3, .slot-head, .feedhead, .who-mini, .turn .nm, .turn .sub, .muted, lab
 /* languages: the 🌐 picker, and the button that shows a ready-made card in the kids' own language */
 .langpick { width: auto; display: inline-block; font-size: 15px; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; margin-top: 8px; }
 .flipbtn { font-size: 14px; min-height: 38px; padding: 6px 14px; }
+/* Starry magic maze garden: night purple, gold stars */
+body[data-theme="magic"] { --gift: #7e57c2; --gift-dark: #4527a0; background-image: radial-gradient(circle at 20% 10%, rgba(126,87,194,.14), transparent 40%), radial-gradient(circle at 85% 70%, rgba(255,213,79,.14), transparent 45%); }
+body[data-theme="magic"] .band { background: repeating-linear-gradient(90deg, #4a2f8a 0 18px, #ffd54f 18px 24px, #7e57c2 24px 42px, #b9f6ca 42px 48px); }
+body[data-theme="magic"] .letter { background: #faf7ff; border-color: #c5b3ec; }
+body[data-theme="magic"] .panel.newbox { border-top-color: #ffd54f; background: linear-gradient(135deg, #5e35b1, #311b92); }
+body[data-theme="magic"] .gate { background: rgba(29, 20, 66, .62); }
+body[data-theme="magic"] .gate-card { border-top-color: #7e57c2; background: linear-gradient(#fff, #efe7ff); }
+body[data-theme="magic"] .gate-card .ayu { color: #5e35b1; }
+.scene.magic .mg-maze { touch-action: none; cursor: pointer; }
+.scene.magic .mg-owl { cursor: grab; }
+.scene.magic .mg-owl:active { cursor: grabbing; }
+.scene.magic .mg-owl { transition: transform .18s ease-out; }
