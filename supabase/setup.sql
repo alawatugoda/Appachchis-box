@@ -50,6 +50,8 @@ create table if not exists public.family (
 insert into public.family (id) values (1) on conflict (id) do nothing;
 -- the kids' world (theme) that Appachchi picks; added later, so older projects get it here too
 alter table public.family add column if not exists theme text check (theme ~ '^[a-z0-9-]{1,24}$');
+-- the family media key's fingerprint (a hash, never the key): lets a second phone know a key already exists
+alter table public.family add column if not exists key_id text check (key_id ~ '^[0-9a-f]{32}$');
 
 -- ---------- who is who ----------
 create or replace function public.my_role()
