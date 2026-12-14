@@ -160,7 +160,7 @@
       body.append(el('div', { class: 'center' }, el('button', { class: 'linkbtn', onclick: async () => {
         if (!confirmSafe(t('k.logout.ask'))) return;
         await Cloud.logout(); location.reload();
-      } }, t('logout')), Cloud.keyState() === 'ok' ? [' · ', el('button', { class: 'linkbtn', onclick: () => grownUpKey(body) }, '🔑 ' + t('k.key.link'))] : null));
+      } }, t('logout')), [' · ', el('button', { class: 'linkbtn', onclick: () => grownUpKey(body) }, '🔑 ' + t('k.key.link'))]));
     }
   }
 
@@ -176,6 +176,7 @@
       el('p', {}, t('k.key.sum', { a, b })),
       el('div', { class: 'row' }, inp, el('button', { class: 'btn small', onclick: () => {
         if (+inp.value !== a + b) { toast(t('k.key.wrong')); return; }
+        if (Cloud.keyState() !== 'ok') { box.replaceChildren(...pasteKey(box)); return; }
         box.replaceChildren(
           el('h2', {}, '🔑 ' + t('k.key.title')),
           el('p', {}, t('k.key.help')),
@@ -187,6 +188,16 @@
       } }, t('k.key.ok'))));
     body.append(box);
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  /* This tablet has no family key yet. On an iPad the Home Screen app keeps its own storage, apart from
+     Safari, so a scanned QR code lands in Safari and not here: paste the link from Appachchi's "Copy link". */
+  function pasteKey(box) {
+    const inp = el('input', { type: 'text', autocomplete: 'off', placeholder: t('l.join.ph'), 'aria-label': t('a.key.paste') });
+    return [el('h2', {}, '🔑 ' + t('k.key.title')), el('p', {}, t('k.key.paste.help')), inp,
+      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: async () => {
+        if (await Cloud.useFamilyKey(inp.value)) { toast(t('a.key.got')); setTimeout(() => location.reload(), 700); }
+        else toast(t('a.key.bad'));
+      } }, t('a.key.paste')), el('button', { class: 'btn ghost small', onclick: () => box.remove() }, t('k.key.close')))];
   }
   function confirmSafe(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
 
