@@ -390,13 +390,15 @@
     return img;
   }
 
+  // which boxes Appachchi opened or folded, kept while the page is open (the feed redraws when replies arrive)
+  const openBoxes = new Set(), closedBoxes = new Set();
   function renderFeed(boxes, reps, urls, sizes) {
     sizes = sizes || {};
-    const items = boxes.map(b => {
+    const items = boxes.map((b, bi) => {
       const mine = reps.filter(r => r.box_id === b.row);
       const status = b.finishedAt ? el('span', { class: 'status done' }, '✅ ' + t('a.st.done', { n: b.earned }) + ' ', Folk.lampIcon())
         : b.openedAt ? el('span', { class: 'status open' }, '📖 ' + t('a.st.opened')) : el('span', { class: 'status' }, Folk.icon('pettiya'), ' ' + t('a.st.notyet'));
-      const rows = mine.map(r => {
+      const makeRows = () => mine.map(r => {
         const url = r.file_path && urls[r.file_path];
         let main;
         if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = Cloud.locked(r.file_path) ? lockedImg(r, url) : el('img', { src: url, alt: r.kind, loading: 'lazy' });
@@ -415,11 +417,30 @@
           } }, em)));
         return el('div', { class: 'feedrow' }, el('div', { class: 'who-mini' }, SLOT_NAME(b, r.slot)), el('div', {}, main, reacts));
       });
-      return el('div', { class: 'feedbox' },
-        el('div', { class: 'feedhead' }, el('strong', {}, Folk.icon('pettiya'), ' ' + PP.prettyDate(b.d)), status),
-        el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, (b.m || '').slice(0, 90) + ((b.m || '').length > 90 ? '…' : '')),
-        rows.length ? rows : el('p', { class: 'muted', style: 'margin:8px 0 0' }, b.openedAt ? t('a.nothingyet') : t('a.waiting')),
-        el('div', { class: 'row', style: 'margin-top:10px' },
+      /* Older boxes fold away so the page doesn't pile up: the newest is open, the rest show one line.
+         A folded box draws its photos only when opened, so it costs no data until then. */
+      const count = k => mine.filter(r => (Array.isArray(k) ? k : [k]).includes(r.kind)).length;
+      const tally = [['🖼️', count(['photo', 'drawing'])], ['🎤', count('voice')], ['🎥', count('video')], ['💬', count('text')]]
+        .filter(x => x[1]).map(x => x[0] + ' ' + x[1]).join('  ');
+      const isOpen = openBoxes.has(b.row) || (bi === 0 && !closedBoxes.has(b.row));
+      const body = el('div', { class: 'feedbody' });
+      const fillBody = () => {
+        if (body.childElementCount) return;
+        const rows = makeRows();
+        body.append(rows.length ? el('div', {}, ...rows) : el('p', { class: 'muted', style: 'margin:8px 0 0' }, b.openedAt ? t('a.nothingyet') : t('a.waiting')), actions);
+      };
+      const box = el('details', { class: 'feedbox', open: isOpen },
+        el('summary', {},
+          el('div', { class: 'feedhead' }, el('strong', {}, el('span', { class: 'chev', 'aria-hidden': 'true' }, '▸'), ' ', Folk.icon('pettiya'), ' ' + PP.prettyDate(b.d)), status),
+          el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, (b.m || '').slice(0, 90) + ((b.m || '').length > 90 ? '…' : '')),
+          tally ? el('p', { class: 'tally' }, tally) : null),
+        body);
+      // remember only what Appachchi taps (a box drawn open must not stay open once a newer one arrives)
+      box.firstChild.addEventListener('click', () => {
+        if (!box.open) { openBoxes.add(b.row); closedBoxes.delete(b.row); fillBody(); }
+        else { openBoxes.delete(b.row); closedBoxes.add(b.row); }
+      });
+      const actions = el('div', { class: 'row', style: 'margin-top:10px' },
           el('button', { class: 'btn ghost small', onclick: async () => {
             try { const copy = Object.assign({}, b); ['row', 'openedAt', 'finishedAt', 'earned', 'createdAt'].forEach(k => delete copy[k]); copy.id = PP.uid(); copy.d = PP.today(); await Cloud.sendBox(copy); toast(t('a.sentagain')); loadFeed(); }
             catch (e) { toast(e.message); }
@@ -427,7 +448,9 @@
           el('button', { class: 'btn ghost small', onclick: async () => {
             if (!confirm(t('a.delete.ask'))) return;
             try { await Cloud.deleteBox(b.row); toast(t('a.deleted')); loadFeed(); } catch (e) { toast(e.message); }
-          } }, t('a.delete'))));
+          } }, t('a.delete')));
+      if (isOpen) fillBody();
+      return box;
     });
     fill(feedPanel, el('div', { class: 'feedhead' }, el('h2', { style: 'margin:0' }, Folk.icon('postbox'), ' ' + t('a.feed.title')),
       el('button', { class: 'btn ghost small', onclick: loadFeed }, '🔄')),
