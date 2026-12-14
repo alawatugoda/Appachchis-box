@@ -85,6 +85,18 @@ def appachchi_in(theme):
         y = -182
         s += f'<path d="M-44 {y-14} Q-46 {y-66} 0 {y-66} Q46 {y-66} 44 {y-14}Z" fill="#c62828" {S}/><path d="M-46 {y-22} Q0 {y-36} 46 {y-22} L46 {y-8} Q0 {y-22} -46 {y-8}Z" fill="#8e1b1b" {S2}/>'
         s += f'<circle cx="0" cy="{y-70}" r="12" fill="#fff" {S2}/>'
+    elif theme == 'magic':   # a long starry wizard robe, a pointed hat and a star wand
+        s += f'<path d="M-36 -146 Q0 -156 36 -146 L50 -6 L-50 -6Z" fill="#3949ab" {S}/>'
+        s += ''.join(f'<path d="M{x} {y} l2.5 6 l6.5 .5 l-5 4 l1.6 6.4 l-5.6 -3.4 l-5.6 3.4 l1.6 -6.4 l-5 -4 l6.5 -.5Z" fill="#ffd54f"/>' for x, y in ((-20, -120), (14, -96), (-6, -70), (24, -50), (-30, -40), (4, -30)))
+        s += f'<path d="M-50 -18 L50 -18" stroke="#ffd54f" stroke-width="4"/><path d="M-14 -148 L0 -134 L14 -148" stroke="#ffd54f" stroke-width="3" fill="none"/>'
+        wand = f'<path d="M66 -190 L84 -236" stroke="{INK}" stroke-width="5" stroke-linecap="round"/><path d="M84 -250 l4 9 l10 1 l-8 6 l3 10 l-9 -5 l-9 5 l3 -10 l-8 -6 l10 -1Z" fill="#ffd54f" {S2}/>'
+        s += _wave('#3949ab') + wand + _other_arm('#3949ab')
+        s += _head()
+        y = -182
+        s += f'<path d="M-50 {y-20} Q0 {y-34} 50 {y-20} L52 {y-12} Q0 {y-26} -52 {y-12}Z" fill="#283593" {S}/>'
+        s += f'<path d="M-40 {y-24} Q-10 {y-60} 0 {y-130} Q14 {y-70} 40 {y-24}Z" fill="#3949ab" {S}/>'
+        s += f'<path d="M-2 {y-128} Q20 {y-140} 26 {y-120}" stroke="#3949ab" stroke-width="10" fill="none" stroke-linecap="round"/>'
+        s += ''.join(f'<circle cx="{x}" cy="{y + dy}" r="3.5" fill="#ffd54f"/>' for x, dy in ((-14, -50), (10, -70), (-4, -92), (16, -40)))
     return s
 
 
