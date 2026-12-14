@@ -50,6 +50,7 @@
   const libLoaded = !!(g.supabase && typeof g.supabase.createClient === 'function');
   const enabled = configured && libLoaded;
   const BUCKET = 'pettiya';
+  const URLS_KEY = 'pp.fileurls';
   const ref = configured ? (cfg.supabaseUrl.match(/^https:\/\/([a-z0-9-]+)\./) || [])[1] || '' : '';
   let sb = null;
   if (enabled) {
@@ -116,7 +117,12 @@
 
     async session() { return must(await sb.auth.getSession()).session; },
     async login(email, password) { must(await sb.auth.signInWithPassword({ email: email.trim(), password })); },
-    async logout() { await sb.auth.signOut(); },
+    async logout() {
+      await sb.auth.signOut();
+      // a shared phone shouldn't keep the kids' photos after logging out
+      try { localStorage.removeItem(URLS_KEY); } catch (e) { /* fine */ }
+      try { if (window.caches) await caches.delete('pp-media'); } catch (e) { /* fine */ }
+    },
     async role() { return must(await sb.rpc('my_role')); },
 
     async family() { return must(await sb.from('family').select('*').eq('id', 1).single()); },
@@ -157,12 +163,36 @@
       return must(await sb.from('replies').select('*').in('box_id', rows).order('created_at', { ascending: true }));
     },
     async react(id, emoji) { must(await sb.from('replies').update({ reaction: emoji }).eq('id', id)); },
+    /* Signed links to the kids' photos, voice and video. A link stays good for 6 hours, so we keep it and use
+       the same one again: the same link means the phone (and sw.js) can show the photo from what it already
+       downloaded, instead of fetching it again every time the feed refreshes. Saves Appachchi's data. */
     async fileUrls(paths) {
       paths = [...new Set(paths.filter(Boolean))];
       if (!paths.length) return {};
-      const data = must(await sb.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6));
-      const out = {};
-      data.forEach(d => { if (d.signedUrl) out[d.path] = d.signedUrl; });
+      const LIFE = 60 * 60 * 6, now = Date.now();
+      let kept = {};
+      try { kept = JSON.parse(localStorage.getItem(URLS_KEY) || '{}'); } catch (e) { kept = {}; }
+      const out = {}, need = [];
+      paths.forEach(p => { const k = kept[p]; if (k && k[1] - now > 30 * 60 * 1000) out[p] = k[0]; else need.push(p); });
+      if (need.length) {
+        const data = must(await sb.storage.from(BUCKET).createSignedUrls(need, LIFE));
+        data.forEach(d => { if (d.signedUrl) { out[d.path] = d.signedUrl; kept[d.path] = [d.signedUrl, now + LIFE * 1000]; } });
+      }
+      // forget links that ran out, so the list doesn't grow forever
+      Object.keys(kept).forEach(p => { if (kept[p][1] < now) delete kept[p]; });
+      try { localStorage.setItem(URLS_KEY, JSON.stringify(kept)); } catch (e) { /* storage full or off: fine */ }
+      return out;
+    },
+
+    /* how big each file is (bytes), so Appachchi sees "4 MB" before he plays a video */
+    async fileSizes(paths) {
+      const out = {}, folders = [...new Set(paths.filter(Boolean).map(p => p.split('/')[0]))];
+      await Promise.all(folders.map(async f => {
+        try {
+          const { data } = await sb.storage.from(BUCKET).list(f, { limit: 200 });
+          (data || []).forEach(it => { if (it.metadata && it.metadata.size) out[f + '/' + it.name] = it.metadata.size; });
+        } catch (e) { /* no size: the button just doesn't show it */ }
+      }));
       return out;
     },
 

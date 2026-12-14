@@ -331,9 +331,11 @@
       const [fam, boxes] = await Promise.all([Cloud.family(), Cloud.recentBoxes(8)]);
       const reps = await Cloud.replies(boxes.map(b => b.row));
       const urls = await Cloud.fileUrls(reps.map(r => r.file_path));
+      const vids = reps.filter(r => r.kind === 'video' && r.file_path).map(r => r.file_path);
+      const sizes = vids.length ? await Cloud.fileSizes(vids) : {};
       renderStars(fam);
       liveTheme = fam.theme || null; if (themePanel.paint) themePanel.paint(); paintTheme();
-      renderFeed(boxes, reps, urls);
+      renderFeed(boxes, reps, urls, sizes);
     } catch (e) {
       fill(feedPanel, el('h2', {}, Folk.icon('postbox'), ' ' + t('a.feed.title')), el('p', { class: 'muted' }, t('a.loadfail') + ' ' + (e.message || '')));
     }
@@ -356,7 +358,20 @@
     );
   }
 
-  function renderFeed(boxes, reps, urls) {
+  /* A video downloads only when Appachchi taps it, and the button says how big it is first,
+     so a video can't quietly use up the phone's data package. */
+  const mb = bytes => bytes >= 1048576 ? (bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  function videoButton(url, bytes) {
+    const btn = el('button', { class: 'btn ghost videobtn' }, '▶️ ' + t('a.video.play') + (bytes ? ' (' + mb(bytes) + ')' : ''));
+    btn.onclick = () => {
+      const v = el('video', { controls: true, playsinline: true, autoplay: true, src: url, preload: 'auto' });
+      btn.replaceWith(v);
+    };
+    return el('div', {}, btn, bytes > 15 * 1048576 ? el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:14px' }, t('a.video.big')) : null);
+  }
+
+  function renderFeed(boxes, reps, urls, sizes) {
+    sizes = sizes || {};
     const items = boxes.map(b => {
       const mine = reps.filter(r => r.box_id === b.row);
       const status = b.finishedAt ? el('span', { class: 'status done' }, '✅ ' + t('a.st.done', { n: b.earned }) + ' ', Folk.lampIcon())
@@ -366,7 +381,7 @@
         let main;
         if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = el('img', { src: url, alt: r.kind, loading: 'lazy' });
         else if (r.kind === 'voice' && url) main = el('audio', { controls: true, src: url, preload: 'none' });
-        else if (r.kind === 'video' && url) main = el('video', { controls: true, playsinline: true, src: url, preload: 'metadata' });
+        else if (r.kind === 'video' && url) main = videoButton(url, sizes[r.file_path]);
         else if (r.kind === 'text') main = el('div', { style: 'font-weight:700' }, '“' + (r.body || '') + '”');
         else if (r.kind === 'quiz') main = el('div', {}, '✅ ' + t('a.r.right', { a: r.body || '' }));
         else if (r.kind === 'done') main = el('div', {}, '✅ ' + t('k.r.done'));

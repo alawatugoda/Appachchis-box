@@ -410,7 +410,8 @@
 
     return {
       node: el('div', {}, canvas, pal),
-      get: () => new Promise(res => canvas.toBlob(b => res({ kind: 'drawing', blob: b, ext: 'png' }), 'image/png'))
+      // JPEG keeps a drawing at roughly a third of the PNG size; the page is white, so nothing is lost
+      get: () => new Promise(res => canvas.toBlob(b => res(b ? { kind: 'drawing', blob: b, ext: 'jpg' } : null), 'image/jpeg', 0.85)).then(r => r || new Promise(res => canvas.toBlob(b => res({ kind: 'drawing', blob: b, ext: 'png' }), 'image/png')))
     };
   }
 
@@ -532,6 +533,59 @@
     return dflt;
   }
 
+  /* ---------------- a little video recorder ----------------
+     Records at most 30 seconds at tablet-call quality (about 640x480, 0.7 Mbit/s), so one video is
+     roughly 2-3 MB instead of the 20-100 MB a camera app makes. That is what Appachchi's phone downloads.
+     Resolves with the video, null if the kids cancel, or 'fallback' when this tablet can't record here. */
+  const VIDEO_SECS = 30;
+  function recordVideo() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return Promise.resolve('fallback');
+    return new Promise(async resolve => {
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
+          audio: { echoCancellation: true, noiseSuppression: true }
+        });
+      } catch (e) { toast(t('k.rec.allow')); resolve('fallback'); return; }
+      const type = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+      let rec, chunks = [], tick = null, t0 = 0, closed = false;
+      const live = el('video', { class: 'vrec-live', autoplay: true, muted: true, playsinline: true });
+      live.muted = true; live.srcObject = stream;
+      const timer = el('div', { class: 'vrec-time' }, t('k.vr.ready', { s: VIDEO_SECS }));
+      const bar = el('div', { class: 'vrec-bar' }, el('i'));
+      const go = el('button', { class: 'rec', 'aria-label': t('k.vr.start') }, '⏺️');
+      const cancel = el('button', { class: 'btn ghost small' }, t('k.vr.cancel'));
+      const ov = el('div', { class: 'vrec', role: 'dialog', 'aria-label': t('k.vr.title') },
+        el('div', { class: 'vrec-card' }, live, bar, timer, el('div', { class: 'row center' }, go), el('div', { class: 'center' }, cancel)));
+      document.body.append(ov);
+      const close = blob => {
+        if (closed) return; closed = true;
+        clearInterval(tick);
+        stream.getTracks().forEach(tr => tr.stop());
+        ov.remove(); S.duck(false);
+        resolve(blob);
+      };
+      cancel.onclick = () => { if (rec && rec.state === 'recording') { rec.onstop = null; rec.stop(); } close(null); };
+      go.onclick = () => {
+        if (rec && rec.state === 'recording') { rec.stop(); return; }
+        try { rec = new MediaRecorder(stream, Object.assign(type ? { mimeType: type } : {}, { videoBitsPerSecond: 700000, audioBitsPerSecond: 64000 })); }
+        catch (e) { rec = new MediaRecorder(stream); }
+        rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = () => close(chunks.length ? new Blob(chunks, { type: (rec.mimeType || type || 'video/webm').split(';')[0] }) : null);
+        rec.start(1000); S.duck(true);
+        go.textContent = '⏹️'; go.classList.add('on'); go.setAttribute('aria-label', t('k.vr.stop'));
+        t0 = Date.now();
+        tick = setInterval(() => {
+          const sec = Math.min(VIDEO_SECS, (Date.now() - t0) / 1000);
+          timer.textContent = '🔴 ' + t('k.vr.left', { s: Math.ceil(VIDEO_SECS - sec) });
+          bar.firstChild.style.width = (sec / VIDEO_SECS * 100) + '%';
+          if (sec >= VIDEO_SECS && rec.state === 'recording') rec.stop();
+        }, 200);
+      };
+    });
+  }
+
   /* ---------------- end ---------------- */
   async function finishBox() {
     if (CLOUD && box.row) {
@@ -561,18 +615,23 @@
     const vStatus = el('p', { class: 'center muted', style: 'margin:0' });
     vPrev.addEventListener('play', () => S.duck(true));
     vPrev.addEventListener('pause', () => S.duck(false));
-    vInput.addEventListener('change', async () => {
-      if (!(vInput.files && vInput.files[0])) return;
-      groupVideo = vInput.files[0];
+    async function gotVideo(blob) {
+      groupVideo = blob;
       vPrev.src = URL.createObjectURL(groupVideo); vPrev.hidden = false;
       vBtn.textContent = t('k.v.again');
       if (useCloud) {
+        if (blob.size > 45 * 1048576) { vStatus.textContent = t('k.v.long'); return; }
         vStatus.textContent = t('k.v.sending');
-        try { await Cloud.saveReply(box.row, N() + 1, { kind: 'video', blob: groupVideo, ext: 'mp4' }); vStatus.textContent = t('k.v.got'); S.star(); }
+        try { await Cloud.saveReply(box.row, N() + 1, { kind: 'video', blob: groupVideo, ext: extFromType(blob.type, 'mp4') }); vStatus.textContent = t('k.v.got'); S.star(); }
         catch (e) { vStatus.textContent = /size|large|exceed/i.test(e.message || '') ? t('k.v.long') : t('k.v.fail'); }
       }
-    });
-    const vBtn = el('button', { class: 'btn ghost', onclick: () => { S.duckWhileAway(); vInput.click(); } }, N() === 1 ? t('k.v.one') : t('k.v.all', { who: everyone(N()) }));
+    }
+    vInput.addEventListener('change', () => { if (vInput.files && vInput.files[0]) gotVideo(vInput.files[0]); });
+    const vBtn = el('button', { class: 'btn ghost', onclick: async () => {
+      // our own small recorder keeps the video short and light for Appachchi's phone; the camera app is the fallback
+      const r = await recordVideo();
+      if (r === 'fallback') { S.duckWhileAway(); vInput.click(); } else if (r) gotVideo(r);
+    } }, N() === 1 ? t('k.v.one') : t('k.v.all', { who: everyone(N()) }));
     const files = el('div', { class: 'filelist' });
 
     let rewardLine = null, lampRow = null;
