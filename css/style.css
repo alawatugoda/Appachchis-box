@@ -686,3 +686,7 @@ body[data-theme="magic"] .gate-card .ayu { color: #5e35b1; }
 .vrec .rec { width: 110px; height: 110px; font-size: 46px; }
 /* Appachchi's tap-to-play video button */
 .videobtn { width: 100%; justify-content: center; }
+/* locked media placeholders and the family key panel */
+.lockedimg { min-height: 160px; width: 100%; border-radius: 12px; background: repeating-linear-gradient(45deg, #f3ead8 0 12px, #efe3cc 12px 24px); }
+.note.warn { background: #fff4e0; border-left: 4px solid #f0a020; padding: 8px 12px; border-radius: 8px; }
+.warnpanel { border: 2px solid #f0a020; }
