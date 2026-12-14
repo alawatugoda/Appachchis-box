@@ -177,6 +177,7 @@ window.PP_LANG.en = {
   "k.key.help": "Appachchi got a new phone? Scan this with the new phone. It gives it the family key, so it can open the kids' photos again. Don't share this code with anyone else.",
   "k.key.link": "For grown-ups",
   "k.key.ok": "OK",
+  "k.key.paste.help": "This tablet doesn't have the family key yet, so photos go without the lock. On Appachchi's phone, under \"Set up the kids' tablet\", tap \"Copy link\", send it to this tablet and paste it here.",
   "k.key.sum": "For grown-ups only: what is {a} + {b}?",
   "k.key.title": "Family key, for grown-ups",
   "k.key.wrong": "Not quite. Ask a grown-up! 🙂",

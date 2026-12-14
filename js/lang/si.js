@@ -177,6 +177,7 @@ window.PP_LANG.si = {
   "k.key.help": "Appachchi ට අලුත් phone එකක්ද? මේක අලුත් phone එකෙන් scan කරන්න. එතකොට ඒකට family key එක ලැබිලා ළමයින්ගේ photos ආයෙත් අරින්න පුළුවන් වෙනවා. මේ code එක වෙන කාටවත් දෙන්න එපා.",
   "k.key.link": "ලොකු අයට",
   "k.key.ok": "හරි",
+  "k.key.paste.help": "මේ tablet එකේ තාම family key එක නෑ, ඒ නිසා photos lock නැතුව යනවා. Appachchi ගේ phone එකේ \"ළමයින්ගේ tablet එක set up කරන්න\" යටතේ \"Copy link\" ඔබලා, ඒ link එක මේ tablet එකට යවලා මෙතන paste කරන්න.",
   "k.key.sum": "ලොකු අයට විතරයි: {a} + {b} කීයද?",
   "k.key.title": "Family key එක, ලොකු අයට",
   "k.key.wrong": "හරි නෑ. ලොකු කෙනෙක්ගෙන් අහන්න! 🙂",
