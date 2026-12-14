@@ -336,9 +336,11 @@
   function replyView(r, urls) {
     const url = r.file_path && urls[r.file_path];
     let main;
-    if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = el('img', { class: 'preview-img', src: url, alt: r.kind });
-    else if (r.kind === 'voice' && url) main = el('audio', { controls: true, src: url });
-    else if (r.kind === 'video' && url) main = el('video', { controls: true, playsinline: true, src: url });
+    if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = el('img', { class: 'preview-img', alt: r.kind });
+    else if (r.kind === 'voice' && url) main = el('audio', { controls: true });
+    else if (r.kind === 'video' && url) main = el('video', { controls: true, playsinline: true });
+    // locked media is unlocked here on the tablet with the family key; older files just use their link
+    if (url && /^(drawing|photo|voice|video)$/.test(r.kind)) Cloud.media(r.file_path, url, r.kind).then(src => { main.src = src; }).catch(() => main.replaceWith(el('p', { class: 'muted' }, '🔒 ' + t('k.locked'))));
     else if (r.kind === 'text') main = el('div', { class: 'said' }, '“' + (r.body || '') + '”');
     else if (r.kind === 'quiz') main = el('div', { class: 'said' }, '✅ ' + (r.body || ''));
     else if (r.kind === 'done') main = el('div', { class: 'said' }, '✅ ' + t('k.r.done'));

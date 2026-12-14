@@ -331,11 +331,15 @@
       const [fam, boxes] = await Promise.all([Cloud.family(), Cloud.recentBoxes(8)]);
       const reps = await Cloud.replies(boxes.map(b => b.row));
       const urls = await Cloud.fileUrls(reps.map(r => r.file_path));
-      const vids = reps.filter(r => r.kind === 'video' && r.file_path).map(r => r.file_path);
+      const vids = reps.filter(r => (r.kind === 'video' || (r.kind === 'voice' && Cloud.locked(r.file_path))) && r.file_path).map(r => r.file_path);
       const sizes = vids.length ? await Cloud.fileSizes(vids) : {};
       renderStars(fam);
       liveTheme = fam.theme || null; if (themePanel.paint) themePanel.paint(); paintTheme();
       renderFeed(boxes, reps, urls, sizes);
+      // the tablet is still sending unlocked media after this phone got the key: it needs the new QR code
+      const since = Cloud.keySince();
+      const plainAfter = Cloud.keyState() === 'ok' && reps.some(r => r.file_path && !Cloud.locked(r.file_path) && Date.parse(r.created_at) > since + 60000);
+      if (plainAfter) feedPanel.insertBefore(el('p', { class: 'note warn' }, '🔓 ' + t('a.lock.tablet')), feedPanel.children[1] || null);
     } catch (e) {
       fill(feedPanel, el('h2', {}, Folk.icon('postbox'), ' ' + t('a.feed.title')), el('p', { class: 'muted' }, t('a.loadfail') + ' ' + (e.message || '')));
     }
@@ -361,13 +365,29 @@
   /* A video downloads only when Appachchi taps it, and the button says how big it is first,
      so a video can't quietly use up the phone's data package. */
   const mb = bytes => bytes >= 1048576 ? (bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
-  function videoButton(url, bytes) {
-    const btn = el('button', { class: 'btn ghost videobtn' }, '▶️ ' + t('a.video.play') + (bytes ? ' (' + mb(bytes) + ')' : ''));
-    btn.onclick = () => {
-      const v = el('video', { controls: true, playsinline: true, autoplay: true, src: url, preload: 'auto' });
-      btn.replaceWith(v);
+  const lockMsg = e => el('p', { class: 'muted' }, '🔒 ' + t(/nokey|badkey/.test(e && e.message) ? 'a.lock.nokey' : 'a.lock.fail'));
+  // a video (or a locked voice note) downloads only when tapped
+  function playButton(r, url, bytes) {
+    const video = r.kind === 'video';
+    const btn = el('button', { class: 'btn ghost videobtn' }, '▶️ ' + t(video ? 'a.video.play' : 'a.voice.play') + (bytes ? ' (' + mb(bytes) + ')' : ''));
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try {
+        const src = await Cloud.media(r.file_path, url, r.kind);
+        btn.replaceWith(video ? el('video', { controls: true, playsinline: true, autoplay: true, src, preload: 'auto' }) : el('audio', { controls: true, autoplay: true, src }));
+      } catch (e) { btn.replaceWith(lockMsg(e)); }
     };
-    return el('div', {}, btn, bytes > 15 * 1048576 ? el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:14px' }, t('a.video.big')) : null);
+    return el('div', {}, btn, video && bytes > 15 * 1048576 ? el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:14px' }, t('a.video.big')) : null);
+  }
+  // a locked photo or drawing: unlocked on this phone when it scrolls into view
+  function lockedImg(r, url) {
+    const img = el('img', { alt: r.kind, class: 'lockedimg' });
+    const go = () => Cloud.media(r.file_path, url, r.kind).then(src => { img.src = src; img.classList.remove('lockedimg'); }).catch(e => img.replaceWith(lockMsg(e)));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '300px' });
+      io.observe(img);
+    } else go();
+    return img;
   }
 
   function renderFeed(boxes, reps, urls, sizes) {
@@ -379,9 +399,9 @@
       const rows = mine.map(r => {
         const url = r.file_path && urls[r.file_path];
         let main;
-        if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = el('img', { src: url, alt: r.kind, loading: 'lazy' });
-        else if (r.kind === 'voice' && url) main = el('audio', { controls: true, src: url, preload: 'none' });
-        else if (r.kind === 'video' && url) main = videoButton(url, sizes[r.file_path]);
+        if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = Cloud.locked(r.file_path) ? lockedImg(r, url) : el('img', { src: url, alt: r.kind, loading: 'lazy' });
+        else if (r.kind === 'voice' && url) main = Cloud.locked(r.file_path) ? playButton(r, url, sizes[r.file_path]) : el('audio', { controls: true, src: url, preload: 'none' });
+        else if (r.kind === 'video' && url) main = playButton(r, url, sizes[r.file_path]);
         else if (r.kind === 'text') main = el('div', { style: 'font-weight:700' }, '“' + (r.body || '') + '”');
         else if (r.kind === 'quiz') main = el('div', {}, '✅ ' + t('a.r.right', { a: r.body || '' }));
         else if (r.kind === 'done') main = el('div', {}, '✅ ' + t('k.r.done'));
@@ -423,7 +443,7 @@
     const sub = document.querySelector('.hero p');
     // switch the key too, or the language system puts the old link-mode line back when it fills in the page
     if (sub) { sub.dataset.i18n = 'a.hero.cloud'; sub.textContent = t('a.hero.cloud'); }
-    Cloud.ensureLogin(app, { role: 'appachchi' }).then(() => {
+    Cloud.ensureLogin(app, { role: 'appachchi' }).then(() => Cloud.ensureMediaKey()).then(keyState => {
       // set up (or set up again) the kids' tablet: a QR code that joins it to this family space
       const tabletPanel = el('details', { class: 'panel' }, el('summary', { style: 'font-weight:700;cursor:pointer' }, t('a.tablet.title')),
         el('p', { class: 'muted' }, t('a.tablet.help')),
@@ -432,7 +452,26 @@
           const link = Cloud.joinLink('index.html');
           try { await navigator.clipboard.writeText(link); toast(t('a.linkcopied')); } catch (e) { toast(link); }
         } }, t('a.copylink'))));
-      app.append(starsPanel, themePanel(), feedPanel, kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), sendPanel(), tabletPanel,
+      // the family key: lives only on this phone and the tablet; this is how it moves to a new phone
+      const keyPanel = el('details', { class: 'panel' + (keyState === 'ok' ? '' : ' warnpanel'), open: keyState !== 'ok' },
+        el('summary', { style: 'font-weight:700;cursor:pointer' }, '🔑 ' + t('a.key.title')),
+        keyState === 'ok' ? [
+          el('p', { class: 'muted' }, t('a.key.help')),
+          el('p', { class: 'muted' }, t('a.key.newphone')),
+          el('div', { class: 'center' }, PP.qr(Cloud.joinLink('appachchi.html'), 180)),
+          el('div', { class: 'row center' }, el('button', { class: 'btn ghost small', onclick: async () => {
+            const link = Cloud.joinLink('appachchi.html');
+            try { await navigator.clipboard.writeText(link); toast(t('a.linkcopied')); } catch (e) { toast(link); }
+          } }, t('a.copylink'))),
+          el('p', { class: 'note warn' }, '⚠️ ' + t('a.key.warn'))
+        ] : (() => {
+          const inp = el('input', { type: 'text', placeholder: t('l.join.ph'), autocomplete: 'off', 'aria-label': t('a.key.paste') });
+          return [el('p', {}, t('a.key.missing')), inp, el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => {
+            if (Cloud.joinText(inp.value) && Cloud.keyState() === 'ok') { toast(t('a.key.got')); setTimeout(() => location.reload(), 600); }
+            else toast(t('l.join.bad'));
+          } }, t('a.key.paste')))];
+        })());
+      app.append(starsPanel, themePanel(), feedPanel, kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), sendPanel(), tabletPanel, keyPanel,
         el('div', { class: 'center' }, el('button', { class: 'linkbtn', onclick: async () => { await Cloud.logout(); location.reload(); } }, t('logout')),
           ' · ', el('a', { class: 'linkbtn', href: 'setup.html' }, t('a.space')), ' · ', I18N.picker()));
       feedPanel.append(el('p', {}, t('loading')));

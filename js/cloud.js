@@ -17,6 +17,17 @@
   }
   const b64 = { enc: o => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
     dec: s => JSON.parse(atob(s.replace(/-/g, '+').replace(/_/g, '/'))) };
+  /* The family media key. Photos, drawings, voice and video are locked with it on the device before upload,
+     so Supabase (or anyone who gets a storage link) only ever holds unreadable bytes. The key lives only on the
+     family's own devices: it is made on Appachchi's phone and travels to the tablet inside the join link's
+     #part, which browsers never send to a server. It is never uploaded. Losing every device that has it means
+     the locked media can't be opened again (the family chose this, for the strongest privacy). */
+  const MK_KEY = 'pp.mediakey', MK_AT = 'pp.mediakey.at';
+  const mkOk = m => typeof m === 'string' && /^[A-Za-z0-9_-]{43}$/.test(m);
+  function saveMediaKey(m) {
+    if (!mkOk(m) || localStorage.getItem(MK_KEY) === m) return;
+    localStorage.setItem(MK_KEY, m); localStorage.setItem(MK_AT, String(Date.now()));
+  }
   function readSpace() {
     try { const s = JSON.parse(localStorage.getItem(SPACE_KEY) || 'null'); return s && URL_OK(s.u) && keyOk(s.k) ? s : null; } catch (e) { return null; }
   }
@@ -28,6 +39,7 @@
       if (s && URL_OK(s.u) && keyOk(s.k)) {
         const old = readSpace();
         if (!old || old.u !== s.u) localStorage.setItem(SPACE_KEY, JSON.stringify({ u: s.u.replace(/\/$/, ''), k: s.k }));
+        if (s.m) saveMediaKey(s.m);
         g.PP_JOINED = true;
       }
       history.replaceState(null, '', location.pathname + location.search);
@@ -41,6 +53,7 @@
       const s = b64.dec(m[1]);
       if (!(s && URL_OK(s.u) && keyOk(s.k))) return false;
       localStorage.setItem(SPACE_KEY, JSON.stringify({ u: s.u.replace(/\/$/, ''), k: s.k }));
+      if (s.m) saveMediaKey(s.m);
       return true;
     } catch (e) { return false; }
   }
@@ -73,6 +86,30 @@
   }
 
   /* photos from phones are big: shrink to ~1600px JPEG before upload */
+  const MAGIC = 'PPE1';   // file = "PPE1" + 12-byte IV + AES-256-GCM ciphertext (with its tag)
+  const shown = new Map();   // path → blob: link already unlocked in this page
+  let keyMemo = null;
+  function mediaKey() {
+    const m = localStorage.getItem(MK_KEY);
+    if (!mkOk(m) || !(g.crypto && crypto.subtle)) return Promise.resolve(null);
+    if (!keyMemo || keyMemo.m !== m) {
+      const raw = Uint8Array.from(atob(m.replace(/-/g, '+').replace(/_/g, '/') + '='), c => c.charCodeAt(0));
+      keyMemo = { m, p: crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']).catch(() => null) };
+    }
+    return keyMemo.p;
+  }
+  async function lock(blob, key) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await blob.arrayBuffer());
+    return new Blob([new TextEncoder().encode(MAGIC), iv, ct], { type: blob.type });
+  }
+  function typeOf(path, kind) {
+    const ext = path.replace(/\.e1$/, '').split('.').pop().toLowerCase();
+    const av = kind === 'voice' ? 'audio' : 'video';
+    return { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', m4a: 'audio/mp4',
+      mp4: av + '/mp4', webm: av + '/webm', mov: 'video/quicktime', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav' }[ext] || 'application/octet-stream';
+  }
+
   async function shrink(blob) {
     if (!blob || !/^image\/(jpeg|png|webp|heic|heif)/.test(blob.type || '') || blob.size < 400 * 1024) return blob;
     try {
@@ -112,7 +149,51 @@
     // the link (and QR code) that sets up the kids' tablet for this family space
     joinLink(page) {
       const base = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
-      return base + (page || '') + '#join=' + b64.enc({ u: cfg.supabaseUrl.trim().replace(/\/$/, ''), k: cfg.supabaseAnonKey.trim() });
+      const o = { u: cfg.supabaseUrl.trim().replace(/\/$/, ''), k: cfg.supabaseAnonKey.trim() };
+      const m = localStorage.getItem(MK_KEY);
+      if (mkOk(m)) o.m = m;   // the family media key rides along in the #part, never sent to any server
+      return base + (page || '') + '#join=' + b64.enc(o);
+    },
+    joinText: text => joinFromText(text),
+
+    /* the family media key: 'ok' when this device has it, else 'missing' */
+    keyState: () => mkOk(localStorage.getItem(MK_KEY)) && !!(g.crypto && crypto.subtle) ? 'ok' : 'missing',
+    keySince: () => +localStorage.getItem(MK_AT) || 0,
+    // Appachchi's phone makes the key the first time, but never over the top of locked media that already exists
+    // (that would mean this is a new phone that should get the old key from the key link instead)
+    async ensureMediaKey() {
+      if (Cloud.keyState() === 'ok' || !(g.crypto && crypto.subtle)) return Cloud.keyState();
+      let locked = [];
+      try { locked = must(await sb.from('replies').select('id').like('file_path', '%.e1').limit(1)); } catch (e) { return 'missing'; }
+      if (locked.length) return 'missing';
+      const raw = crypto.getRandomValues(new Uint8Array(32));
+      saveMediaKey(btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+      return Cloud.keyState();
+    },
+    locked: path => /\.e1$/.test(path || ''),
+    /* a locked file → a local blob: link to show it. Plain (older) files just keep their signed link.
+       The locked bytes are kept in the 'pp-media' cache, so each file still downloads only once. */
+    async media(path, url, kind) {
+      if (!Cloud.locked(path)) return url;
+      if (shown.has(path)) return shown.get(path);
+      const key = await mediaKey();
+      if (!key) throw new Error('nokey');
+      let res = null, cache = null;
+      const ck = /^https?:/.test(url) ? new URL(url).origin + new URL(url).pathname : null;
+      try { if (ck && g.caches) { cache = await caches.open('pp-media'); res = await cache.match(ck); } } catch (e) { cache = null; }
+      if (!res) {
+        res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+        if (!res.ok) throw new Error('fetch ' + res.status);
+        if (cache && ck) { try { await cache.put(ck, res.clone()); } catch (e) { /* cache full: fine */ } }
+      }
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (String.fromCharCode(...buf.slice(0, 4)) !== MAGIC) throw new Error('badfile');
+      let plain;
+      try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(4, 16) }, key, buf.slice(16)); }
+      catch (e) { throw new Error('badkey'); }
+      const u = URL.createObjectURL(new Blob([plain], { type: typeOf(path, kind) }));
+      shown.set(path, u);
+      return u;
     },
 
     async session() { return must(await sb.auth.getSession()).session; },
@@ -154,7 +235,10 @@
         const blob = r.kind === 'photo' ? await shrink(r.blob) : r.blob;
         const type = blob.type || (r.kind === 'voice' ? 'audio/webm' : r.kind === 'video' ? 'video/mp4' : 'image/png');
         path = row + '/' + slot + '-' + r.kind + '-' + Date.now() + '.' + extFor(type, r.ext);
-        must(await sb.storage.from(BUCKET).upload(path, blob, { contentType: type, upsert: false }));
+        let body = blob;
+        const key = await mediaKey();
+        if (key) { body = await lock(blob, key); path += '.e1'; }   // locked on this tablet before it leaves
+        must(await sb.storage.from(BUCKET).upload(path, body, { contentType: type, upsert: false }));
       }
       must(await sb.from('replies').insert({ box_id: row, slot, kind: r.kind, body: r.text || null, file_path: path }));
     },
