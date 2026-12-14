@@ -108,7 +108,7 @@
       el('option', { value: '' }, t('a.msg.pick')),
       MESSAGES.map((m, i) => el('option', { value: i }, m.slice(0, 50) + '…')));
     return el('div', { class: 'panel' }, el('h2', {}, Folk.icon('ola'), ' ' + t('a.msg.title')), ta, el('div', { style: 'height:10px' }), pick,
-      el('p', { class: 'muted', style: 'margin-bottom:0' }, t('a.msg.voice')));
+      el('p', { class: 'muted', style: 'margin-bottom:0' }, t(CLOUD ? 'a.msg.voice.cloud' : 'a.msg.voice')));   // no link to send it with in cloud mode
   }
 
   /* ---------- 3. cards ---------- */
@@ -406,7 +406,8 @@
   if (!CLOUD) paintTheme();
   if (CLOUD) {
     const sub = document.querySelector('.hero p');
-    if (sub) sub.textContent = t('a.hero.cloud');
+    // switch the key too, or the language system puts the old link-mode line back when it fills in the page
+    if (sub) { sub.dataset.i18n = 'a.hero.cloud'; sub.textContent = t('a.hero.cloud'); }
     Cloud.ensureLogin(app, { role: 'appachchi' }).then(() => {
       // set up (or set up again) the kids' tablet: a QR code that joins it to this family space
       const tabletPanel = el('details', { class: 'panel' }, el('summary', { style: 'font-weight:700;cursor:pointer' }, t('a.tablet.title')),
