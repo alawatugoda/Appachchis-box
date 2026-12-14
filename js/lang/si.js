@@ -53,6 +53,7 @@ window.PP_LANG.si = {
   "a.msg.pick": "💡 ලෑස්ති පණිවිඩයක් තෝරන්න...",
   "a.msg.title": "අප්පච්චිගේ පණිවිඩය",
   "a.msg.voice": "🎙️ Voice හෝ video පණිවිඩයක් එකතු කරන්න ඕනෙද? ඒක link එකත් එක්ක WhatsApp එකෙන් වෙනම යවන්න.",
+  "a.msg.voice.cloud": "🎙️ Voice හෝ video පණිවිඩයක් එකතු කරන්න ඕනෙද? ඒක WhatsApp එකෙන් වෙනම යවන්න.",
   "a.name": "නම",
   "a.newcards": "🎲 අලුත් cards!",
   "a.noboxes": "තාම පෙට්ටි නැහැ. පළවෙනි එක පහළින් හදන්න!",

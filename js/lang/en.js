@@ -53,6 +53,7 @@ window.PP_LANG.en = {
   "a.msg.pick": "💡 Pick a ready-made message...",
   "a.msg.title": "Appachchi's message",
   "a.msg.voice": "🎙️ Want to add a voice or video message? Send it separately on WhatsApp along with the link.",
+  "a.msg.voice.cloud": "🎙️ Want to add a voice or video message? Send it on WhatsApp separately.",
   "a.name": "Name",
   "a.newcards": "🎲 New cards!",
   "a.noboxes": "No boxes yet. Make the first one below!",
