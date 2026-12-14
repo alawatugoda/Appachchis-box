@@ -466,9 +466,9 @@
           el('p', { class: 'note warn' }, '⚠️ ' + t('a.key.warn'))
         ] : (() => {
           const inp = el('input', { type: 'text', placeholder: t('l.join.ph'), autocomplete: 'off', 'aria-label': t('a.key.paste') });
-          return [el('p', {}, t('a.key.missing')), inp, el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => {
-            if (Cloud.joinText(inp.value) && Cloud.keyState() === 'ok') { toast(t('a.key.got')); setTimeout(() => location.reload(), 600); }
-            else toast(t('l.join.bad'));
+          return [el('p', {}, t(keyState === 'other' ? 'a.key.other' : 'a.key.missing')), inp, el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: async () => {
+            if (await Cloud.useFamilyKey(inp.value)) { toast(t('a.key.got')); setTimeout(() => location.reload(), 600); }
+            else toast(t('a.key.bad'));
           } }, t('a.key.paste')))];
         })());
       app.append(starsPanel, themePanel(), feedPanel, kidsPanel(), msgPanel(), cardsPanel(), extrasPanel(), sendPanel(), tabletPanel, keyPanel,

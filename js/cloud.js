@@ -110,6 +110,28 @@
       mp4: av + '/mp4', webm: av + '/webm', mov: 'video/quicktime', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav' }[ext] || 'application/octet-stream';
   }
 
+  // the key's fingerprint: SHA-256 over a label and the key, first 32 hex digits. Safe to store: it can't give the key back.
+  async function fingerprint(m) {
+    m = m || localStorage.getItem(MK_KEY);
+    if (!mkOk(m)) return null;
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pettiya-media-key-v1:' + m));
+    return [...new Uint8Array(d)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function claimKey(fp) {
+    const rows = must(await sb.from('family').update({ key_id: fp, updated_at: new Date().toISOString() }).eq('id', 1).is('key_id', null).select('id'));
+    return rows.length > 0;
+  }
+  // the tablet locks only with the family's own key; a stale key would make media Appachchi can't open
+  let famKeyMemo = null;
+  async function keyForUpload() {
+    const key = await mediaKey();
+    if (!key) return null;
+    if (!famKeyMemo) famKeyMemo = Cloud.family().then(f => (f && f.key_id) || null).catch(() => null);
+    const want = await famKeyMemo;
+    if (want && want !== await fingerprint()) return null;
+    return key;
+  }
+
   async function shrink(blob) {
     if (!blob || !/^image\/(jpeg|png|webp|heic|heif)/.test(blob.type || '') || blob.size < 400 * 1024) return blob;
     try {
@@ -159,16 +181,46 @@
     /* the family media key: 'ok' when this device has it, else 'missing' */
     keyState: () => mkOk(localStorage.getItem(MK_KEY)) && !!(g.crypto && crypto.subtle) ? 'ok' : 'missing',
     keySince: () => +localStorage.getItem(MK_AT) || 0,
-    // Appachchi's phone makes the key the first time, but never over the top of locked media that already exists
-    // (that would mean this is a new phone that should get the old key from the key link instead)
+    /* Appachchi's phone makes the key the first time. The family row keeps only the key's fingerprint
+       (a hash that can't be turned back into the key), so a second phone sees that a key already exists
+       and asks for it, instead of making a different one. Returns 'ok', 'missing' or 'other' (this phone
+       has a key, but not the family's). */
     async ensureMediaKey() {
-      if (Cloud.keyState() === 'ok' || !(g.crypto && crypto.subtle)) return Cloud.keyState();
+      if (!(g.crypto && crypto.subtle)) return 'missing';
+      let fam = null;
+      try { fam = await Cloud.family(); } catch (e) { fam = null; }
+      const hasCol = !!fam && 'key_id' in fam;   // false until the key_id SQL line has been run
+      if (Cloud.keyState() === 'ok') {
+        if (!hasCol) return 'ok';
+        const fp = await fingerprint();
+        if (!fam.key_id) { try { await claimKey(fp); } catch (e) { /* try again next time */ } return 'ok'; }
+        return fam.key_id === fp ? 'ok' : 'other';
+      }
+      if (hasCol && fam.key_id) return 'missing';
       let locked = [];
       try { locked = must(await sb.from('replies').select('id').like('file_path', '%.e1').limit(1)); } catch (e) { return 'missing'; }
       if (locked.length) return 'missing';
       const raw = crypto.getRandomValues(new Uint8Array(32));
-      saveMediaKey(btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+      const m = btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      if (!hasCol) { saveMediaKey(m); return Cloud.keyState(); }
+      // claim the family's key slot only if it is still empty (two phones at once: the first one wins)
+      const fp = await fingerprint(m);
+      const won = await claimKey(fp).catch(() => false);
+      if (!won) return 'missing';
+      saveMediaKey(m);
       return Cloud.keyState();
+    },
+    // forget this phone's key and use the family's (from a key link); for the 'other' case
+    async useFamilyKey(text) {
+      const before = localStorage.getItem(MK_KEY);
+      localStorage.removeItem(MK_KEY);
+      if (joinFromText(text) && Cloud.keyState() === 'ok') {
+        try { const fam = await Cloud.family(); if (fam.key_id && fam.key_id !== await fingerprint()) throw new Error('wrong'); } catch (e) { if (e.message === 'wrong') { if (before) localStorage.setItem(MK_KEY, before); return false; } }
+        shown.clear();
+        return true;
+      }
+      if (before) localStorage.setItem(MK_KEY, before);
+      return false;
     },
     locked: path => /\.e1$/.test(path || ''),
     /* a locked file → a local blob: link to show it. Plain (older) files just keep their signed link.
@@ -236,7 +288,7 @@
         const type = blob.type || (r.kind === 'voice' ? 'audio/webm' : r.kind === 'video' ? 'video/mp4' : 'image/png');
         path = row + '/' + slot + '-' + r.kind + '-' + Date.now() + '.' + extFor(type, r.ext);
         let body = blob;
-        const key = await mediaKey();
+        const key = await keyForUpload();
         if (key) { body = await lock(blob, key); path += '.e1'; }   // locked on this tablet before it leaves
         must(await sb.storage.from(BUCKET).upload(path, body, { contentType: type, upsert: false }));
       }

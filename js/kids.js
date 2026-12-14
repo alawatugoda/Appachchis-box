@@ -160,8 +160,33 @@
       body.append(el('div', { class: 'center' }, el('button', { class: 'linkbtn', onclick: async () => {
         if (!confirmSafe(t('k.logout.ask'))) return;
         await Cloud.logout(); location.reload();
-      } }, t('logout'))));
+      } }, t('logout')), Cloud.keyState() === 'ok' ? [' · ', el('button', { class: 'linkbtn', onclick: () => grownUpKey(body) }, '🔑 ' + t('k.key.link'))] : null));
     }
+  }
+
+  /* For grown-ups: if Appachchi's phone is lost, his new phone can get the family key from this tablet.
+     A small sum keeps little fingers out; it is not a lock (the key is already on this tablet). */
+  function grownUpKey(body) {
+    const old = document.getElementById('grownKey');
+    if (old) { old.remove(); return; }
+    const a = 6 + Math.floor(Math.random() * 7), b = 5 + Math.floor(Math.random() * 7);
+    const inp = el('input', { type: 'number', inputmode: 'numeric', style: 'max-width:120px', 'aria-label': t('k.key.sum', { a, b }) });
+    const box = el('div', { class: 'panel', id: 'grownKey' },
+      el('h2', {}, '🔑 ' + t('k.key.title')),
+      el('p', {}, t('k.key.sum', { a, b })),
+      el('div', { class: 'row' }, inp, el('button', { class: 'btn small', onclick: () => {
+        if (+inp.value !== a + b) { toast(t('k.key.wrong')); return; }
+        box.replaceChildren(
+          el('h2', {}, '🔑 ' + t('k.key.title')),
+          el('p', {}, t('k.key.help')),
+          el('div', { class: 'center' }, PP.qr(Cloud.joinLink('appachchi.html'), 200)),
+          el('div', { class: 'row center' }, el('button', { class: 'btn ghost small', onclick: async () => {
+            const link = Cloud.joinLink('appachchi.html');
+            try { await navigator.clipboard.writeText(link); toast(t('a.linkcopied')); } catch (e) { toast(link); }
+          } }, t('a.copylink')), el('button', { class: 'btn ghost small', onclick: () => box.remove() }, t('k.key.close'))));
+      } }, t('k.key.ok'))));
+    body.append(box);
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   function confirmSafe(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
 
