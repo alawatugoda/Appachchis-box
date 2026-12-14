@@ -118,6 +118,18 @@ Theme එක Supabase එකේ save කරන්න `family` table එකට �
 
 මේකෙන් වෙන්නේ: ළමයි 6 දෙනෙක්ගේ, team card එකේ සහ group video එකේ replies save කරන්න ඉඩ දෙන එක, සහ එක box එකකින් පහන් 40ක් දක්වා දල්වන්න ඉඩ දෙන එක (කලින් 12යි). අලුතෙන් setup කරන project එකකට මේක ඕනේ නැහැ.
 
+## 🔑 Family key fingerprint සඳහා එක වතාවක් කරන update එක
+
+Photos lock කරන family key එක Supabase එකට කවදාවත් යන්නේ නෑ. Supabase එකේ save වෙන්නේ ඒකේ fingerprint එක (hash එක) විතරයි. ඒකෙන් key එක හොයාගන්න බෑ. Appachchi දෙවෙනි phone එකකින් login වුණාම, ඒ phone එක අලුත් key එකක් හදන්නේ නැතුව family key එක ඉල්ලන්නේ මේ fingerprint එක නිසා.
+
+Supabase → **SQL Editor** → New query, ඊට පස්සේ මේ පේළිය paste කරලා **Run** කරන්න:
+
+```sql
+alter table public.family add column if not exists key_id text check (key_id ~ '^[0-9a-f]{32}$');
+```
+
+මේක run කරන්න කලින් app එකේ අලුත් version එක upload කළත් කමක් නෑ. එතකොට app එක කලින් විදිහටම වැඩ කරනවා.
+
 ## දැනගන්න ඕනේ දේවල්
 - **Free plan එකේ project pause වෙනවා:** සතියක් විතර කිසි පාවිච්චියක් නැත්නම් Supabase project එක pause කරනවා. හැමදාම පාවිච්චි කරනවා නම් ප්‍රශ්නයක් නෑ. Pause වුණොත් Supabase dashboard එකට ගිහින් **Restore project** ඔබන්න.
 - **Storage එක 1 GB යි:** ෆොටෝ app එකෙන්ම පොඩි කරලා තමයි upload කරන්නේ. Videos ලොකු නිසා, ගොඩක් video ආවොත් පරණ පෙට්ටි 🗑️ Delete කරන්න. එක video එකක් 50 MB ට අඩු වෙන්න ඕනේ (විනාඩියකට අඩු video).
