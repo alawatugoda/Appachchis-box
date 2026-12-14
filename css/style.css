@@ -690,3 +690,10 @@ body[data-theme="magic"] .gate-card .ayu { color: #5e35b1; }
 .lockedimg { min-height: 160px; width: 100%; border-radius: 12px; background: repeating-linear-gradient(45deg, #f3ead8 0 12px, #efe3cc 12px 24px); }
 .note.warn { background: #fff4e0; border-left: 4px solid #f0a020; padding: 8px 12px; border-radius: 8px; }
 .warnpanel { border: 2px solid #f0a020; }
+/* Appachchi's feed: older boxes fold to one line */
+details.feedbox > summary { list-style: none; cursor: pointer; }
+details.feedbox > summary::-webkit-details-marker { display: none; }
+details.feedbox .chev { display: inline-block; transition: transform .2s; color: var(--muted, #8a7a66); }
+details.feedbox[open] .chev { transform: rotate(90deg); }
+details.feedbox .tally { margin: 6px 0 0; font-size: 15px; }
+details.feedbox[open] .tally { display: none; }
