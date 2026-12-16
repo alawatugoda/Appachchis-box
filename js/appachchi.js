@@ -365,6 +365,35 @@
   /* A video downloads only when Appachchi taps it, and the button says how big it is first,
      so a video can't quietly use up the phone's data package. */
   const mb = bytes => bytes >= 1048576 ? (bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  /* The card a reply answers: one card per child, then the team card. The group video has none. */
+  const cardOf = (b, slot) => slot < b.k.length ? b.c[slot] : slot === b.k.length ? b.t : null;
+  // the question as Appachchi sent it (his own words, as written)
+  const cardText = c => (c && c.q) || (c && c.i && I18N.card(c.i)) || '';
+  function askLine(c) {
+    return el('div', { class: 'askline' }, el('span', { class: 'asktype' }, PP.TYPE_LABELS[c.y] || ''), ' ', cardText(c),
+      c.y === 'quiz' && c.o ? el('div', { class: 'askopts' }, c.o.map((o, i) => el('span', { class: i === c.a ? 'right' : '' }, (i === c.a ? '✔ ' : '') + o))) : null);
+  }
+  // 📦 What I sent: the whole message and every card, each with where it stands
+  function sentBox(b, mine) {
+    const status = slot => {
+      const rs = mine.filter(r => r.slot === slot);
+      if (rs.some(r => r.kind !== 'skip')) return ['✅', t('a.sent.done')];
+      if (rs.length) return ['⏭️', t('k.r.skipped')];
+      return ['⏳', t('a.sent.notyet')];
+    };
+    const line = (who, c, slot) => {
+      const [ic, word] = status(slot);
+      return el('li', {}, el('div', { class: 'sentwho' }, who, el('span', { class: 'sentstat' }, ic + ' ' + word)), askLine(c));
+    };
+    const n = b.k.length;
+    const vid = status(n + 1);
+    return el('details', { class: 'sentbox' },
+      el('summary', {}, '📦 ' + t('a.sent.title')),
+      b.m ? el('p', { class: 'sentmsg' }, b.m) : null,
+      el('ul', {}, ...b.k.map((k, i) => line(SLOT_NAME(b, i), b.c[i], i)), line(SLOT_NAME(b, n), b.t, n),
+        el('li', {}, el('div', { class: 'sentwho' }, SLOT_NAME(b, n + 1), el('span', { class: 'sentstat' }, (vid[0] === '⏭️' ? '⏳' : vid[0]) + ' ' + (vid[0] === '✅' ? vid[1] : t('a.sent.notyet')))))));
+  }
+
   const lockMsg = e => el('p', { class: 'muted' }, '🔒 ' + t(/nokey|badkey/.test(e && e.message) ? 'a.lock.nokey' : 'a.lock.fail'));
   // a video (or a locked voice note) downloads only when tapped
   function playButton(r, url, bytes) {
@@ -398,7 +427,9 @@
       const mine = reps.filter(r => r.box_id === b.row);
       const status = b.finishedAt ? el('span', { class: 'status done' }, '✅ ' + t('a.st.done', { n: b.earned }) + ' ', Folk.lampIcon())
         : b.openedAt ? el('span', { class: 'status open' }, '📖 ' + t('a.st.opened')) : el('span', { class: 'status' }, Folk.icon('pettiya'), ' ' + t('a.st.notyet'));
-      const makeRows = () => mine.map(r => {
+      const asked = new Set();
+      const bySlot = mine.slice().sort((x, y) => x.slot - y.slot || Date.parse(x.created_at) - Date.parse(y.created_at));
+      const makeRows = () => bySlot.map(r => {
         const url = r.file_path && urls[r.file_path];
         let main;
         if ((r.kind === 'drawing' || r.kind === 'photo') && url) main = Cloud.locked(r.file_path) ? lockedImg(r, url) : el('img', { src: url, alt: r.kind, loading: 'lazy' });
@@ -415,7 +446,11 @@
             try { await Cloud.react(r.id, next); r.reaction = next; group.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.textContent === next)); if (next) Folk.Sound.star(); }
             catch (e) { toast(e.message); }
           } }, em)));
-        return el('div', { class: 'feedrow' }, el('div', { class: 'who-mini' }, SLOT_NAME(b, r.slot)), el('div', {}, main, reacts));
+        // the question this answers, once per child (the same card done again shows only its answers)
+        const c = cardOf(b, r.slot);
+        const ask = c && !asked.has(r.slot) ? askLine(c) : null;
+        asked.add(r.slot);
+        return el('div', { class: 'feedrow' }, el('div', { class: 'who-mini' }, SLOT_NAME(b, r.slot)), el('div', {}, ask, main, reacts));
       });
       /* Older boxes fold away so the page doesn't pile up: the newest is open, the rest show one line.
          A folded box draws its photos only when opened, so it costs no data until then. */
@@ -427,7 +462,7 @@
       const fillBody = () => {
         if (body.childElementCount) return;
         const rows = makeRows();
-        body.append(rows.length ? el('div', {}, ...rows) : el('p', { class: 'muted', style: 'margin:8px 0 0' }, b.openedAt ? t('a.nothingyet') : t('a.waiting')), actions);
+        body.append(rows.length ? el('div', {}, ...rows) : el('p', { class: 'muted', style: 'margin:8px 0 0' }, b.openedAt ? t('a.nothingyet') : t('a.waiting')), sentBox(b, mine), actions);
       };
       const box = el('details', { class: 'feedbox', open: isOpen },
         el('summary', {},
