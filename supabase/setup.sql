@@ -110,15 +110,58 @@ begin
 end $$;
 
 -- finish a box and add its stars (only once per box); returns the new star total
+-- each finished card's lamps are saved the moment it is done, so a box left half-way keeps them.
+-- One row per card: doing a card again never adds twice (only a bigger gain, such as a quiz bonus, adds the difference).
+create table if not exists public.box_lamps (
+  box_id     uuid not null references public.boxes(id) on delete cascade,
+  slot       int  not null check (slot between 0 and 7),
+  gain       int  not null check (gain between 0 and 3),
+  created_at timestamptz not null default now(),
+  primary key (box_id, slot)
+);
+alter table public.box_lamps enable row level security;
+drop policy if exists "box_lamps: family reads" on public.box_lamps;
+create policy "box_lamps: family reads" on public.box_lamps for select to authenticated using (public.my_role() is not null);
+-- no insert/update policies: rows are written only by card_lamps() below
+
+create or replace function public.card_lamps(p_box uuid, p_slot int, p_gain int)
+returns int language plpgsql security definer set search_path = public as $$
+declare g int := least(greatest(coalesce(p_gain, 0), 0), 3);   -- a card earns at most 3 (team card 2 + a bonus)
+        old int; added int := 0; total int;
+begin
+  if public.my_role() is null then raise exception 'not a family member'; end if;
+  if p_slot is null or p_slot < 0 or p_slot > 7 then raise exception 'bad slot'; end if;
+  if not exists (select 1 from public.boxes where id = p_box) then raise exception 'no such box'; end if;
+  insert into public.box_lamps (box_id, slot, gain) values (p_box, p_slot, g)
+    on conflict (box_id, slot) do nothing;
+  if found then
+    added := g;
+  else
+    select gain into old from public.box_lamps where box_id = p_box and slot = p_slot for update;
+    if g > old then
+      update public.box_lamps set gain = g where box_id = p_box and slot = p_slot;
+      added := g - old;
+    end if;
+  end if;
+  if added > 0 then
+    update public.family set stars = stars + added, updated_at = now() where id = 1;
+    update public.boxes set earned = earned + added where id = p_box;
+  end if;
+  select stars into total from public.family where id = 1;
+  return total;
+end $$;
+
+-- the end of a box: marks it finished. p_earned is only what was NOT already saved card by card
+-- (0 for the new app; the whole box for an older app that still saves at the end).
 create or replace function public.finish_box(p_box uuid, p_earned int)
 returns int language plpgsql security definer set search_path = public as $$
 declare n int := least(greatest(coalesce(p_earned, 0), 0), 40);   -- up to 6 children, each card with a bonus
         total int;
 begin
   if public.my_role() is null then raise exception 'not a family member'; end if;
-  update public.boxes set finished_at = now(), earned = n
+  update public.boxes set finished_at = now(), earned = earned + n
    where id = p_box and finished_at is null;
-  if found then
+  if found and n > 0 then
     update public.family set stars = stars + n, updated_at = now() where id = 1;
   end if;
   select stars into total from public.family where id = 1;
@@ -128,9 +171,11 @@ end $$;
 revoke all on function public.my_role()               from public, anon;
 revoke all on function public.open_box(uuid)          from public, anon;
 revoke all on function public.finish_box(uuid, int)   from public, anon;
+revoke all on function public.card_lamps(uuid, int, int) from public, anon;
 grant execute on function public.my_role()             to authenticated;
 grant execute on function public.open_box(uuid)        to authenticated;
 grant execute on function public.finish_box(uuid, int) to authenticated;
+grant execute on function public.card_lamps(uuid, int, int) to authenticated;
 
 -- ---------- private file storage for drawings, photos, voice and video ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
