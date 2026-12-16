@@ -273,6 +273,16 @@
     async sendBox(box) { return rowToBox(must(await sb.from('boxes').insert({ data: box }).select().single())); },
     async openBox(row) { must(await sb.rpc('open_box', { p_box: row })); },
     async finishBox(row, earned) { return must(await sb.rpc('finish_box', { p_box: row, p_earned: earned })); },
+    // a card's lamps, saved the moment it is done; returns the new family total, or null if the
+    // database doesn't have card_lamps yet (then the lamps are saved at the end of the box, as before)
+    async cardLamps(row, slot, gain) {
+      const { data, error } = await sb.rpc('card_lamps', { p_box: row, p_slot: slot, p_gain: gain });
+      if (error) {
+        if (/card_lamps|PGRST202|42883|function/i.test((error.code || '') + ' ' + (error.message || ''))) return null;
+        throw error;
+      }
+      return data;
+    },
     async deleteBox(row) {
       const reps = must(await sb.from('replies').select('file_path').eq('box_id', row));
       const paths = reps.map(r => r.file_path).filter(Boolean);

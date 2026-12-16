@@ -70,6 +70,7 @@
   let responses = [];    // per step: { kind, blob, ext, text, ok }
   let flipped = {};      // per step: showing a ready-made card in the kids' own language (🌐)
   let earned = 0;
+  let savedGain = {};   // card → lamps the database already has for it (saved card by card)
   let groupVideo = null;
 
   /* ---------------- sounds & effects (see folk.js) ---------------- */
@@ -95,8 +96,9 @@
     if (h.current) {
       body.append(el('div', { class: 'panel newbox stack' },
         el('div', { class: 'giftmini' }, Folk.icon('pettiya', 'huge')),
-        el('h2', {}, t('k.newbox.title')),
-        el('button', { class: 'btn', onclick: () => startBox(h.current, false) }, t('k.newbox.open'))
+        el('h2', {}, h.current.openedAt ? t('k.unfinished.title') : t('k.newbox.title')),
+        h.current.openedAt ? el('p', { class: 'muted', style: 'margin:0' }, t('k.unfinished.sub', { reward: W(2) })) : null,
+        el('button', { class: 'btn', onclick: () => startBox(h.current, false) }, h.current.openedAt ? t('k.unfinished.open') : t('k.newbox.open'))
       ));
     }
 
@@ -225,7 +227,7 @@
 
   let reviewReplies = null;
   function startBox(b, isReview) {
-    box = b; review = isReview; step = 0; responses = []; flipped = {}; earned = 0; groupVideo = null; reviewReplies = null;
+    box = b; review = isReview; step = 0; responses = []; flipped = {}; earned = 0; savedGain = {}; groupVideo = null; reviewReplies = null;
     if (CLOUD && b.row && !isReview) Cloud.openBox(b.row).catch(() => {});
     if (CLOUD && b.row && isReview) reviewReplies = loadReviewReplies(b.row);
     if (isReview) { show('msg'); renderMsg(); return; }
@@ -322,6 +324,15 @@
       // count each card once, even if it was done again after going back
       earned = responses.reduce((n, x) => n + ((x && x.gain) || 0), 0);
       flyStar(doneBtn); S.star();
+      // save this card's lamps now, so a box left half-way keeps them (the database never counts a card twice)
+      if (CLOUD && box.row) {
+        const at = step, g = r.gain;
+        Cloud.cardLamps(box.row, at, g).then(total => {
+          if (total == null) return;   // an older database: they are saved at the end instead
+          savedGain[at] = Math.max(savedGain[at] || 0, g);
+          cloud.stars = total;
+        }).catch(() => { /* no signal: the end of the box saves what is left */ });
+      }
       setTimeout(nextStep, 500);
     };
 
@@ -627,8 +638,10 @@
   /* ---------------- end ---------------- */
   async function finishBox() {
     if (CLOUD && box.row) {
-      try { cloud.stars = await Cloud.finishBox(box.row, earned); }
-      catch (e) { toast(t('k.savefail', { reward: W(2) })); cloud.stars += earned; }
+      // only what wasn't saved card by card is added now (usually nothing)
+      const unsaved = Math.max(0, earned - Object.values(savedGain).reduce((n, g) => n + g, 0));
+      try { cloud.stars = await Cloud.finishBox(box.row, unsaved); }
+      catch (e) { toast(t('k.savefail', { reward: W(2) })); cloud.stars += unsaved; }
       cloud.current = null;
       refreshCloud();
     } else {
