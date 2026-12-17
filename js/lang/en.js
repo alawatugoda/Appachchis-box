@@ -83,6 +83,7 @@ window.PP_LANG.en = {
   "a.quiz.answers": "Answers (select ● the correct one):",
   "a.quiz.correct": "Correct answer {n}",
   "a.quiz.need": "Add at least 2 answers and the correct one for the quiz",
+  "a.quiz.rightis": "Right answer: {a}",
   "a.r.right": "Got it right: {a}",
   "a.reached": "They reached it!",
   "a.react": "React",

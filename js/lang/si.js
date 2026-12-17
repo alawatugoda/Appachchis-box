@@ -83,6 +83,7 @@ window.PP_LANG.si = {
   "a.quiz.answers": "උත්තර (හරි එක ● තෝරන්න):",
   "a.quiz.correct": "හරි උත්තරය {n}",
   "a.quiz.need": "Quiz එකට අඩුම තරමින් උත්තර 2ක් සහ හරි උත්තරය දාන්න",
+  "a.quiz.rightis": "හරි උත්තරේ: {a}",
   "a.r.right": "හරියට කිව්වා: {a}",
   "a.reached": "එයාලා ඉලක්කයට ආවා!",
   "a.react": "ප්‍රතිචාරය",
