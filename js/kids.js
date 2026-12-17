@@ -304,7 +304,15 @@
     const helper = n >= 2 && step === n - 1 && box.k[n - 1] ? el('div', { class: 'helper' }, '📖 ' + t('k.helper', { older: older.length === 1 ? older[0] : t('k.and', { a: older.slice(0, -1).join(', '), b: older[older.length - 1] }), name: box.k[n - 1].n })) : null;
 
     const doneBtn = el('button', { class: 'btn teal', disabled: true }, '✔ ' + (step < last ? t('k.done.next') : t('k.done.finish')));
-    const ui = review ? null : buildResponse(card, ready => { doneBtn.disabled = !ready; });
+    let laterBtn = null;
+    const ui = review ? null : buildResponse(card, (ready, auto) => {
+      doneBtn.disabled = !ready;
+      // a quiz answered right saves by itself after the confetti: no "Done" to find, and no "Later" to press by mistake
+      if (auto && ready) {
+        if (laterBtn) laterBtn.hidden = true;
+        setTimeout(() => { if (!doneBtn.disabled && doneBtn.isConnected) doneBtn.click(); }, 1400);
+      }
+    });
 
     doneBtn.onclick = async () => {
       doneBtn.disabled = true;
@@ -346,7 +354,7 @@
       : el('div', { class: 'stack' },
           before ? el('p', { class: 'center muted', style: 'margin:0' }, t('k.already')) : null,
           el('div', { class: 'row center' }, back, keep, doneBtn),
-          el('div', { class: 'row center' }, el('button', { class: 'linkbtn', onclick: () => {
+          el('div', { class: 'row center' }, laterBtn = el('button', { class: 'linkbtn', onclick: () => {
             if (!before) {
               responses[step] = { kind: 'skip', gain: 0 };
               if (CLOUD && box.row) Cloud.saveReply(box.row, step, { kind: 'skip' }).catch(() => {});
@@ -548,21 +556,22 @@
 
   function quizUI(card, onReady) {
     let tries = 0, solved = false;
-    const order = PP.shuffle(card.o.map((t, i) => ({ t, i })));
+    // (the option's words are 'txt', not 't': 't' is the translator, and hiding it broke the right-answer step)
+    const order = PP.shuffle(card.o.map((txt, i) => ({ txt, i })));
     const wrap = el('div', { class: 'options' });
-    order.forEach(({ t, i }) => {
+    order.forEach(({ txt, i }) => {
       const b = el('button', { class: 'opt', onclick: () => {
         if (solved) return;
         tries++;
         if (i === card.a) {
           solved = true; b.classList.add('right'); S.correct(); confetti(18);
           toast(tries === 1 ? t('k.correct.bonus', { reward: W(1) }) : t('k.correct'), 'araliya');
-          onReady(true);
+          onReady(true, true);
         } else {
           b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); S.wrong();
           toast(t('k.wrong'));
         }
-      } }, t);
+      } }, txt);
       wrap.append(b);
     });
     return { node: wrap, get: async () => ({ kind: 'quiz', text: card.o[card.a], bonus: tries === 1 }) };

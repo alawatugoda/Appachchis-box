@@ -371,7 +371,8 @@
   const cardText = c => (c && c.q) || (c && c.i && I18N.card(c.i)) || '';
   function askLine(c) {
     return el('div', { class: 'askline' }, el('span', { class: 'asktype' }, PP.TYPE_LABELS[c.y] || ''), ' ', cardText(c),
-      c.y === 'quiz' && c.o ? el('div', { class: 'askopts' }, c.o.map((o, i) => el('span', { class: i === c.a ? 'right' : '' }, (i === c.a ? '✔ ' : '') + o))) : null);
+      // the quiz's own right answer, said plainly so it isn't read as the child's pick (that shows under the child's name)
+      c.y === 'quiz' && c.o ? el('div', { class: 'askright' }, t('a.quiz.rightis', { a: c.o[c.a] })) : null);
   }
   // 📦 What I sent: the whole message and every card, each with where it stands
   function sentBox(b, mine) {
