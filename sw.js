@@ -1,5 +1,5 @@
-/* Offline cache for the app files. Bump VERSION after changing any file. */
-const VERSION = 'pettiya-v49';
+/* Offline cache for the app files. Bump VERSION after changing any file, and VERSION in js/common.js to the same. */
+const VERSION = 'pettiya-v50';
 const MEDIA = 'pp-media';   // the kids' photos and drawings, kept so each one downloads only once
 const FILES = [
   './', 'index.html', 'appachchi.html', 'setup.html', 'manifest.json', 'js/setup.js', 'js/vendor/qrcode.js',
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
   }
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, { cache: 'no-cache' }).then(res => {   // ask the website each time (a quick "not changed" if it is the same)
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./')))
