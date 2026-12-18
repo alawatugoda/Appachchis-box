@@ -62,6 +62,7 @@
     SCREENS.forEach(s => { $(s).hidden = s !== id; });
     window.scrollTo(0, 0);
     if (window.Stroll) Stroll.screen(id);   // friends walk across the page while the kids do their cards
+    if (id === 'home') setTimeout(PP.atSafeMoment, 600);   // a newer version of the app is waiting: load it now, between boxes
   }
 
   let box = null;        // the box being opened
@@ -861,5 +862,6 @@
     route();
     if (!target) themeArrived(theme);
   }
-  PP.registerSW();
+  // the app reloads itself for an update only on the home screen (or the "box is still closed" screen), never mid-card
+  PP.registerSW({ safe: () => !$('home').hidden || !$('closed').hidden });
 })();

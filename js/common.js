@@ -190,11 +190,58 @@
     return a;
   }
 
-  function registerSW() {
-    if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
+  /* The version of the files this page is running. Keep it the same as VERSION in sw.js. */
+  const VERSION = 'pettiya-v50';
+
+  /* Staying up to date.
+     An iPad keeps a Safari tab alive for days, so a page opened before an update would keep running the old code.
+     Each time the app comes back to the screen (and every 20 minutes while it is open) we ask the website which
+     version it has now (a tiny file, about 3 KB). If it is newer, the page reloads itself, but only at a safe
+     moment: `safe()` says when (for the kids: on the home screen, never in the middle of a card). */
+  let newer = null;
+  let safeNow = () => true;
+  function editing() {
+    const a = document.activeElement;
+    return !!(a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit)$/i.test(a.type)) || a.isContentEditable))
+      || !!document.querySelector('.vrec, .recording')
+      || [...document.querySelectorAll('video, audio')].some(m => !m.paused);   // someone is watching or listening
+  }
+  function reloadIfNewer() {
+    if (!newer || newer === VERSION || editing() || !safeNow()) return false;
+    try { if (sessionStorage.getItem('pp.reloadedFor') === newer) return false; sessionStorage.setItem('pp.reloadedFor', newer); } catch (e) {}
+    location.reload();
+    return true;
+  }
+  let lastCheck = 0;
+  async function checkVersion() {
+    if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+    if (Date.now() - lastCheck < 60000) return reloadIfNewer();   // at most once a minute
+    lastCheck = Date.now();
+    try {
+      const res = await fetch('sw.js', { cache: 'no-store' });
+      const m = res.ok && (await res.text()).match(/VERSION\s*=\s*'([^']+)'/);
+      if (m) newer = m[1];
+    } catch (e) { return; }
+    reloadIfNewer();
   }
 
-  g.PP = { TYPES, TYPE_LABELS, encodeBox, decodeBox, validateBox, validateCard, uid, today, daysUntil, prettyDate, load, save, el, toast, shuffle, registerSW, qr };
+  function registerSW(opts) {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js').then(r => {
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
+      }).catch(() => {});
+    }
+    if (opts && opts.safe) safeNow = opts.safe;
+    if (location.protocol === 'https:' || (opts && opts.test)) {
+      document.addEventListener('visibilitychange', checkVersion);
+      window.addEventListener('pageshow', e => { if (e.persisted) { lastCheck = 0; checkVersion(); } });   // Safari brought back a saved page
+      window.addEventListener('focus', checkVersion);
+      setInterval(checkVersion, 20 * 60000);
+      setTimeout(checkVersion, 3000);
+    }
+  }
+  /* Pages call this when they reach a safe moment (the kids' home screen), so a waiting update is picked up then. */
+  const atSafeMoment = () => reloadIfNewer();
+
+  g.PP = { TYPES, TYPE_LABELS, encodeBox, decodeBox, validateBox, validateCard, uid, today, daysUntil, prettyDate, load, save, el, toast, shuffle, registerSW, atSafeMoment, VERSION, qr };
 })(typeof window !== 'undefined' ? window : globalThis);
