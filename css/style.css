@@ -748,3 +748,11 @@ body[data-theme="fujairah"] .gate-card .ayu { color: #00897b; }
 @keyframes fj-rise { from { opacity: 1; transform: translateY(0) scale(.6); } to { opacity: 0; transform: translateY(-110px) scale(1.2); } }
 .scene.fujairah .fj-bubble { transform-box: fill-box; transform-origin: 50% 100%; animation: fj-pop 2s ease-out forwards; }
 @keyframes fj-pop { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; transform: scale(1.08); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+/* Fujairah: sneaky robbers and Appachchi's little lightning zap (comic: hair on end, then they run away) */
+.scene.fujairah .fj-sneak { animation: fj-tiptoe .5s ease-in-out infinite alternate; }
+@keyframes fj-tiptoe { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+.scene.fujairah .fj-bolt { animation: fj-bolt .7s steps(1) forwards; }
+@keyframes fj-bolt { 0% { opacity: 1; } 15% { opacity: .2; } 30% { opacity: 1; } 45% { opacity: .3; } 60% { opacity: 1; } 100% { opacity: 0; } }
+.scene.fujairah.fj-flash { filter: brightness(1.35) saturate(1.2); transition: filter .1s; }
+.scene.fujairah .fj-shock > .actor > .bobber { animation: fj-shock .08s linear infinite alternate; }
+@keyframes fj-shock { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
