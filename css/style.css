@@ -756,3 +756,5 @@ body[data-theme="fujairah"] .gate-card .ayu { color: #00897b; }
 .scene.fujairah.fj-flash { filter: brightness(1.35) saturate(1.2); transition: filter .1s; }
 .scene.fujairah .fj-shock > .actor > .bobber { animation: fj-shock .08s linear infinite alternate; }
 @keyframes fj-shock { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+.scene.fujairah .fj-yaka { opacity: 0; transform: scale(.4); transition: opacity .15s, transform .25s cubic-bezier(.3,1.6,.5,1); }
+.scene.fujairah .fjdad.yaka .fj-yaka { opacity: 1; transform: scale(1); }
