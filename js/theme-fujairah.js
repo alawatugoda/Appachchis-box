@@ -141,7 +141,7 @@
 
   /* ---------------- sneaky robbers: Appachchi zaps them from his cloud and they run away ----------------
      Every so often a comic robber (striped shirt, eye mask, sack) tiptoes in from the side towards the box.
-     Touch him and Appachchi sends a little lightning zap: his hair stands up, he drops the sack and runs off.
+     Touch him and Appachchi, wearing a Gara Yaka face for a moment, sends a little lightning zap: his hair stands up, he drops the sack and runs off.
      If nobody touches him, Appachchi zaps him anyway before he reaches the box. Nobody is hurt. */
   let rob = null, robTimer = null, robSvg = null, robN = 0;
   const SNEAK = 9000;   // how long a robber takes to tiptoe in (ms)
@@ -178,8 +178,9 @@
     // the bolt from Appachchi's cloud to the robber's head
     const top = DAD.y - 10, head = ry - 300 * 0.52 * 0.75, len = Math.max(60, Math.hypot(rx - DAD.x, head - top));
     const ang = Math.atan2(rx - DAD.x, head - top) * -180 / Math.PI;
-    const lean = svg.querySelector('.fjlean');
+    const lean = svg.querySelector('.fjlean'), dadEl = svg.querySelector('.fjdad');
     if (lean) lean.style.transform = rx < DAD.x ? 'rotate(-10deg)' : 'rotate(10deg)';
+    if (dadEl) dadEl.classList.add('yaka');   // on goes the Gara Yaka face, to frighten the robber
     addFx(svg, DAD.x, top, `<g transform="rotate(${ang.toFixed(1)}) scale(.7 ${(len / 300).toFixed(3)}) translate(0 300)">${chibi('fj_bolt', 1)}</g>`, 'fj-bolt', 700);
     svg.classList.add('fj-flash'); setTimeout(() => svg.classList.remove('fj-flash'), 450);
     try { S && S.whip && S.whip(); S && S.crackle && setTimeout(() => S.crackle(), 120); } catch (e) {}
@@ -188,6 +189,7 @@
     r.el.classList.add('fj-shock');
     setTimeout(() => {   // then he turns and runs back the way he came
       if (lean) lean.style.transform = '';
+      if (dadEl) dadEl.classList.remove('yaka');   // and off again: just Appachchi
       r.el.classList.remove('fj-shock');
       r.el.querySelector('.fj-zapped').style.display = 'none';
       const sn = r.el.querySelector('.fj-sneak'); sn.style.display = '';
