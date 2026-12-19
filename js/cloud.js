@@ -353,9 +353,9 @@
       return ch;
     },
 
-    /* the log-in card. On the kids' page you pick who you are (the installed app always opens the kids' page, so this is
-       how Appachchi gets to his page); Appachchi's page takes only Appachchi's account. An account that is not the one
-       picked is not let in: we log it straight out again and say so.
+    /* one log-in card for everyone, on both pages: pick who you are, log in, and the app goes to the right page for
+       that account. The details must belong to the person picked: the kids' details with "Appachchi" picked (or the
+       other way round) are not let in; we log them straight out again and say so.
        opts: { role: this page's role, here: this page's file, title, hint } */
     loginScreen(mount, opts) {
       const { el, toast } = PP;
@@ -374,12 +374,11 @@
           hint.textContent = WHO[who].hint;
           pick.querySelectorAll('button').forEach(b => { const on = b.dataset.v === who; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on); });
         };
-        const fixed = opts.role === 'appachchi';   // Appachchi's page: no choice, only his account
-        if (!fixed) Object.entries(WHO).forEach(([v, w]) => pick.append(el('button', { type: 'button', class: 'btn small ghost', role: 'radio', 'data-v': v, onclick: () => { who = v; paint(); email.focus(); } }, w.label)));
+        Object.entries(WHO).forEach(([v, w]) => pick.append(el('button', { type: 'button', class: 'btn small ghost', role: 'radio', 'data-v': v, onclick: () => { who = v; paint(); email.focus(); } }, w.label)));
         paint();
         const form = el('form', { class: 'panel stack login' },
           el('h2', {}, t('l.title')),
-          fixed ? null : el('p', { style: 'margin:0;font-weight:700' }, t('l.who')), fixed ? null : pick,
+          el('p', { style: 'margin:0;font-weight:700' }, t('l.who')), pick,
           hint,
           email, pw, btn,
           el('p', { class: 'muted center', style: 'margin:6px 0 0;font-size:15px' },
@@ -401,11 +400,11 @@
             await Cloud.login(email.value, pw.value);
             const role = await Cloud.role();
             if (!role) { await Cloud.logout(); throw new Error(t('l.notmember')); }
-            if (role !== who) {   // the right password, but not the person picked (or the kids' account on Appachchi's page)
+            if (role !== who) {   // the right password, but not the person picked
               await Cloud.logout();
-              throw new Error(fixed ? t('l.notdad') : t('l.notwho'));
+              throw new Error(t('l.notwho'));
             }
-            if (Cloud.goToPageFor(role, opts)) return;     // Appachchi picked on the kids' page: off to his page
+            if (Cloud.goToPageFor(role, opts)) return;     // the other page is the right one for this account
             mount.replaceChildren();
             resolve(role);
           } catch (err) {
