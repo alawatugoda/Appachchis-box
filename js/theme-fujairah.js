@@ -50,8 +50,7 @@
       `<g transform="translate(790 456) scale(.74)"><g class="fj-falls">${chibi('fj_falls', 1)}</g></g>` + sign(778, 248, 'Wadi Wurayah') +
       `<g transform="translate(990 470) scale(.6)">${chibi('fj_palm', 1)}</g>`;
 
-    const kid = i => turn(`s_fj_kid${i}`, `fj_kid${i}_cheer`, 0.7);
-    const front = (n, k) => turn(n, n + '_cheer', k);
+        const front = (n, k) => turn(n, n + '_cheer', k);
     const dad = `<g id="fjFx"></g><g class="fjdad" style="transform:translate(${DAD.x}px,${DAD.y}px) scale(${DAD.k})"><g class="fjlean"><g class="fjfloat">${chibi('fj_sky_dad', 1)}</g></g></g>`;
     return layout({
       id: 'fujairah', label: t('scene.fujairah'),
@@ -64,27 +63,25 @@
       right, rightAct: 'falls', rightCls: 'fj-right',
       // the trail, the signpost and a gecko darting about
       middle: `<path d="M500 960 Q520 760 600 640 T760 480" stroke="#d7b07a" stroke-width="16" fill="none" stroke-dasharray="2 22" stroke-linecap="round"/>` +
-        `<g transform="translate(330 560) scale(.55)">${chibi('fj_sign', 1)}</g>` +
+        `<g transform="translate(250 640) scale(.55)">${chibi('fj_sign', 1)}</g>` +
         pacer(690, 690, 0.7, 7, 80, 'gecko', chibi('fj_gecko', 0.8), 'walking'),
       dad: 'fj_amma',   // Amma stands behind the box in this world
-      // two of the girls hike back and forth beside the box
-      guards: pacer(382, 540, 0.8, 9, -26, 'kid', kid(1), 'walking dancing') + pacer(618, 540, 0.8, 9, 26, 'kid', kid(2), 'walking dancing d2'),
-      // the front row dances: the aunties, the three girls and the tahr; touch a girl and Appachchi flies to her
+      // the three girls dance right beside the box; only they bring Appachchi down from his cloud
+      guards: [[1, 372, 556, 0.62, -1], [2, 628, 556, 0.58, 1], [3, 470, 640, 0.5, 1]].map(([i, x, y, k, side], n) =>   // side: where Appachchi comes from
+        `<g transform="translate(${x} ${y})">${actor('baba', front('fj_kid' + i, k), 'dancing' + (n % 2 ? ' d2' : '') + ' turner', `data-note="${i}" data-side="${side}"`)}</g>`).join(''),
+      // the aunties and the tahr dance in the front row
       band: [
+        null,
         actor('aunty', front('fj_aunty1', 0.62), 'dancing turner', 'data-note="0"'),
-        actor('kid', front('fj_kid1', 0.62), 'dancing d2 turner', 'data-note="1"'),
-        actor('kid', front('fj_kid2', 0.58), 'dancing turner', 'data-note="2"'),
-        actor('kid', front('fj_kid3', 0.5), 'dancing d2 turner', 'data-note="3"'),
-        actor('aunty', front('fj_aunty2', 0.62), 'dancing turner', 'data-note="4"'),
+        null, null,
+        actor('aunty', front('fj_aunty2', 0.62), 'dancing d2 turner', 'data-note="4"'),
         actor('tahr', chibi('fj_tahr', 0.5), 'serene', 'data-big="1"')
       ],
       bandMirror: false,
       bottomLane: [
-        [actor('kid', kid(1), 'walking turner'), 120],
-        [actor('kid', kid(2), 'walking turner'), 120],
-        [actor('kid', kid(3), 'walking turner'), 150],
-        [actor('tahr', chibi('fj_tahr', 0.5), 'walking', 'data-big="1"'), 200],
-        [actor('gecko', chibi('fj_gecko', 0.6), 'walking'), 160]
+        [actor('tahr', chibi('fj_tahr', 0.5), 'walking', 'data-big="1"'), 260],
+        [actor('gecko', chibi('fj_gecko', 0.6), 'walking'), 220],
+        [actor('tahr', chibi('fj_tahr', 0.42), 'walking', 'data-big="1"'), 240]
       ],
       front: dad
     });
@@ -117,7 +114,7 @@
     clear(); busy = el;
     const k = Math.min(0.42, Math.max(0.2, b.h / 300 * 0.62));    // about the girl's size
     const cx = b.x + b.w / 2, face = b.y + b.h * 0.22;
-    const side = cx < 140 ? 1 : -1;                              // he comes from her left, unless she is at the very edge
+    const side = +el.dataset.side || -1;                         // from her open side
     const x = cx + side * (b.w * 0.5 + 150 * k + 4), y = face + 182 * k - 10;   // his cloud just clears her
     lean.style.transform = '';
     dad.classList.add('flying'); put(dad, x, y, k);
@@ -275,7 +272,7 @@
       return 3800;
     },
     react: {
-      kid: (t, { svg, S, play }) => { play(t, 'hop', 700); S && S.tap(+t.dataset.note || 1); hna(t, svg, S); },
+      baba: (t, { svg, S, play }) => { play(t, 'hop', 700); S && S.tap(+t.dataset.note || 1); hna(t, svg, S); },   // one of the three girls
       aunty: (t, { S, play }) => { play(t, 'hop', 700); S && S.pluck(+t.dataset.note || 3); },
       tahr: (t, { S, play }) => { play(t, 'hop', 700); S && S.tap(1); },
       gecko: (t, { S, play }) => { play(t, 'hop', 700); S && S.tap(2); },
