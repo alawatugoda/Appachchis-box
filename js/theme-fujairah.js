@@ -64,7 +64,8 @@
       // the trail, the signpost and a gecko darting about
       middle: `<path d="M500 960 Q520 760 600 640 T760 480" stroke="#d7b07a" stroke-width="16" fill="none" stroke-dasharray="2 22" stroke-linecap="round"/>` +
         `<g transform="translate(250 640) scale(.55)">${chibi('fj_sign', 1)}</g>` +
-        pacer(690, 690, 0.7, 7, 80, 'gecko', chibi('fj_gecko', 0.8), 'walking'),
+        pacer(690, 690, 0.7, 7, 80, 'gecko', chibi('fj_gecko', 0.8), 'walking') +
+        '<g id="fjRob"></g>',   // sneaky robbers tiptoe in here now and then
       dad: 'fj_amma',   // Amma stands behind the box in this world
       // the three girls dance right beside the box; only they bring Appachchi down from his cloud
       guards: [[1, 372, 556, 0.62, -1], [2, 628, 556, 0.58, 1], [3, 470, 640, 0.5, 1]].map(([i, x, y, k, side], n) =>   // side: where Appachchi comes from
@@ -135,6 +136,67 @@
     later(() => { lean.style.transform = ''; el.classList.remove('fj-giggle'); }, 3100);
     later(() => { dad.classList.add('flying'); put(dad, DAD.x, DAD.y, DAD.k); busy = null; }, 3500);
     later(() => dad.classList.remove('flying'), 4700);
+  }
+
+
+  /* ---------------- sneaky robbers: Appachchi zaps them from his cloud and they run away ----------------
+     Every so often a comic robber (striped shirt, eye mask, sack) tiptoes in from the side towards the box.
+     Touch him and Appachchi sends a little lightning zap: his hair stands up, he drops the sack and runs off.
+     If nobody touches him, Appachchi zaps him anyway before he reaches the box. Nobody is hurt. */
+  let rob = null, robTimer = null, robSvg = null, robN = 0;
+  const SNEAK = 9000;   // how long a robber takes to tiptoe in (ms)
+  function spawnRobber() {
+    robTimer = null;
+    const svg = robSvg, layer = svg && svg.isConnected && svg.querySelector('#fjRob');
+    if (!layer || rob || document.hidden) return scheduleRobber(8000);
+    const fromLeft = robN++ % 2 === 0, which = 1 + (robN % 2), k = 0.52;
+    const y = fromLeft ? 690 : 700, x0 = fromLeft ? -70 : 1070, x1 = fromLeft ? 300 : 700;
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    el.setAttribute('class', 'fj-robber');
+    el.style.transform = `translate(${x0}px,${y}px)`;
+    const look = side => `<g transform="scale(${fromLeft ? 1 : -1} 1)">${chibi(side, k)}</g>`;
+    el.innerHTML = actor('robber', `<g class="fj-sneak">${look('s_fj_robber' + which)}</g><g class="fj-zapped" style="display:none">${chibi('fj_robber' + which + '_zap', k)}</g>`, 'walking');
+    layer.append(el);
+    rob = { el, x1, y, fromLeft, x0, svg, which, done: false };
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = `transform ${SNEAK}ms linear`; el.style.transform = `translate(${x1}px,${y}px)`; }));
+    rob.auto = setTimeout(() => zap(svg, null), SNEAK - 600);   // Appachchi steps in before he gets to the box
+  }
+  function scheduleRobber(ms) {
+    clearTimeout(robTimer);
+    robTimer = setTimeout(spawnRobber, ms || 20000 + Math.random() * 25000);
+  }
+  function zap(svg, S) {
+    const r = rob;
+    if (!r || r.done) return;
+    r.done = true; clearTimeout(r.auto);
+    if (busy) { setTimeout(() => { r.done = false; zap(svg, S); }, 1200); return; }   // first let him finish a hna
+    S = S || (g.Folk && g.Folk.Sound) || null;
+    // stop him where he is
+    const now = getComputedStyle(r.el).transform, m = now && now !== 'none' ? new DOMMatrix(now) : null;
+    const rx = m ? m.e : r.x1, ry = r.y;
+    r.el.style.transition = 'none'; r.el.style.transform = `translate(${rx}px,${ry}px)`;
+    // the bolt from Appachchi's cloud to the robber's head
+    const top = DAD.y - 10, head = ry - 300 * 0.52 * 0.75, len = Math.max(60, Math.hypot(rx - DAD.x, head - top));
+    const ang = Math.atan2(rx - DAD.x, head - top) * -180 / Math.PI;
+    const lean = svg.querySelector('.fjlean');
+    if (lean) lean.style.transform = rx < DAD.x ? 'rotate(-10deg)' : 'rotate(10deg)';
+    addFx(svg, DAD.x, top, `<g transform="rotate(${ang.toFixed(1)}) scale(.7 ${(len / 300).toFixed(3)}) translate(0 300)">${chibi('fj_bolt', 1)}</g>`, 'fj-bolt', 700);
+    svg.classList.add('fj-flash'); setTimeout(() => svg.classList.remove('fj-flash'), 450);
+    try { S && S.whip && S.whip(); S && S.crackle && setTimeout(() => S.crackle(), 120); } catch (e) {}
+    r.el.querySelector('.fj-sneak').style.display = 'none';
+    r.el.querySelector('.fj-zapped').style.display = '';
+    r.el.classList.add('fj-shock');
+    setTimeout(() => {   // then he turns and runs back the way he came
+      if (lean) lean.style.transform = '';
+      r.el.classList.remove('fj-shock');
+      r.el.querySelector('.fj-zapped').style.display = 'none';
+      const sn = r.el.querySelector('.fj-sneak'); sn.style.display = '';
+      sn.firstElementChild.setAttribute('transform', `scale(${r.fromLeft ? -1 : 1} 1)`);
+      r.el.style.transition = 'transform 1400ms ease-in';
+      r.el.style.transform = `translate(${r.x0}px,${ry}px)`;
+      try { S && S.laugh && setTimeout(() => S.laugh(), 300); } catch (e) {}
+      setTimeout(() => { r.el.remove(); if (rob === r) rob = null; scheduleRobber(); }, 1500);
+    }, 1300);
   }
 
   /* ---------------- beyond the home scene ---------------- */
@@ -276,13 +338,17 @@
       aunty: (t, { S, play }) => { play(t, 'hop', 700); S && S.pluck(+t.dataset.note || 3); },
       tahr: (t, { S, play }) => { play(t, 'hop', 700); S && S.tap(1); },
       gecko: (t, { S, play }) => { play(t, 'hop', 700); S && S.tap(2); },
-      falcon: (t, { S, play }) => { S && S.falcon(); play(t, 'hop', 700); }
+      falcon: (t, { S, play }) => { S && S.falcon(); play(t, 'hop', 700); },
+      robber: (t, { svg, S }) => zap(svg, S)   // touch the robber: Appachchi zaps him
     },
     tap: {
       falls: (t, { svg, S, play }) => { play(svg, 'sparkle', 2500); S && S.star(); },
       castle: (t, { S, play }) => { play(t, 'hop', 700); S && S.dum(); },
       island: (t, { S, play }) => { play(t, 'hop', 700); S && S.star(); }
     },
-    start() { return () => clear(); }
+    start(svg) {
+      robSvg = svg; rob = null; scheduleRobber(12000);   // the first robber comes after a little while
+      return () => { clear(); clearTimeout(robTimer); robTimer = null; if (rob) clearTimeout(rob.auto); rob = null; robSvg = null; };
+    }
   });
 })(window);
