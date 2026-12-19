@@ -12,7 +12,9 @@ Appachchi can change the kids' world (theme) any time from his page, separately 
 
 Opening the app again shows the same world without the surprise, until Appachchi changes it again.
 
-Themes today: **Perahera village** (the everyday one), **Snowy Christmas**, **Avurudu morning**, **Aussie summer Christmas**, **Desert winter camp**, and **90s imagination**.
+Themes today: **Perahera village** (the everyday one), **Snowy Christmas**, **Avurudu morning**, **Aussie summer Christmas**, **Desert winter camp**, **Starry magic maze**, **90s imagination** and **Fujairah hiking adventure**.
+
+The Fujairah hiking adventure is a hike in the Hajar mountains with Amma and two aunties, past Wadi Wurayah's waterfall, Al Hayl Castle, Fujairah Fort and Al Aqah Island. Amma stands behind the box. Appachchi watches from a cloud in the sky (little wings, no halo: he is far away, not gone); touch one of the girls and he flies down to give her a hna, then floats back. Everyone on the trail dances. Characters: `tools/fujairah_app_chars.py` → `js/fujairah.js`.
 
 The 90s imagination theme adds eight tappable activities (blanket fort, secret code, treasure hunt, paper plane, paper lantern, make-believe postcard, story chain and shop game). Each activity has its own original drawing and short browser-made tune. Tapping it opens what you need, three steps, the elder's part and what to show tomorrow; "Put in the box" adds it to the treasure box above. The theme also changes the box, icons, page colours and reward wording.
 
@@ -94,3 +96,5 @@ Add the costume to the theme's character file (see `XMAS['dad_christmas']` in `t
 `dress` still works for something small drawn on top of him.
 
 Themes so far: perahera (everyday clothes), christmas (Santa coat), avurudu (all white), aussie (beach shirt and Santa hat), desert (puffer jacket and beanie).
+
+The slot can also hold someone else: the Fujairah theme puts Amma there (`dad: 'fj_amma'`) and draws Appachchi on his own cloud in the sky.
