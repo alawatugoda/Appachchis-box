@@ -786,3 +786,6 @@ body[data-theme="kingdom"] .gate-card .ayu { color: #1f3a6e; }
 @keyframes kg-bit { to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
 .scene.kingdom .kg-pop, .scene.kingdom .kg-bubble { transform-box: fill-box; transform-origin: 50% 100%; animation: fj-pop 1.4s ease-out forwards; }
 .scene.kingdom .kg-bubble { animation-duration: 2.2s; }
+.scene.kingdom .kg-petal { animation: kg-petal 3.4s linear forwards; }
+@keyframes kg-petal { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 50% { transform: translate(var(--sx), 220px) rotate(200deg); } 100% { opacity: 0; transform: translate(0, 460px) rotate(420deg); } }
+.scene.kingdom .kg-ammi .arm { animation: fj-wave .55s ease-in-out infinite alternate; }
