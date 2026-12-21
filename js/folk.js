@@ -442,6 +442,36 @@
         notes.forEach((f, i) => bell(t0 + i * 0.16, f, 0.13));
       },
       turn() { if (can()) pattern('dddD', 260); },
+      // an elephant's trumpet: a buzzy horn that rises and falls
+      trumpet() {
+        if (!can()) return;
+        const t = now(), o = ctx.createOscillator(), f = ctx.createBiquadFilter(), gn = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(620, t + 0.25); o.frequency.exponentialRampToValueAtTime(480, t + 0.7); o.frequency.exponentialRampToValueAtTime(300, t + 1);
+        lfo.frequency.value = 9; lg.gain.value = 18; lfo.connect(lg).connect(o.frequency);
+        f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 2;
+        gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.22, t + 0.06); gn.gain.setValueAtTime(0.2, t + 0.75); gn.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+        o.connect(f).connect(gn).connect(sfx); o.start(t); lfo.start(t); o.stop(t + 1.1); lfo.stop(t + 1.1);
+      },
+      // a cat's "meow"
+      meow() {
+        if (!can()) return;
+        const t = now(), o = ctx.createOscillator(), f = ctx.createBiquadFilter(), gn = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.15); o.frequency.exponentialRampToValueAtTime(560, t + 0.42);
+        f.type = 'bandpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(1800, t + 0.15); f.frequency.exponentialRampToValueAtTime(800, t + 0.42); f.Q.value = 3;
+        gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.25, t + 0.04); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        o.connect(f).connect(gn).connect(sfx); o.start(t); o.stop(t + 0.5);
+      },
+      // a ceremonial salute: a bang, then a little whoosh of streamers
+      salute() {
+        if (!can()) return;
+        const t = now(), len = Math.floor(ctx.sampleRate * 0.35), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), gn = ctx.createGain();
+        src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 2200; gn.gain.value = 0.5;
+        src.connect(f).connect(gn).connect(sfx); src.start(t);
+        dum(t, 0.7);
+        bell(t + 0.2, 1568, 0.08); bell(t + 0.3, 2093, 0.06);
+      },
       openFanfare() { if (!can()) return; const d = pattern('D.T.D.T.DtDtDDTT', 200); [1047, 1319, 1568, 2093].forEach((f, i) => bell(now() + d + i * 0.11, f, 0.22)); },
       star() { if (can()) { bell(now(), 1568, 0.22); bell(now() + 0.12, 2093, 0.18); } },
       correct() { if (can()) [1047, 1319, 1568].forEach((f, i) => bell(now() + i * 0.1, f, 0.22)); },

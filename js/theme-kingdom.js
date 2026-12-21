@@ -1,6 +1,8 @@
 /* Appachchi's Box — the "Our Kingdom" theme for the kids' home scene: a grand parade. Appachchi, in a commander's
    uniform of our own design, stands behind the box; the three girls in little cadet uniforms stand with him; the
    palace with its balcony is on the left, and far away on a hill stands a giant target.
+   Ammi stands beside Appachchi; a cat sits in front of each girl (touch: meow); ceremonial guards raise their rifles
+   for a salute with streamers when touched; the elephant turns to face you and trumpets; the jets shower petals.
    The game: touch the target and the confetti cannon fires a confetti ball at it. A hit makes the parade cheer
    "ජයවේවා!"; a bullseye sets off fireworks and Appachchi sends the jets over, drawing rainbow smoke.
    Characters come from js/kingdom.js (tools/kingdom_app_chars.py).
@@ -38,14 +40,20 @@
       middle: `<path d="M0 760 L1000 760" stroke="#c94f4f" stroke-width="24" opacity=".55"/>` +
         `<g transform="translate(${CANNON.x} ${CANNON.y}) scale(${CANNON.k})" class="kg-cannon">${chibi('kg_cannon', 1)}</g>`,
       dad: 'kg_dad',
+      dress: `<g transform="translate(150 4) scale(.92)"><g class="kg-ammi">${chibi('kg_ammi', 1)}</g></g>`,   // Ammi stands beside Appachchi
       // the three girls in their cadet uniforms, by the box
       guards: [[1, 378, 560, 0.6], [2, 622, 560, 0.56], [3, 540, 650, 0.48]].map(([i, x, y, k], n) =>
-        `<g transform="translate(${x} ${y})">${actor('girl', front('kg_girl' + i, k), 'dancing' + (n % 2 ? ' d2' : '') + ' turner', `data-note="${i}"`)}</g>`).join(''),
+        `<g transform="translate(${x} ${y})">${actor('girl', front('kg_girl' + i, k), 'dancing' + (n % 2 ? ' d2' : '') + ' turner', `data-note="${i}"`)}</g>`).join('') +
+        // a cat sits in front of each girl
+        [[1, 402, 594], [2, 648, 594], [3, 566, 684]].map(([i, x, y]) =>
+          `<g transform="translate(${x} ${y})">${actor('cat', turn('kg_cat' + i, 'kg_cat' + i + '_cheer', 0.36), 'turner', `data-note="${i}"`)}</g>`).join('') +
+        // two ceremonial guards with parade rifles
+        [[748, 650], [858, 650]].map(([x, y]) => `<g transform="translate(${x} ${y})">${actor('guard', turn('kg_guard', 'kg_guard_fire', 0.46), 'turner')}</g>`).join(''),
       // the parade in the front row: drummers and the elephant; they cheer when the target is hit
       band: [
-        band('kg_drum1', 0.55, 0), null, band('kg_drum2', 0.55, 1, ' d2'),
-        actor('parade', chibi('kg_elephant', 0.5), 'serene', 'data-big="1" data-note="2"'),
-        band('kg_drum3', 0.52, 3), band('kg_drum4', 0.52, 4, ' d2')
+        actor('guard', turn('kg_guard', 'kg_guard_fire', 0.5), 'turner'), null, band('kg_drum1', 0.55, 1),
+        actor('elephant', turn('kg_elephant', 'kg_elephant_front', 0.5), 'serene turner', 'data-big="1"'),
+        band('kg_drum3', 0.52, 3, ' d2'), actor('guard', turn('kg_guard', 'kg_guard_fire', 0.5), 'turner')
       ],
       bandMirror: false,
       front: squad + '<g id="kgFx"></g>'
@@ -270,6 +278,17 @@
     react: {
       girl: (t, { S, play }) => { play(t, 'hop', 700); S && S.pluck(+t.dataset.note || 1); },
       parade: (t, { S, play }) => { play(t, 'hop', 700); S && S.dum(); },
+      // the elephant turns to face us and trumpets
+      elephant: (t, { S }) => { S && S.trumpet && S.trumpet(); },
+      cat: (t, { S, play }) => { play(t, 'hop', 700); S && S.meow && S.meow(); },
+      // the guards raise their rifles to the sky: a salute, with streamers and confetti
+      guard: (t, { svg, S }) => {
+        S && S.salute && S.salute();
+        const m = svg.getScreenCTM(), r = t.getBoundingClientRect();
+        if (!m || !r.width) return;
+        const p = new DOMPoint(r.left + r.width * 0.72, r.top + r.height * 0.06).matrixTransform(m.inverse());
+        burst(svg, p.x, p.y, 18, 60);
+      },
       jet: (t, { S, play }) => { play(t, 'hop', 700); S && S.whip && S.whip(); }
     },
     tap: {
@@ -288,7 +307,24 @@
       };
       if (tg) tg.addEventListener('click', onTap);
       live = svg;
-      return () => { timers.forEach(clearTimeout); timers = []; if (tg) tg.removeEventListener('click', onTap); live = null; flying = false; };
+      // the jets shower flower petals as they fly
+      const PET = ['#ec407a', '#ffffff', '#ffb300', '#e53935', '#f8bbd0'];
+      let pn = 0;
+      const petals = setInterval(() => {
+        if (document.hidden || !svg.isConnected) return;
+        const m = svg.getScreenCTM();
+        if (!m) return;
+        const inv = m.inverse();
+        svg.querySelectorAll('[data-act="jet"], .kg-squad.go > g').forEach(j => {
+          const r = j.getBoundingClientRect();
+          if (!r.width || r.right < 0) return;
+          const p = new DOMPoint(r.left + r.width * 0.5, r.top + r.height * 0.7).matrixTransform(inv);
+          if (p.x < -20 || p.x > 1020) return;
+          const c = PET[pn++ % PET.length], sway = (pn % 2 ? 1 : -1) * (20 + (pn % 5) * 8);
+          add(svg, p.x, p.y, `<g class="kg-petal" style="--sx:${sway}px;animation-duration:${(3 + (pn % 4) * 0.4).toFixed(1)}s"><path d="M-6 0 q6 -8 12 0 q-6 8 -12 0Z" fill="${c}" stroke="#ad1457" stroke-width=".8"/></g>`, '', 4800);
+        });
+      }, 450);
+      return () => { timers.forEach(clearTimeout); timers = []; clearInterval(petals); if (tg) tg.removeEventListener('click', onTap); live = null; flying = false; };
     }
   });
 })(window);
