@@ -12,9 +12,11 @@ Appachchi can change the kids' world (theme) any time from his page, separately 
 
 Opening the app again shows the same world without the surprise, until Appachchi changes it again.
 
-Themes today: **Perahera village** (the everyday one), **Snowy Christmas**, **Avurudu morning**, **Aussie summer Christmas**, **Desert winter camp**, **Starry magic maze**, **90s imagination** and **Fujairah hiking adventure**.
+Themes today: **Perahera village** (the everyday one), **Snowy Christmas**, **Avurudu morning**, **Aussie summer Christmas**, **Desert winter camp**, **Starry magic maze**, **90s imagination**, **Fujairah hiking adventure** and **Our Kingdom**.
 
 The Fujairah hiking adventure is a hike in the Hajar mountains with Amma and two aunties, past Wadi Wurayah's waterfall, Al Hayl Castle, Fujairah Fort and Al Aqah Island. Amma stands behind the box. Appachchi watches from a cloud in the sky (little wings, no halo: he is far away, not gone); touch one of the girls and he flies down to give her a hna, then floats back. Everyone on the trail dances. Characters: `tools/fujairah_app_chars.py` → `js/fujairah.js`.
+
+Our Kingdom is a grand parade: Appachchi in a commander's uniform of our own design, the girls in cadet uniforms, a palace, drummers and an elephant. Touch the target on the hill and the confetti cannon fires; a hit makes the parade cheer "ජයවේවා!", a bullseye sets off fireworks and the jets fly over with rainbow smoke (touching the palace sends them too). No real leader's look, no bombs, no enemies. Characters: `tools/kingdom_app_chars.py` → `js/kingdom.js`.
 
 The 90s imagination theme adds eight tappable activities (blanket fort, secret code, treasure hunt, paper plane, paper lantern, make-believe postcard, story chain and shop game). Each activity has its own original drawing and short browser-made tune. Tapping it opens what you need, three steps, the elder's part and what to show tomorrow; "Put in the box" adds it to the treasure box above. The theme also changes the box, icons, page colours and reward wording.
 

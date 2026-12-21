@@ -1,5 +1,5 @@
 /* Offline cache for the app files. Bump VERSION after changing any file, and VERSION in js/common.js to the same. */
-const VERSION = 'pettiya-v56';
+const VERSION = 'pettiya-v57';
 const MEDIA = 'pp-media';   // the kids' photos and drawings, kept so each one downloads only once
 const FILES = [
   './', 'index.html', 'appachchi.html', 'setup.html', 'manifest.json', 'js/setup.js', 'js/vendor/qrcode.js',
