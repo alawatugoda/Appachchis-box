@@ -758,3 +758,31 @@ body[data-theme="fujairah"] .gate-card .ayu { color: #00897b; }
 @keyframes fj-shock { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
 .scene.fujairah .fj-yaka { opacity: 0; transform: scale(.4); transition: opacity .15s, transform .25s cubic-bezier(.3,1.6,.5,1); }
 .scene.fujairah .fjdad.yaka .fj-yaka { opacity: 1; transform: scale(1); }
+
+/* Our Kingdom: a grand parade; touch the target and the confetti cannon fires; hits make the parade cheer */
+body[data-theme="kingdom"] { --gift: #1f3a6e; --gift-dark: #142a52; background-image: radial-gradient(circle at 20% 10%, rgba(100,181,246,.18), transparent 40%), radial-gradient(circle at 85% 70%, rgba(198,40,40,.12), transparent 45%); }
+body[data-theme="kingdom"] .band { background: repeating-linear-gradient(90deg, #1f3a6e 0 18px, #ffd54f 18px 30px, #c62828 30px 44px, #fffaf0 44px 54px); }
+body[data-theme="kingdom"] .letter { background: #fffaf0; border-color: #ffd54f; }
+body[data-theme="kingdom"] .panel.newbox { border-top-color: #ffd54f; background: linear-gradient(135deg, #1f3a6e, #142a52); }
+body[data-theme="kingdom"] .gate { background: rgba(31, 58, 110, .55); }
+body[data-theme="kingdom"] .gate-card { border-top-color: #c62828; background: linear-gradient(#fffaf0, #fff3d6); }
+body[data-theme="kingdom"] .gate-card .ayu { color: #1f3a6e; }
+.reveal-kingdom { background: radial-gradient(circle at 50% 40%, rgba(100,181,246,.95), rgba(31,58,110,.97)); }
+.scene.kingdom .dancing .arm { animation: fj-wave .55s ease-in-out infinite alternate; }
+.scene.kingdom .kg-drift { animation: fj-drift 28s ease-in-out infinite alternate; }
+.scene.kingdom .kg-drift.d2 { animation-duration: 22s; }
+.scene.kingdom .kg-flagwave { animation: kg-fw 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 100%; }
+@keyframes kg-fw { to { transform: skewY(-3deg); } }
+.scene.kingdom .kg-target { cursor: crosshair; }
+.scene.kingdom .kg-barrel.kick { animation: kg-kick .25s ease-out; }
+@keyframes kg-kick { 40% { transform: rotate(-6deg) translateX(-6px); } }
+.scene.kingdom .kg-jaya > .bobber { animation: kg-jaya .3s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kg-jaya { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-18px) rotate(3deg); } }
+.scene.kingdom .kg-squad { transform: translateX(-400px); visibility: hidden; pointer-events: none; }
+.scene.kingdom .kg-squad.go { visibility: visible; animation: kg-fly 3s cubic-bezier(.4,0,.6,1) forwards; }
+@keyframes kg-fly { from { transform: translateX(-400px); } to { transform: translateX(1500px); } }
+.scene.kingdom .dad.kg-point { animation: kg-jaya .3s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.scene.kingdom .kg-bit { animation: kg-bit 1.4s ease-out forwards; }
+@keyframes kg-bit { to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
+.scene.kingdom .kg-pop, .scene.kingdom .kg-bubble { transform-box: fill-box; transform-origin: 50% 100%; animation: fj-pop 1.4s ease-out forwards; }
+.scene.kingdom .kg-bubble { animation-duration: 2.2s; }
