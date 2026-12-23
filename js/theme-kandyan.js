@@ -15,15 +15,23 @@
   const MAROON = '#7f1d1d', GOLD = '#f2b705';
   const GUN = { x: 676, y: 616, k: 0.44 };                                      // the gunner, facing right
   const MUZZLE = [GUN.x + 206 * GUN.k, GUN.y - 124 * GUN.k];
+  const CANNONS = [{ x: 120, y: 206, rest: -150 }, { x: 880, y: 200, rest: -30 }];   // pivots on the hills; rest: where the barrel points (degrees)
 
   const flagOn = (name, x, y, k, pole = 120) => `<g transform="translate(${x} ${y})"><path d="M0 0 L0 ${-pole}" stroke="${INK}" stroke-width="6"/><path d="M0 0 L0 ${-pole}" stroke="#8b4a1c" stroke-width="3"/><circle cy="${-pole - 3}" r="4" fill="${GOLD}"/><g transform="translate(1 ${-pole + 60 * k}) scale(${k})"><g class="kd-wave">${chibi(name, 1)}</g></g></g>`;
 
   function build() {
-    let back = `<circle cx="820" cy="80" r="46" fill="#ffb74d" opacity=".9"/>`;
-    back += `<path d="M0 150 Q120 90 250 120 Q370 60 500 110 Q620 50 760 100 Q880 70 1000 96 L1000 240 L0 240Z" fill="#9cc49a"/>`;
-    back += `<path d="M0 190 Q160 130 320 170 Q460 120 620 160 Q780 120 1000 150 L1000 240 L0 240Z" fill="#7aae7c"/>`;
-    back += `<path d="M0 150 Q260 132 520 150 T1000 140" stroke="#fff" stroke-width="16" opacity=".35" fill="none" class="kd-mist"/>`;
-    back += flagOn('kd_flag_lion', 300, 118, .2, 44) + flagOn('kd_flag_weapons', 700, 108, .18, 40);
+    let back = `<circle cx="820" cy="62" r="40" fill="#ffb74d" opacity=".9"/>`;
+    // the sea on the horizon, where the British ships sail
+    back += `<rect y="96" width="1000" height="112" fill="#4fc3f7"/><path d="M0 96 L1000 96" stroke="#b3e5fc" stroke-width="3"/>`;
+    back += [130, 150, 168].map((y, i) => `<path d="M0 ${y} q25 -5 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="#e1f5fe" stroke-width="2" fill="none" opacity=".6" class="kd-waves${i % 2 ? ' d2' : ''}"/>`).join('');
+    back += '<g id="kdSea"></g>';
+    // no hills: the sea meets the sand in a beach, with a line of foam
+    back += `<path d="M0 200 Q60 192 120 200 T240 200 T360 200 T480 200 T600 200 T720 200 T840 200 T960 200 L1000 200 L1000 260 L0 260Z" fill="#f0dcb4"/>`;
+    back += `<path d="M0 200 Q60 192 120 200 T240 200 T360 200 T480 200 T600 200 T720 200 T840 200 T960 200 L1000 200" stroke="#fff" stroke-width="5" fill="none" opacity=".85"/>`;
+    back += `<path d="M0 232 Q250 222 500 232 T1000 230 L1000 260 L0 260Z" fill="#e6c79c"/>`;
+    // two Kandyan cannons on the near hills; touch the sea to aim and fire
+    back += CANNONS.map((c, i) => `<g transform="translate(${c.x} ${c.y})" class="kd-cannon"><g class="kd-barrel" id="kdBarrel${i}" style="transform:rotate(${c.rest}deg)"><rect x="-6" y="-9" width="62" height="18" rx="8" fill="#37474f" stroke="${INK}" stroke-width="2.5"/><rect x="50" y="-11" width="10" height="22" rx="3" fill="${GOLD}" stroke="${INK}" stroke-width="2"/></g><circle cx="-6" cy="10" r="13" fill="#8b4a1c" stroke="${INK}" stroke-width="2.5"/><circle cx="-6" cy="10" r="4" fill="${GOLD}"/><path d="M-22 22 L16 22" stroke="#6d3a1a" stroke-width="6" stroke-linecap="round"/></g>`).join('');
+    back += '<rect id="kdAim" x="0" y="0" width="1000" height="200" fill="transparent" style="cursor:crosshair"/>';
     const left = `<g transform="translate(150 470)">${chibi('kd_stockade', 1.1)}</g>` + flagOn('kd_flag_standard', 60, 360, .55) + flagOn('kd_flag_horse', 250, 350, .5);
     const right = `<g transform="translate(860 470)">${chibi('kd_stockade', 1.1)}</g>` + flagOn('kd_flag_senevirat', 760, 352, .5) + flagOn('kd_flag_elephant', 950, 360, .5);
     const ang = (i, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${actor('ang', `<g class="kd-ang" data-i="${i}"><g class="p0">${chibi(`kd_ang${i}_stance`, 1)}</g><g class="p1">${chibi(`kd_ang${i}_kick`, 1)}</g><g class="p2">${chibi(`kd_ang${i}_strike`, 1)}</g></g>`, '')}</g>`;
@@ -44,7 +52,7 @@
         actor('drum', chibi('geta', 0.55), 'dancing', 'data-drum="geta"'),
         actor('drum', chibi('thammettama', 0.55), 'dancing d2', 'data-drum="thammettama"'),
         actor('troop', turn('kd_spear', 'kd_spear_cheer', 0.55), 'turner'),
-        actor('elephant', chibi('aliya', 0.5), 'serene', 'data-big="1"'),
+        actor('elephant', turn('aliya', 'kd_elephant_front', 0.5), 'serene turner', 'data-big="1"'),
         actor('troop', turn('kd_sword', 'kd_sword_cheer', 0.55), 'turner'),
         actor('drum', chibi('horanewa', 0.55), 'dancing', 'data-drum="horanewa"')
       ],
@@ -61,7 +69,7 @@
         [actor('troop', chibi('s_thammettama', 0.5), 'walking'), 115],
         [actor('swordman', turn('s_kd_sword', 'kd_sword_up', 0.5), 'walking turner'), 115],
         [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 130],
-        [actor('elephant', chibi('s_aliya', 0.45), 'walking', 'data-big="1"'), 230]
+        [actor('elephant', turn('s_aliya', 'kd_elephant_front', 0.45), 'walking turner', 'data-big="1"'), 230]
       ],
       front: '<g id="kdFx"></g>'
     });
@@ -76,7 +84,7 @@
     angTimer = setInterval(() => {
       if (document.hidden || !svg.isConnected) return;
       n++;
-      svg.querySelectorAll('.kd-ang').forEach((el, i) => angPose(el, ['0', '0', '1', '0', '2', '0'][(n + i * 3) % 6]));
+      svg.querySelectorAll('.kd-ang').forEach((el, i) => { if (!el.dataset.hold) angPose(el, ['0', '0', '1', '0', '2', '0'][(n + i * 3) % 6]); });
     }, 520);
   }
 
@@ -86,7 +94,7 @@
      and every soldier on the field runs. Touch a musketeer in the marching troop: he fires too.
      If nobody touches them, the gunner fires at each one before he reaches the camp. */
   let reds = [], redTimer = null, redSvg = null;
-  const LANES = [612, 648, 684, 720];
+  const LANES = [560, 585, 610];   // right side: above the band's heads, so the whole soldier shows, legs and all
   function addFx(svg, x, y, html, cls, ms) {
     const layer = svg.querySelector('#kdFx');
     if (!layer) return null;
@@ -112,28 +120,48 @@
   function spawnSquad() {
     redTimer = null;
     const svg = redSvg;
-    if (!svg || !svg.isConnected || document.hidden || reds.length > 3) return scheduleRed(6000);
-    const n = 2 + Math.floor(Math.random() * 3);
-    const lanes = LANES.slice().sort(() => Math.random() - 0.5);
-    for (let i = 0; i < n; i++) setTimeout(() => spawnRed(svg, lanes[i % lanes.length]), i * 900);
+    if (!svg || !svg.isConnected || document.hidden || reds.length > 4) return scheduleRed(6000);
+    // most squads come from the right, towards the gunner; some from the left, where the angampora fighters wait
+    const side = Math.random() < 0.4 ? 'L' : 'R';
+    const n = side === 'L' ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 3);
+    const lanes = (side === 'L' ? [650, 712] : LANES).slice().sort(() => Math.random() - 0.5);
+    for (let i = 0; i < n; i++) setTimeout(() => spawnRed(svg, lanes[i % lanes.length], side), i * 900);
     scheduleRed();
   }
-  function spawnRed(svg, y) {
+  function spawnRed(svg, y, side) {
     if (!svg.isConnected) return;
     const layer = redLayer(svg);
-    const k = 0.44 + (y - 600) / 1000, x0 = 1070, x1 = 790 + Math.random() * 70, dur = 9000 + Math.random() * 3000;
+    const L = side === 'L';
+    const k = 0.44 + (y - 600) / 1000, dur = 9000 + Math.random() * 3000;
+    const x0 = L ? -80 : 1070, x1 = L ? (y < 680 ? 236 : 108) - 78 - Math.random() * 10 : 840 + Math.random() * 90;   // left: right up to an angampora fighter
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     el.setAttribute('class', 'kd-red');
     el.style.transform = `translate(${x0}px,${y}px)`;
-    el.innerHTML = actor('red', `<g class="r0">${chibi('kd_red', k)}</g><g class="r1" style="display:none">${chibi('kd_red_scared', k)}</g><g class="r2" style="display:none">${chibi('kd_red_run', k)}</g>`, 'walking');
-    // keep the soldiers in lane order, the nearer ones in front
+    const face = (inner, flip) => flip ? `<g transform="scale(-1 1)">${inner}</g>` : inner;
+    // the marching soldier faces left as drawn, the running one faces right: flip them for the left side
+    el.innerHTML = actor('red', `<g class="r0">${face(chibi('kd_red', k), L)}</g><g class="r1" style="display:none">${chibi('kd_red_scared', k)}</g><g class="r2" style="display:none">${face(chibi('kd_red_run', k), L)}</g>`, 'walking');
     const after = [...layer.children].find(c => +c.dataset.y > y);
     el.dataset.y = y;
     layer.insertBefore(el, after || null);
-    const r = { el, x0, x1, y, done: false };
+    const r = { el, x0, x1, y, side, done: false };
     reds.push(r);
     requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = `transform ${dur}ms linear`; el.style.transform = `translate(${x1}px,${y}px)`; }));
-    r.auto = setTimeout(() => fire(svg, null, r), dur - 400);
+    r.auto = setTimeout(() => (L ? strike(svg, null, r) : fire(svg, null, r)), dur - 300);
+  }
+  // an angampora fighter springs at a soldier from the left: a kick, a strike, and the soldier runs
+  function strike(svg, S, target) {
+    S = S || (g.Folk && Folk.Sound) || null;
+    const live = reds.filter(r => !r.done && r.side === 'L');
+    const r = target && !target.done ? target : live.sort((a, b) => b.x1 - a.x1)[0];
+    const fighters = [...svg.querySelectorAll('.kd-ang')];
+    const f = r ? fighters[r.y < 680 ? 0 : 1] || fighters[0] : fighters[0];
+    if (f) { f.dataset.hold = '1'; angPose(f, '1'); setTimeout(() => angPose(f, '2'), 380); setTimeout(() => { delete f.dataset.hold; angPose(f, '0'); }, 1100); }
+    try { S && S.dum(); setTimeout(() => S && S.dum(), 180); } catch (e) { /* ignore */ }
+    if (!r) return;
+    const now = getComputedStyle(r.el).transform, m = now && now !== 'none' ? new DOMMatrix(now) : null;
+    addFx(svg, (m ? m.e : r.x1) - 20, r.y - 120, '<path d="M0 -18 L6 -6 L20 -8 L10 2 L16 16 L2 8 L-10 18 L-6 4 L-20 -2 L-4 -6Z" fill="#ffeb3b" stroke="#f57f17" stroke-width="2"/>', 'kd-smoke', 700);   // a "pow!"
+    scare(svg, S, r, 120);
+    if (!reds.some(x => !x.done)) setTimeout(() => cheer(svg, S), 1500);
   }
   function gunFire(svg, S) {
     const gun = svg.querySelector('.kd-gun');
@@ -148,10 +176,10 @@
     const rx = m ? m.e : r.x1;
     r.el.style.transition = 'none'; r.el.style.transform = `translate(${rx}px,${r.y}px)`;
     const show = c => r.el.querySelectorAll('.r0, .r1, .r2').forEach(x => { x.style.display = x.classList.contains(c) ? '' : 'none'; });
-    setTimeout(() => { show('r1'); r.el.classList.add('kd-shock'); if (Math.random() < 0.6) words(svg, Math.min(rx - 10, 880), r.y - 160, t('kd.yikes')); }, (delay || 0) + 180);
+    setTimeout(() => { show('r1'); r.el.classList.add('kd-shock'); if (Math.random() < 0.6) words(svg, Math.max(140, Math.min(rx - 10, 880)), r.y - 160, t('kd.yikes')); }, (delay || 0) + 180);
     setTimeout(() => {
       r.el.classList.remove('kd-shock'); show('r2');
-      r.el.style.transition = 'transform 1500ms ease-in'; r.el.style.transform = `translate(${r.x0 + 80}px,${r.y}px)`;
+      r.el.style.transition = 'transform 1500ms ease-in'; r.el.style.transform = `translate(${r.side === 'L' ? r.x0 - 90 : r.x0 + 80}px,${r.y}px)`;
       setTimeout(() => { r.el.remove(); reds = reds.filter(x => x !== r); }, 1600);
     }, (delay || 0) + 1300);
   }
@@ -164,7 +192,7 @@
   function fire(svg, S, target) {
     S = S || (g.Folk && Folk.Sound) || null;
     gunFire(svg, S);
-    const live = reds.filter(r => !r.done);
+    const live = reds.filter(r => !r.done && r.side !== 'L');
     const r = target && !target.done ? target : live.sort((a, b) => a.x1 - b.x1)[0];
     if (!r) return;
     scare(svg, S, r);
@@ -175,10 +203,89 @@
     S = S || (g.Folk && Folk.Sound) || null;
     gunFire(svg, S);
     [[180, 880], [420, 860], [720, 880], [900, 860]].forEach(([x, y], i) => setTimeout(() => { smoke(svg, x, y - 150); try { S && S.salute && S.salute(); } catch (e) { /* ignore */ } }, 150 + i * 160));
+    reds.filter(r => !r.done && r.side === 'L').forEach(r => strike(svg, S, r));
     reds.filter(r => !r.done).forEach((r, i) => scare(svg, S, r, i * 160));
     setTimeout(() => cheer(svg, S), 1500);
   }
   const redOf = el => reds.find(r => r.el.contains(el));
+  /* ---------------- British ships on the sea, and the Kandyan cannons ----------------
+     A ship sails across the horizon every little while. Touch the sea or the sky to aim: the nearer cannon turns,
+     fires, and the ball flies to that spot. If it lands on a ship, the ship catches fire and sinks; if not, a splash.
+     It is aiming: the ships keep moving, so the kids have to aim a little ahead. */
+  let ships = [], shipTimer = null, balls = 0;
+  const SHIP_Y = 172, SHIP_K = 0.3;
+  function scheduleShip(ms) { clearTimeout(shipTimer); shipTimer = setTimeout(spawnShip, ms || 10000 + Math.random() * 9000); }
+  function spawnShip() {
+    shipTimer = null;
+    const svg = redSvg, sea = svg && svg.isConnected && svg.querySelector('#kdSea');
+    if (!sea || document.hidden || ships.length >= 2) return scheduleShip(6000);
+    const right = Math.random() < 0.5, x0 = right ? -120 : 1120, x1 = right ? 1120 : -120, dur = 24000 + Math.random() * 8000;
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    el.setAttribute('class', 'kd-ship');
+    el.style.transform = `translate(${x0}px,${SHIP_Y}px)`;
+    const look = n => `<g transform="scale(${right ? SHIP_K : -SHIP_K} ${SHIP_K})">${chibi(n, 1)}</g>`;
+    el.innerHTML = `<g class="kd-bob"><g class="kd-hull"><g class="s0">${look('kd_ship')}</g><g class="s1" style="display:none">${look('kd_ship_fire')}</g></g></g>`;
+    sea.append(el);
+    const sh = { el, x0, x1, dur, hit: false };
+    ships.push(sh);
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = `transform ${dur}ms linear`; el.style.transform = `translate(${x1}px,${SHIP_Y}px)`; }));
+    sh.gone = setTimeout(() => { el.remove(); ships = ships.filter(x => x !== sh); }, dur + 200);
+    scheduleShip();
+  }
+  function toScene(svg, cx, cy) {
+    const m = svg.getScreenCTM();
+    return m ? new DOMPoint(cx, cy).matrixTransform(m.inverse()) : null;
+  }
+  function aimAndFire(svg, S, x, y) {
+    if (balls >= 2) return;   // two balls in the air at most
+    S = S || (g.Folk && Folk.Sound) || null;
+    const i = x < 500 ? 0 : 1, c = CANNONS[i];
+    const ang = Math.atan2(y - c.y, x - c.x) * 180 / Math.PI;
+    const barrel = svg.querySelector('#kdBarrel' + i);
+    if (barrel) barrel.style.transform = `rotate(${ang.toFixed(1)}deg)`;
+    const mx = c.x + Math.cos(ang * Math.PI / 180) * 60, my = c.y + Math.sin(ang * Math.PI / 180) * 60;
+    setTimeout(() => {
+      try { S && S.salute && S.salute(); } catch (e) { /* ignore */ }
+      addFx(svg, mx, my, '<circle r="12" fill="#eceff1" opacity=".9"/><circle cx="10" cy="-6" r="8" fill="#eceff1" opacity=".8"/>', 'kd-smoke', 1400);
+      const ball = addFx(svg, mx, my, `<circle r="6" fill="#212121" stroke="#000" stroke-width="1.5"/>`);
+      balls++;
+      const t0 = performance.now(), dur = 520 + Math.hypot(x - mx, y - my) * 0.6, peak = Math.min(my, y) - 60;
+      (function step(now) {
+        if (!ball || !ball.isConnected) { balls--; return; }
+        const k = Math.min(1, (now - t0) / dur), u = 1 - k;
+        const bx = u * u * mx + 2 * u * k * ((mx + x) / 2) + k * k * x, by = u * u * my + 2 * u * k * peak + k * k * y;
+        ball.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${(1 - k * 0.5).toFixed(2)})`);
+        if (k < 1) return requestAnimationFrame(step);
+        ball.remove(); balls--; land(svg, S, x, y);
+      })(t0);
+    }, 160);
+  }
+  function land(svg, S, x, y) {
+    const m = svg.getScreenCTM();
+    const target = ships.find(sh => {
+      if (sh.hit || !m) return false;
+      const b = sh.el.querySelector('.kd-hull').getBoundingClientRect();
+      const p = new DOMPoint(b.left, b.top).matrixTransform(m.inverse()), q = new DOMPoint(b.right, b.bottom).matrixTransform(m.inverse());
+      return x > p.x - 8 && x < q.x + 8 && y > p.y - 8 && y < q.y + 12;
+    });
+    if (!target) {   // a miss: a splash on the sea, a puff in the sky
+      const inSea = y > 96 && y < 204;
+      addFx(svg, x, y, inSea ? '<path d="M-14 0 Q-10 -22 -4 -6 Q0 -30 4 -6 Q10 -22 14 0Z" fill="#e1f5fe" stroke="#81d4fa" stroke-width="2"/>' : '<circle r="10" fill="#eceff1" opacity=".8"/>', 'kd-smoke', 900);
+      try { S && S.tap(5); } catch (e) { /* ignore */ }
+      return;
+    }
+    // a hit: the ship stops, catches fire and sinks
+    target.hit = true; clearTimeout(target.gone);
+    const now = getComputedStyle(target.el).transform, mm = now && now !== 'none' ? new DOMMatrix(now) : null;
+    target.el.style.transition = 'none'; target.el.style.transform = `translate(${mm ? mm.e : x}px,${SHIP_Y}px)`;
+    target.el.querySelector('.s0').style.display = 'none'; target.el.querySelector('.s1').style.display = '';
+    addFx(svg, x, y, '<path d="M0 -22 L7 -7 L24 -9 L12 3 L19 20 L2 9 L-12 22 L-7 4 L-24 -2 L-5 -7Z" fill="#ffca28" stroke="#ef6c00" stroke-width="2"/>', 'kd-smoke', 800);
+    try { S && S.salute && S.salute(); S && S.crackle && setTimeout(() => S.crackle(), 300); } catch (e) { /* ignore */ }
+    setTimeout(() => target.el.querySelector('.kd-hull').classList.add('kd-sink'), 700);
+    setTimeout(() => { cheer(svg, S); }, 900);
+    setTimeout(() => { target.el.remove(); ships = ships.filter(sh => sh !== target); }, 3600);
+  }
+
   /* ---------------- music: the real-drum recording ---------------- */
   let buf = null, loading = null;
   function music(I, bus, t0) {
@@ -282,18 +389,25 @@
       swordman: (t, { S }) => { S && S.dum(); },
       troop: (t, { S, play }) => { play(t, 'hop', 700); S && S.dum(); },
       drum: (t, { S, play }) => { play(t, 'hop', 700); S && S.drum && S.drum(t.dataset.drum === 'horanewa' ? 'geta' : t.dataset.drum); },
-      elephant: (t, { S, play }) => { play(t, 'hop', 700); S && S.trumpet && S.trumpet(); },
+      elephant: (t, { S }) => { S && S.trumpet && S.trumpet(); },   // it turns to face you and trumpets
       // an angampora fighter: a kick when touched
-      ang: (t, { S }) => { const el = t.querySelector('.kd-ang'); if (el) { angPose(el, '1'); setTimeout(() => angPose(el, '2'), 500); } S && S.dum(); },
+      ang: (t, { svg, S }) => strike(svg, S),
       gunner: (t, { svg, S }) => fire(svg, S),
-      red: (t, { svg, S }) => fire(svg, S, redOf(t))
+      red: (t, { svg, S }) => { const r = redOf(t); if (r && r.side === 'L') strike(svg, S, r); else fire(svg, S, r); }
     },
     tap: {
       stockade: (t, { S, play }) => { play(t, 'hop', 700); S && S.dum(); }
     },
-    start(svg) {
-      redSvg = svg; reds = []; scheduleRed(6000); angLoop(svg);
-      return () => { clearTimeout(redTimer); clearInterval(angTimer); reds.forEach(r => clearTimeout(r.auto)); reds = []; redSvg = null; };
+    start(svg, c) {
+      redSvg = svg; reds = []; ships = []; balls = 0; scheduleRed(6000); scheduleShip(4000); angLoop(svg);
+      const aim = svg.querySelector('#kdAim');
+      const onAim = e => { e.stopPropagation(); const p = toScene(svg, e.clientX, e.clientY); if (p) aimAndFire(svg, c && c.S, p.x, p.y); };
+      if (aim) aim.addEventListener('click', onAim);
+      return () => {
+        clearTimeout(redTimer); clearTimeout(shipTimer); clearInterval(angTimer);
+        reds.forEach(r => clearTimeout(r.auto)); ships.forEach(sh => clearTimeout(sh.gone)); reds = []; ships = []; redSvg = null;
+        if (aim) aim.removeEventListener('click', onAim);
+      };
     }
   });
 })(window);
