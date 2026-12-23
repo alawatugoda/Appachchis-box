@@ -820,3 +820,5 @@ body[data-theme="kandyan"] .gate-card .ayu { color: #7f1d1d; }
 .scene.kandyan .kd-sink { animation: kd-sink 2.8s ease-in forwards; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes kd-sink { 0% { transform: none; opacity: 1; } 30% { transform: rotate(10deg); } 100% { transform: rotate(24deg) translateY(90px); opacity: 0; } }
 .scene.kandyan .kd-barrel { transition: transform .16s ease-out; }
+.scene.kandyan .kd-hist { animation: kd-hist 7s ease-out forwards; pointer-events: none; }
+@keyframes kd-hist { 0% { opacity: 0; transform: scale(.85); } 6% { opacity: 1; transform: none; } 88% { opacity: 1; } 100% { opacity: 0; } }
