@@ -15,7 +15,8 @@
     { id: 'magic', label: 'Starry magic maze', emoji: '✨', files: ['js/magic.js', 'js/theme-magic.js'], reward: ['magic star', 'magic stars'], greet: ['✨ Abracadabra!', 'en'] },
     { id: 'nineties', label: '90s imagination', emoji: '🧸', files: ['js/nineties.js', 'js/theme-nineties.js'], reward: ['lamp point', 'lamp points'], greet: ['Hello, imagination crew! ✨', 'en'] },
     { id: 'fujairah', label: 'Fujairah hiking adventure', emoji: '🥾', files: ['js/fujairah.js', 'js/theme-fujairah.js'], reward: ['summit flag', 'summit flags'], greet: ['🥾 Ahlan! Adventure time!', 'en'] },
-    { id: 'kingdom', label: 'Our Kingdom', emoji: '👑', files: ['js/kingdom.js', 'js/theme-kingdom.js'], reward: ['medal', 'medals'], greet: ['👑 Welcome to Our Kingdom!', 'en'] }
+    { id: 'kingdom', label: 'Our Kingdom', emoji: '👑', files: ['js/kingdom.js', 'js/theme-kingdom.js'], reward: ['medal', 'medals'], greet: ['👑 Welcome to Our Kingdom!', 'en'] },
+    { id: 'kandyan', label: 'The Kandyan troop', emoji: '⚔️', files: ['js/kandyan.js', 'js/theme-kandyan.js'], reward: ['shield', 'shields'], greet: ['⚔️ Ayubowan, brave troop!', 'en'] }
   ];
   g.THEMES = {
     DEFAULT: 'perahera',
