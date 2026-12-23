@@ -1,5 +1,5 @@
 /* Offline cache for the app files. Bump VERSION after changing any file, and VERSION in js/common.js to the same. */
-const VERSION = 'pettiya-v58';
+const VERSION = 'pettiya-v59';
 const MEDIA = 'pp-media';   // the kids' photos and drawings, kept so each one downloads only once
 const FILES = [
   './', 'index.html', 'appachchi.html', 'setup.html', 'manifest.json', 'js/setup.js', 'js/vendor/qrcode.js',
@@ -21,6 +21,11 @@ self.addEventListener('fetch', e => {
   // a new name), so once it is here we show it from the phone, even when the link's token is different.
   if (req.method === 'GET' && req.destination === 'image' && url.pathname.includes('/storage/v1/object/sign/')) {
     e.respondWith(mediaFirst(req, url));
+    return;
+  }
+  // a theme's music file: big and never changing, so it is kept with the media and downloads only once
+  if (req.method === 'GET' && url.origin === location.origin && url.pathname.endsWith('.mp3')) {
+    e.respondWith(caches.open(MEDIA).then(c => c.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }
   if (req.method !== 'GET' || url.origin !== location.origin) return;
