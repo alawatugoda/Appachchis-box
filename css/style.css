@@ -812,3 +812,11 @@ body[data-theme="kandyan"] .gate-card .ayu { color: #7f1d1d; }
 .scene.kandyan .kd-shock > .actor > .bobber, .scene.kandyan .kd-shock .bobber { animation: fj-shock .08s linear infinite alternate; }
 .scene.kandyan .kd-jaya > .bobber { animation: kg-jaya .3s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: 50% 100%; }
 .scene.kandyan .kd-bubble { transform-box: fill-box; transform-origin: 50% 100%; animation: fj-pop 2.1s ease-out forwards; }
+.scene.kandyan .kd-waves { animation: kd-waves 4s linear infinite; }
+.scene.kandyan .kd-waves.d2 { animation-duration: 6s; animation-direction: reverse; }
+@keyframes kd-waves { to { transform: translateX(-50px); } }
+.scene.kandyan .kd-bob { animation: kd-bob 2.4s ease-in-out infinite alternate; }
+@keyframes kd-bob { from { transform: rotate(-2deg); } to { transform: rotate(2deg) translateY(2px); } }
+.scene.kandyan .kd-sink { animation: kd-sink 2.8s ease-in forwards; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kd-sink { 0% { transform: none; opacity: 1; } 30% { transform: rotate(10deg); } 100% { transform: rotate(24deg) translateY(90px); opacity: 0; } }
+.scene.kandyan .kd-barrel { transition: transform .16s ease-out; }
