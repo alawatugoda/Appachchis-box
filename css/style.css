@@ -789,3 +789,26 @@ body[data-theme="kingdom"] .gate-card .ayu { color: #1f3a6e; }
 .scene.kingdom .kg-petal { animation: kg-petal 3.4s linear forwards; }
 @keyframes kg-petal { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 50% { transform: translate(var(--sx), 220px) rotate(200deg); } 100% { opacity: 0; transform: translate(0, 460px) rotate(420deg); } }
 .scene.kingdom .kg-ammi .arm { animation: fj-wave .55s ease-in-out infinite alternate; }
+
+/* The Kandyan troop: maroon and gold in the misty hills; angampora moves; the gunner scares the redcoats away */
+body[data-theme="kandyan"] { --gift: #7f1d1d; --gift-dark: #5a1414; background-image: radial-gradient(circle at 20% 10%, rgba(255,204,128,.22), transparent 40%), radial-gradient(circle at 85% 70%, rgba(122,174,124,.16), transparent 45%); }
+body[data-theme="kandyan"] .band { background: repeating-linear-gradient(90deg, #7f1d1d 0 18px, #f2b705 18px 30px, #fffaf0 30px 40px); }
+body[data-theme="kandyan"] .letter { background: #fffaf0; border-color: #f2b705; }
+body[data-theme="kandyan"] .panel.newbox { border-top-color: #f2b705; background: linear-gradient(135deg, #7f1d1d, #5a1414); }
+body[data-theme="kandyan"] .gate { background: rgba(127, 29, 29, .55); }
+body[data-theme="kandyan"] .gate-card { border-top-color: #f2b705; background: linear-gradient(#fffaf0, #fff3e0); }
+body[data-theme="kandyan"] .gate-card .ayu { color: #7f1d1d; }
+.reveal-kandyan { background: radial-gradient(circle at 50% 40%, rgba(255,204,128,.95), rgba(127,29,29,.97)); }
+.scene.kandyan .kd-wave { animation: kg-fw 1.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; }
+.scene.kandyan .kd-mist { animation: fj-drift 26s ease-in-out infinite alternate; }
+.scene.kandyan .kd-ang .p1, .scene.kandyan .kd-ang .p2 { display: none; }
+.scene.kandyan .kd-ang[data-p="1"] .p0, .scene.kandyan .kd-ang[data-p="2"] .p0 { display: none; }
+.scene.kandyan .kd-ang[data-p="1"] .p1, .scene.kandyan .kd-ang[data-p="2"] .p2 { display: inline; }
+.scene.kandyan .kd-gun .g1 { display: none; }
+.scene.kandyan .kd-gun.firing .g0 { display: none; }
+.scene.kandyan .kd-gun.firing .g1 { display: inline; }
+.scene.kandyan .kd-smoke { transform-box: fill-box; transform-origin: center; animation: kd-smoke 1.5s ease-out forwards; }
+@keyframes kd-smoke { from { opacity: 1; transform: scale(.5); } to { opacity: 0; transform: scale(1.8) translate(20px, -20px); } }
+.scene.kandyan .kd-shock > .actor > .bobber, .scene.kandyan .kd-shock .bobber { animation: fj-shock .08s linear infinite alternate; }
+.scene.kandyan .kd-jaya > .bobber { animation: kg-jaya .3s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.scene.kandyan .kd-bubble { transform-box: fill-box; transform-origin: 50% 100%; animation: fj-pop 2.1s ease-out forwards; }
