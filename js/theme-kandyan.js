@@ -45,7 +45,7 @@
         ang(1, 236, 650, .5) + ang(2, 108, 712, .46) +
         `<g transform="translate(${GUN.x} ${GUN.y}) scale(${GUN.k})">${actor('gunner', `<g class="kd-gun"><g class="g0">${chibi('kd_gunner', 1)}</g><g class="g1">${chibi('kd_gunner_fire', 1)}</g></g>`, '')}</g>`,
       dad: 'appachchi',
-      dress: chibi('kd_hat', 1),   // Appachchi in a Kandyan chief's hat
+      dress: chibi('kd_hat', 1) + chibi('kd_dadsword', 1),   // Appachchi in a Kandyan chief's hat, a kastane sword in his raised hand
       guards: [[1, 380, 560, 1.05], [2, 620, 560, 0.98], [3, 520, 640, 0.86]].map(([i, x, y, k], n) =>
         `<g transform="translate(${x} ${y}) scale(${k})">${actor('girl', girl(i), 'dancing turner' + (n % 2 ? ' d2' : ''), `data-note="${i}"`)}</g>`).join(''),
       band: [
@@ -63,10 +63,10 @@
         [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 115],
         [actor('swordman', turn('s_kd_sword', 'kd_sword_up', 0.5), 'walking turner'), 115],
         [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 115],
-        [actor('troop', chibi('s_geta', 0.5), 'walking'), 115],
+        [actor('drummer', turn('s_geta', 'geta', 0.5), 'walking turner', 'data-drum="geta"'), 115],
         [actor('swordman', turn('s_kd_sword', 'kd_sword_up', 0.5), 'walking turner'), 115],
         [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 115],
-        [actor('troop', chibi('s_thammettama', 0.5), 'walking'), 115],
+        [actor('drummer', turn('s_thammettama', 'thammettama', 0.5), 'walking turner', 'data-drum="thammettama"'), 115],
         [actor('swordman', turn('s_kd_sword', 'kd_sword_up', 0.5), 'walking turner'), 115],
         [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 130],
         [actor('elephant', turn('s_aliya', 'kd_elephant_front', 0.45), 'walking turner', 'data-big="1"'), 230]
@@ -208,6 +208,35 @@
     setTimeout(() => cheer(svg, S), 1500);
   }
   const redOf = el => reds.find(r => r.el.contains(el));
+  /* ---------------- "Did you know?": a little Kandyan history, in English, when the box is touched ----------------
+     The box still opens as usual when there is a new one; the card shows over the scene for a few seconds. */
+  const HISTORY = [
+    ['The Kandyan Kingdom', 'In the hills of Sri Lanka, the Kingdom of Kandy stayed free for more than 300 years.'],
+    ['1803: Kandy stands firm', 'A British army marched into Kandy. The Kandyan forces fought back from the hills, and the British had to leave.'],
+    ['Gannoruwa, 1638', 'At Gannoruwa, near Kandy, King Rajasinghe II and his army won a great battle against the Portuguese.'],
+    ['Angampora', 'Angampora is Sri Lanka\'s own old fighting art, with kicks, strikes and holds, trained for hundreds of years.'],
+    ['The Lion Flag', 'The golden lion holding a sword was the flag of the last kings of Kandy. It is on our flag today.'],
+    ['Hills and forests', 'Kandyan soldiers knew every hill, path and forest. They used them to keep their kingdom safe.']
+  ];
+  let histN = 0, histAt = 0;
+  function history(svg) {
+    const now = Date.now();
+    if (now - histAt < 1200) return;
+    histAt = now;
+    const old = svg.querySelector('#kdFx .kd-hist'); if (old) old.parentNode.remove();
+    const [title, text] = HISTORY[histN++ % HISTORY.length];
+    const gr = addFx(svg, 500, 120, `<rect x="-300" y="-66" width="600" height="132" rx="22" fill="#fff8e1" stroke="${MAROON}" stroke-width="5"/><rect x="-290" y="-56" width="580" height="112" rx="16" fill="none" stroke="${GOLD}" stroke-width="2.5"/><text class="h1" y="-24" text-anchor="middle" font-family="inherit" font-weight="900" font-size="26" fill="${MAROON}"></text><text class="h2" text-anchor="middle" font-family="inherit" font-weight="700" font-size="19" fill="${INK}"></text>`, 'kd-hist', 7000);
+    if (!gr) return;
+    gr.querySelector('.h1').textContent = 'Did you know? ' + title;
+    // wrap the sentence into lines of about 52 letters; the words go in as text
+    const lines = [], words = text.split(' ');
+    let line = '';
+    words.forEach(w => { if ((line + ' ' + w).trim().length > 52) { lines.push(line.trim()); line = w; } else line += ' ' + w; });
+    lines.push(line.trim());
+    const t2 = gr.querySelector('.h2');
+    lines.slice(0, 3).forEach((l, i) => { const ts = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); ts.setAttribute('x', '0'); ts.setAttribute('y', String(8 + i * 24)); ts.textContent = l; t2.append(ts); });
+  }
+
   /* ---------------- British ships on the sea, and the Kandyan cannons ----------------
      A ship sails across the horizon every little while. Touch the sea or the sky to aim: the nearer cannon turns,
      fires, and the ball flies to that spot. If it lands on a ship, the ship catches fire and sinks; if not, a splash.
@@ -388,6 +417,7 @@
       },
       swordman: (t, { S }) => { S && S.dum(); },
       troop: (t, { S, play }) => { play(t, 'hop', 700); S && S.dum(); },
+      drummer: (t, { S }) => { try { S && S.drum && S.drum(t.dataset.drum); } catch (e) { /* ignore */ } },   // turns to face you and drums
       drum: (t, { S, play }) => { play(t, 'hop', 700); S && S.drum && S.drum(t.dataset.drum === 'horanewa' ? 'geta' : t.dataset.drum); },
       elephant: (t, { S }) => { S && S.trumpet && S.trumpet(); },   // it turns to face you and trumpets
       // an angampora fighter: a kick when touched
@@ -403,10 +433,14 @@
       const aim = svg.querySelector('#kdAim');
       const onAim = e => { e.stopPropagation(); const p = toScene(svg, e.clientX, e.clientY); if (p) aimAndFire(svg, c && c.S, p.x, p.y); };
       if (aim) aim.addEventListener('click', onAim);
+      const box = svg.querySelector('.sbox');
+      const onHist = () => history(svg);
+      if (box) { box.addEventListener('click', onHist); box.addEventListener('pointerenter', onHist); }
       return () => {
         clearTimeout(redTimer); clearTimeout(shipTimer); clearInterval(angTimer);
         reds.forEach(r => clearTimeout(r.auto)); ships.forEach(sh => clearTimeout(sh.gone)); reds = []; ships = []; redSvg = null;
         if (aim) aim.removeEventListener('click', onAim);
+        if (box) { box.removeEventListener('click', onHist); box.removeEventListener('pointerenter', onHist); }
       };
     }
   });
