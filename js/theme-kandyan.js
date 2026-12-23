@@ -44,8 +44,8 @@
       middle: `<path d="M0 700 Q500 660 1000 700" stroke="#d3ad78" stroke-width="50" fill="none"/>` +
         ang(1, 236, 650, .5) + ang(2, 108, 712, .46) +
         `<g transform="translate(${GUN.x} ${GUN.y}) scale(${GUN.k})">${actor('gunner', `<g class="kd-gun"><g class="g0">${chibi('kd_gunner', 1)}</g><g class="g1">${chibi('kd_gunner_fire', 1)}</g></g>`, '')}</g>`,
-      dad: 'appachchi',
-      dress: chibi('kd_hat', 1) + chibi('kd_dadsword', 1),   // Appachchi in a Kandyan chief's hat, a kastane sword in his raised hand
+      dad: 'kd_appachchi',   // Appachchi holding a kastane sword in his raised hand (it moves with his arm)
+      dress: chibi('kd_hat', 1),   // Appachchi in a Kandyan chief's hat, a kastane sword in his raised hand
       guards: [[1, 380, 560, 1.05], [2, 620, 560, 0.98], [3, 520, 640, 0.86]].map(([i, x, y, k], n) =>
         `<g transform="translate(${x} ${y}) scale(${k})">${actor('girl', girl(i), 'dancing turner' + (n % 2 ? ' d2' : ''), `data-note="${i}"`)}</g>`).join(''),
       band: [
@@ -223,18 +223,9 @@
     const now = Date.now();
     if (now - histAt < 1200) return;
     histAt = now;
-    const old = svg.querySelector('#kdFx .kd-hist'); if (old) old.parentNode.remove();
     const [title, text] = HISTORY[histN++ % HISTORY.length];
-    const gr = addFx(svg, 500, 120, `<rect x="-300" y="-66" width="600" height="132" rx="22" fill="#fff8e1" stroke="${MAROON}" stroke-width="5"/><rect x="-290" y="-56" width="580" height="112" rx="16" fill="none" stroke="${GOLD}" stroke-width="2.5"/><text class="h1" y="-24" text-anchor="middle" font-family="inherit" font-weight="900" font-size="26" fill="${MAROON}"></text><text class="h2" text-anchor="middle" font-family="inherit" font-weight="700" font-size="19" fill="${INK}"></text>`, 'kd-hist', 7000);
-    if (!gr) return;
-    gr.querySelector('.h1').textContent = 'Did you know? ' + title;
-    // wrap the sentence into lines of about 52 letters; the words go in as text
-    const lines = [], words = text.split(' ');
-    let line = '';
-    words.forEach(w => { if ((line + ' ' + w).trim().length > 52) { lines.push(line.trim()); line = w; } else line += ' ' + w; });
-    lines.push(line.trim());
-    const t2 = gr.querySelector('.h2');
-    lines.slice(0, 3).forEach((l, i) => { const ts = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); ts.setAttribute('x', '0'); ts.setAttribute('y', String(8 + i * 24)); ts.textContent = l; t2.append(ts); });
+    // a strip at the bottom of the screen, so the sea and the ships stay in view
+    if (g.PP && PP.toast) PP.toast('Did you know? ' + title + ': ' + text, 'pettiya', 8000);
   }
 
   /* ---------------- British ships on the sea, and the Kandyan cannons ----------------
