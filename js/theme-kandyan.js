@@ -1,9 +1,10 @@
 /* Appachchi's Box — the "Kandyan troop" theme for the kids' home scene: the three girls lead a Kandyan troop under the
    old Kandyan flags in the misty hill country; Appachchi wears a Kandyan chief's hat behind the box; two angampora
    fighters show their moves; the drummers, spearmen and the elephant stand in front; the troop marches along the
-   bottom. Now and then British soldiers of 1815 march in from the right: touch one (or the gunner) and the Kandyan
-   gunner fires his kodithuwakku: a bang and a puff of smoke, the soldier's hat flies off and he runs away scared.
-   If nobody touches him, the gunner fires before he reaches the camp. Nobody is hurt.
+   bottom with muskets and swords. Squads of British soldiers of 1815 march in from the right: touch one and the
+   gunner fires his kodithuwakku; touch a girl and she draws her sword and the whole troop fires; touch a marching
+   musketeer and he fires. A bang and a puff of smoke, the soldier's hat flies off and he runs away scared.
+   If nobody touches them, the gunner fires before they reach the camp. Nobody is hurt.
    Music: "Yuda Bera", Kandyan war drums from real recorded drums (audio/yuda-bera.mp3; the recordings are from the
    CC0 Versilian Community Sample Library), built on the Goda Saramba drum syllables.
    Characters come from js/kandyan.js (tools/kandyan_app_chars.py). */
@@ -12,7 +13,7 @@
   if (!g.Scene) return;
   const { INK, actor, chibi, faceLeft, turn, pacer, layout, rain, revealTitle } = Scene.kit;
   const MAROON = '#7f1d1d', GOLD = '#f2b705';
-  const GUN = { x: 664, y: 652, k: 0.46 };                                      // the gunner, facing right
+  const GUN = { x: 676, y: 616, k: 0.44 };                                      // the gunner, facing right
   const MUZZLE = [GUN.x + 206 * GUN.k, GUN.y - 124 * GUN.k];
 
   const flagOn = (name, x, y, k, pole = 120) => `<g transform="translate(${x} ${y})"><path d="M0 0 L0 ${-pole}" stroke="${INK}" stroke-width="6"/><path d="M0 0 L0 ${-pole}" stroke="#8b4a1c" stroke-width="3"/><circle cy="${-pole - 3}" r="4" fill="${GOLD}"/><g transform="translate(1 ${-pole + 60 * k}) scale(${k})"><g class="kd-wave">${chibi(name, 1)}</g></g></g>`;
@@ -34,12 +35,11 @@
       right, rightAct: 'stockade', rightCls: 'kd-right',
       middle: `<path d="M0 700 Q500 660 1000 700" stroke="#d3ad78" stroke-width="50" fill="none"/>` +
         ang(1, 236, 650, .5) + ang(2, 108, 712, .46) +
-        `<g transform="translate(${GUN.x} ${GUN.y}) scale(${GUN.k})">${actor('gunner', `<g class="kd-gun"><g class="g0">${chibi('kd_gunner', 1)}</g><g class="g1">${chibi('kd_gunner_fire', 1)}</g></g>`, '')}</g>` +
-        '<g id="kdRed"></g>',
+        `<g transform="translate(${GUN.x} ${GUN.y}) scale(${GUN.k})">${actor('gunner', `<g class="kd-gun"><g class="g0">${chibi('kd_gunner', 1)}</g><g class="g1">${chibi('kd_gunner_fire', 1)}</g></g>`, '')}</g>`,
       dad: 'appachchi',
       dress: chibi('kd_hat', 1),   // Appachchi in a Kandyan chief's hat
       guards: [[1, 380, 560, 1.05], [2, 620, 560, 0.98], [3, 520, 640, 0.86]].map(([i, x, y, k], n) =>
-        `<g transform="translate(${x} ${y}) scale(${k})">${actor('girl', girl(i), 'turner' + (n % 2 ? ' d2' : ''), `data-note="${i}"`)}</g>`).join(''),
+        `<g transform="translate(${x} ${y}) scale(${k})">${actor('girl', girl(i), 'dancing turner' + (n % 2 ? ' d2' : ''), `data-note="${i}"`)}</g>`).join(''),
       band: [
         actor('drum', chibi('geta', 0.55), 'dancing', 'data-drum="geta"'),
         actor('drum', chibi('thammettama', 0.55), 'dancing d2', 'data-drum="thammettama"'),
@@ -51,9 +51,16 @@
       bandMirror: false,
       // the troop marches past along the bottom
       bottomLane: [
-        [actor('troop', chibi('s_flag', 0.5), 'walking'), 120], [actor('troop', chibi('s_geta', 0.5), 'walking'), 120],
-        [actor('troop', chibi('s_soldier', 0.5), 'walking'), 120], [actor('troop', chibi('s_soldier', 0.5), 'walking'), 120],
-        [actor('troop', chibi('s_thammettama', 0.5), 'walking'), 120], [actor('troop', chibi('s_horanewa', 0.5), 'walking'), 140],
+        [actor('troop', chibi('s_flag', 0.5), 'walking'), 115],
+        [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 115],
+        [actor('swordman', turn('s_kd_sword', 'kd_sword_up', 0.5), 'walking turner'), 115],
+        [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 115],
+        [actor('troop', chibi('s_geta', 0.5), 'walking'), 115],
+        [actor('swordman', turn('s_kd_sword', 'kd_sword_up', 0.5), 'walking turner'), 115],
+        [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 115],
+        [actor('troop', chibi('s_thammettama', 0.5), 'walking'), 115],
+        [actor('swordman', turn('s_kd_sword', 'kd_sword_up', 0.5), 'walking turner'), 115],
+        [actor('musket', turn('s_kd_musket', 'kd_musket_fire', 0.5), 'walking turner'), 130],
         [actor('elephant', chibi('s_aliya', 0.45), 'walking', 'data-big="1"'), 230]
       ],
       front: '<g id="kdFx"></g>'
@@ -73,9 +80,13 @@
     }, 520);
   }
 
-  /* ---------------- the British soldiers, and the gunner ---------------- */
-  let red = null, redTimer = null, redSvg = null, fx = [];
-  const MARCH = 10000;
+  /* ---------------- the British soldiers, and the troop that scares them off ----------------
+     A squad of 2 to 4 soldiers marches in from the right every little while, on a layer above everything.
+     Touch a soldier: the gunner fires at him. Touch one of the girls: she draws her sword and the whole troop fires,
+     and every soldier on the field runs. Touch a musketeer in the marching troop: he fires too.
+     If nobody touches them, the gunner fires at each one before he reaches the camp. */
+  let reds = [], redTimer = null, redSvg = null;
+  const LANES = [612, 648, 684, 720];
   function addFx(svg, x, y, html, cls, ms) {
     const layer = svg.querySelector('#kdFx');
     if (!layer) return null;
@@ -91,48 +102,83 @@
     const gr = addFx(svg, x, y, `<rect x="${-w / 2}" y="-38" width="${w}" height="34" rx="17" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M-6 -5 L2 9 L8 -5Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M-7 -6 L10 -6" stroke="#fff" stroke-width="4"/><text y="-15" text-anchor="middle" font-family="inherit" font-weight="800" font-size="17" fill="${INK}"></text>`, 'kd-bubble', 2200);
     if (gr) gr.querySelector('text').textContent = text;
   }
-  function scheduleRed(ms) { clearTimeout(redTimer); redTimer = setTimeout(spawnRed, ms || 18000 + Math.random() * 20000); }
-  function spawnRed() {
+  const smoke = (svg, x, y) => addFx(svg, x, y, '<circle r="16" fill="#eceff1" opacity=".9"/><circle cx="18" cy="-9" r="11" fill="#eceff1" opacity=".8"/><circle cx="12" cy="10" r="9" fill="#eceff1" opacity=".7"/>', 'kd-smoke', 1600);
+  function redLayer(svg) {   // the soldiers' own layer, the last thing in the scene, so nothing hides their legs
+    let layer = svg.querySelector('#kdRed');
+    if (!layer) { layer = document.createElementNS('http://www.w3.org/2000/svg', 'g'); layer.id = 'kdRed'; svg.append(layer); }
+    return layer;
+  }
+  function scheduleRed(ms) { clearTimeout(redTimer); redTimer = setTimeout(spawnSquad, ms || 9000 + Math.random() * 9000); }
+  function spawnSquad() {
     redTimer = null;
-    const svg = redSvg, layer = svg && svg.isConnected && svg.querySelector('#kdRed');
-    if (!layer || red || document.hidden) return scheduleRed(8000);
-    const k = 0.48, y = 650, x0 = 1070, x1 = 818;
+    const svg = redSvg;
+    if (!svg || !svg.isConnected || document.hidden || reds.length > 3) return scheduleRed(6000);
+    const n = 2 + Math.floor(Math.random() * 3);
+    const lanes = LANES.slice().sort(() => Math.random() - 0.5);
+    for (let i = 0; i < n; i++) setTimeout(() => spawnRed(svg, lanes[i % lanes.length]), i * 900);
+    scheduleRed();
+  }
+  function spawnRed(svg, y) {
+    if (!svg.isConnected) return;
+    const layer = redLayer(svg);
+    const k = 0.44 + (y - 600) / 1000, x0 = 1070, x1 = 790 + Math.random() * 70, dur = 9000 + Math.random() * 3000;
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     el.setAttribute('class', 'kd-red');
     el.style.transform = `translate(${x0}px,${y}px)`;
     el.innerHTML = actor('red', `<g class="r0">${chibi('kd_red', k)}</g><g class="r1" style="display:none">${chibi('kd_red_scared', k)}</g><g class="r2" style="display:none">${chibi('kd_red_run', k)}</g>`, 'walking');
-    layer.append(el);
-    red = { el, x0, x1, y, done: false };
-    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = `transform ${MARCH}ms linear`; el.style.transform = `translate(${x1}px,${y}px)`; }));
-    red.auto = setTimeout(() => fire(svg, null), MARCH - 500);
+    // keep the soldiers in lane order, the nearer ones in front
+    const after = [...layer.children].find(c => +c.dataset.y > y);
+    el.dataset.y = y;
+    layer.insertBefore(el, after || null);
+    const r = { el, x0, x1, y, done: false };
+    reds.push(r);
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = `transform ${dur}ms linear`; el.style.transform = `translate(${x1}px,${y}px)`; }));
+    r.auto = setTimeout(() => fire(svg, null, r), dur - 400);
   }
-  function fire(svg, S) {
-    S = S || (g.Folk && Folk.Sound) || null;
+  function gunFire(svg, S) {
     const gun = svg.querySelector('.kd-gun');
-    if (gun) { gun.classList.add('firing'); setTimeout(() => gun.classList.remove('firing'), 700); }
+    if (gun) { gun.classList.remove('firing'); void gun.getBBox(); gun.classList.add('firing'); setTimeout(() => gun.classList.remove('firing'), 700); }
     try { S && S.salute && S.salute(); } catch (e) { /* ignore */ }
-    addFx(svg, MUZZLE[0] + 30, MUZZLE[1], '<circle r="18" fill="#eceff1" opacity=".9"/><circle cx="22" cy="-10" r="13" fill="#eceff1" opacity=".8"/><circle cx="16" cy="12" r="11" fill="#eceff1" opacity=".7"/>', 'kd-smoke', 1600);
-    const r = red;
+    smoke(svg, MUZZLE[0] + 30, MUZZLE[1]);
+  }
+  function scare(svg, S, r, delay) {
     if (!r || r.done) return;
     r.done = true; clearTimeout(r.auto);
     const now = getComputedStyle(r.el).transform, m = now && now !== 'none' ? new DOMMatrix(now) : null;
     const rx = m ? m.e : r.x1;
     r.el.style.transition = 'none'; r.el.style.transform = `translate(${rx}px,${r.y}px)`;
     const show = c => r.el.querySelectorAll('.r0, .r1, .r2').forEach(x => { x.style.display = x.classList.contains(c) ? '' : 'none'; });
-    setTimeout(() => {   // the bang reaches him: hat off, hands up
-      show('r1'); r.el.classList.add('kd-shock');
-      words(svg, Math.min(rx - 10, 860), r.y - 170, t('kd.yikes'));
-    }, 180);
-    setTimeout(() => {   // and he runs back the way he came
+    setTimeout(() => { show('r1'); r.el.classList.add('kd-shock'); if (Math.random() < 0.6) words(svg, Math.min(rx - 10, 880), r.y - 160, t('kd.yikes')); }, (delay || 0) + 180);
+    setTimeout(() => {
       r.el.classList.remove('kd-shock'); show('r2');
-      r.el.style.transition = 'transform 1500ms ease-in'; r.el.style.transform = `translate(${r.x0 + 60}px,${r.y}px)`;
-      svg.querySelectorAll('[data-act="girl"], [data-act="troop"]').forEach(a => { a.classList.remove('kd-jaya'); void a.getBBox(); a.classList.add('kd-jaya'); });
-      words(svg, 500, 520, t('kg.jaya'));
-      try { S && S.drum && S.drum('thammettama'); } catch (e) { /* ignore */ }
-      setTimeout(() => { r.el.remove(); if (red === r) red = null; scheduleRed(); }, 1600);
-    }, 1400);
+      r.el.style.transition = 'transform 1500ms ease-in'; r.el.style.transform = `translate(${r.x0 + 80}px,${r.y}px)`;
+      setTimeout(() => { r.el.remove(); reds = reds.filter(x => x !== r); }, 1600);
+    }, (delay || 0) + 1300);
   }
-
+  function cheer(svg, S) {
+    svg.querySelectorAll('[data-act="girl"], [data-act="troop"]').forEach(a => { a.classList.remove('kd-jaya'); void a.getBBox(); a.classList.add('kd-jaya'); });
+    words(svg, 500, 520, t('kg.jaya'));
+    try { S && S.drum && S.drum('thammettama'); } catch (e) { /* ignore */ }
+  }
+  // the gunner fires at one soldier (the one touched, or the nearest to the camp)
+  function fire(svg, S, target) {
+    S = S || (g.Folk && Folk.Sound) || null;
+    gunFire(svg, S);
+    const live = reds.filter(r => !r.done);
+    const r = target && !target.done ? target : live.sort((a, b) => a.x1 - b.x1)[0];
+    if (!r) return;
+    scare(svg, S, r);
+    if (!reds.some(x => !x.done)) setTimeout(() => cheer(svg, S), 1400);
+  }
+  // a girl draws her sword: the whole troop fires, every soldier runs
+  function volley(svg, S) {
+    S = S || (g.Folk && Folk.Sound) || null;
+    gunFire(svg, S);
+    [[180, 880], [420, 860], [720, 880], [900, 860]].forEach(([x, y], i) => setTimeout(() => { smoke(svg, x, y - 150); try { S && S.salute && S.salute(); } catch (e) { /* ignore */ } }, 150 + i * 160));
+    reds.filter(r => !r.done).forEach((r, i) => scare(svg, S, r, i * 160));
+    setTimeout(() => cheer(svg, S), 1500);
+  }
+  const redOf = el => reds.find(r => r.el.contains(el));
   /* ---------------- music: the real-drum recording ---------------- */
   let buf = null, loading = null;
   function music(I, bus, t0) {
@@ -224,21 +270,30 @@
       return 3800;
     },
     react: {
-      girl: (t, { S, play }) => { play(t, 'hop', 700); S && S.pluck(+t.dataset.note || 1); },
+      // a girl draws her sword and leads the troop: everyone fires, every soldier runs
+      girl: (t, { svg, S, play }) => { play(t, 'hop', 700); S && S.pluck(+t.dataset.note || 1); volley(svg, S); },
+      musket: (t, { svg, S }) => {
+        const m = svg.getScreenCTM(), b = t.getBoundingClientRect();
+        if (m && b.width) { const p = new DOMPoint(b.left + b.width * .75, b.top + b.height * .1).matrixTransform(m.inverse()); smoke(svg, p.x, p.y); }
+        try { S && S.salute && S.salute(); } catch (e) { /* ignore */ }
+        const r = reds.filter(x => !x.done).sort((a, b2) => a.x1 - b2.x1)[0];
+        if (r) scare(svg, S, r);
+      },
+      swordman: (t, { S }) => { S && S.dum(); },
       troop: (t, { S, play }) => { play(t, 'hop', 700); S && S.dum(); },
       drum: (t, { S, play }) => { play(t, 'hop', 700); S && S.drum && S.drum(t.dataset.drum === 'horanewa' ? 'geta' : t.dataset.drum); },
       elephant: (t, { S, play }) => { play(t, 'hop', 700); S && S.trumpet && S.trumpet(); },
       // an angampora fighter: a kick when touched
       ang: (t, { S }) => { const el = t.querySelector('.kd-ang'); if (el) { angPose(el, '1'); setTimeout(() => angPose(el, '2'), 500); } S && S.dum(); },
       gunner: (t, { svg, S }) => fire(svg, S),
-      red: (t, { svg, S }) => fire(svg, S)
+      red: (t, { svg, S }) => fire(svg, S, redOf(t))
     },
     tap: {
       stockade: (t, { S, play }) => { play(t, 'hop', 700); S && S.dum(); }
     },
     start(svg) {
-      redSvg = svg; red = null; scheduleRed(10000); angLoop(svg);
-      return () => { clearTimeout(redTimer); clearInterval(angTimer); if (red) clearTimeout(red.auto); red = null; redSvg = null; };
+      redSvg = svg; reds = []; scheduleRed(6000); angLoop(svg);
+      return () => { clearTimeout(redTimer); clearInterval(angTimer); reds.forEach(r => clearTimeout(r.auto)); reds = []; redSvg = null; };
     }
   });
 })(window);
