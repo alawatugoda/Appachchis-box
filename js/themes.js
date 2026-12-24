@@ -13,7 +13,7 @@
     { id: 'aussie', label: 'Aussie summer Christmas', emoji: '🏖️', files: ['js/aussie.js', 'js/theme-aussie.js'], reward: ['starfish', 'starfish'], greet: ["G'day! Merry Christmas! ☀️", 'en'] },
     { id: 'desert', label: 'Desert winter camp', emoji: '🏕️', files: ['js/desert.js', 'js/theme-desert.js'], reward: ['lantern', 'lanterns'], greet: ['Marhaba! 🏕️', 'en'] },
     { id: 'magic', label: 'Starry magic maze', emoji: '✨', files: ['js/magic.js', 'js/theme-magic.js'], reward: ['magic star', 'magic stars'], greet: ['✨ Abracadabra!', 'en'] },
-    { id: 'nineties', label: '90s imagination', emoji: '🧸', files: ['js/nineties.js', 'js/theme-nineties.js'], reward: ['lamp point', 'lamp points'], greet: ['Hello, imagination crew! ✨', 'en'] }
+    { id: 'nineties', label: '90s imagination', emoji: '🧸', preview: 'images/nineties/faraway-tree.png', files: ['js/nineties.js', 'js/theme-nineties.js'], reward: ['lamp point', 'lamp points'], greet: ['Hello, imagination crew! ✨', 'en'] }
   ];
   g.THEMES = {
     DEFAULT: 'perahera',

@@ -1,10 +1,13 @@
 /* Offline cache for the app files. Bump VERSION after changing any file, and VERSION in js/common.js to the same. */
-const VERSION = 'pettiya-v50';
+const VERSION = 'pettiya-v51';
 const MEDIA = 'pp-media';   // the kids' photos and drawings, kept so each one downloads only once
 const FILES = [
   './', 'index.html', 'appachchi.html', 'setup.html', 'manifest.json', 'js/setup.js', 'js/vendor/qrcode.js',
   'css/style.css', 'js/common.js', 'js/cards.js', 'js/kids.js', 'js/appachchi.js', 'js/folk.js', 'js/config.js', 'js/cloud.js', 'js/i18n.js', 'js/lang/en.js', 'js/lang/si.js', 'js/themes.js',
-  'js/avatars.js', 'js/chibi.js', 'js/scene.js', 'js/stroll.js',
+  'js/avatars.js', 'js/chibi.js', 'js/scene.js', 'js/stroll.js', 'js/nineties.js', 'js/theme-nineties.js',
+  'images/nineties/school-adventurer.png', 'images/nineties/boy-and-dog.png', 'images/nineties/island-castle.png',
+  'images/nineties/cliff-castle.png', 'images/nineties/island-adventure-map.png', 'images/nineties/faraway-tree.png',
+  'images/nineties/midnight-feast.png', 'images/nineties/island-adventure.png',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 self.addEventListener('install', e => {

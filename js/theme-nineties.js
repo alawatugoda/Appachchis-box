@@ -68,6 +68,17 @@
   const LOC = g.PP_LANG && g.I18N && g.PP_LANG[I18N.lang] && g.PP_LANG[I18N.lang].nineties;
   if (LOC) Object.keys(LOC).forEach(k => { if (ACTIVITIES[k]) Object.assign(ACTIVITIES[k], LOC[k]); });
 
+  const ARTWORK = {
+    fort: { src: 'images/nineties/faraway-tree.png', alt: 'A magical tree full of tiny rooms and adventure' },
+    decoder: { src: 'images/nineties/midnight-feast.png', alt: 'Children sharing a midnight feast' },
+    treasure: { src: 'images/nineties/island-adventure-map.png', alt: 'A colourful island adventure map' },
+    plane: { src: 'images/nineties/island-adventure.png', alt: 'A seaside island adventure map' },
+    lantern: { src: 'images/nineties/cliff-castle.png', alt: 'A castle standing on a rocky island' },
+    postcard: { src: 'images/nineties/island-castle.png', alt: 'A small castle beside the sea' },
+    story: { src: 'images/nineties/school-adventurer.png', alt: 'A cheerful young adventurer with a book' },
+    shop: { src: 'images/nineties/boy-and-dog.png', alt: 'A young explorer with his happy dog' }
+  };
+
   const TUNES = {
     fort: [261.63, 329.63, 392, 329.63],
     decoder: [523.25, 440, 392, 440],
@@ -249,9 +260,23 @@
     const treasureTitle = element('strong', '', t('n.treasure'));
     const treasureCount = element('span', 'nineties-treasure-count');
     const openTreasure = element('button', 'nineties-treasure-open', t('open'));
+    const galleryToggle = element('button', 'nineties-gallery-toggle', t('n.gallery'));
     const treasureList = element('div', 'nineties-treasure-list');
     treasureList.hidden = true;
-    treasure.append(treasureTitle, treasureCount, openTreasure, treasureList);
+    treasure.append(treasureTitle, treasureCount, openTreasure, galleryToggle, treasureList);
+
+    const gallery = element('section', 'nineties-gallery');
+    gallery.hidden = true;
+    gallery.setAttribute('role', 'dialog');
+    gallery.setAttribute('aria-modal', 'false');
+    gallery.setAttribute('aria-labelledby', 'nineties-gallery-title');
+    const galleryTitle = element('h2', '', t('n.gallery'));
+    galleryTitle.id = 'nineties-gallery-title';
+    const closeGallery = element('button', 'nineties-gallery-close', '×');
+    closeGallery.type = 'button';
+    closeGallery.setAttribute('aria-label', t('n.close.aria'));
+    const galleryGrid = element('div', 'nineties-gallery-grid');
+    gallery.append(closeGallery, galleryTitle, galleryGrid);
 
     const detail = element('section', 'nineties-detail');
     detail.hidden = true;
@@ -264,8 +289,10 @@
     const detailTitle = element('h2', '', '');
     detailTitle.id = 'nineties-detail-title';
     const detailBody = element('div', 'nineties-detail-body');
+    const detailArt = element('img', 'nineties-detail-art');
+    detailArt.loading = 'lazy';
     detail.append(closeDetail, detailTitle, detailBody);
-    container.append(treasure, detail);
+    container.append(treasure, gallery, detail);
 
     function renderTreasure() {
       const n = selected.length;
@@ -279,11 +306,41 @@
       treasureList.hidden = !treasureList.hidden;
       openTreasure.textContent = treasureList.hidden ? t('open') : t('close');
     });
+    galleryToggle.addEventListener('click', () => {
+      gallery.hidden = !gallery.hidden;
+      galleryToggle.setAttribute('aria-expanded', gallery.hidden ? 'false' : 'true');
+      if (!gallery.hidden) galleryGrid.querySelector('button')?.focus();
+    });
+    galleryToggle.setAttribute('aria-expanded', 'false');
+    closeGallery.addEventListener('click', () => {
+      gallery.hidden = true;
+      galleryToggle.setAttribute('aria-expanded', 'false');
+      galleryToggle.focus();
+    });
     closeDetail.addEventListener('click', () => { detail.hidden = true; });
+
+    Object.keys(ACTIVITIES).forEach(kind => {
+      const art = ARTWORK[kind];
+      const card = element('button', 'nineties-gallery-card');
+      card.type = 'button';
+      card.setAttribute('aria-label', ACTIVITIES[kind].title);
+      const img = element('img');
+      img.src = art.src;
+      img.alt = art.alt;
+      img.loading = 'lazy';
+      card.append(img, element('span', '', ACTIVITIES[kind].title));
+      card.addEventListener('click', () => {
+        gallery.hidden = true;
+        galleryToggle.setAttribute('aria-expanded', 'false');
+        show(kind);
+      });
+      galleryGrid.append(card);
+    });
 
     function show(kind) {
       const activity = ACTIVITIES[kind];
       if (!activity) return;
+      const art = ARTWORK[kind];
       detailTitle.textContent = activity.title;
       const sections = [
         [t('n.need'), element('p', '', activity.need)],
@@ -296,6 +353,9 @@
         [t('n.tomorrow'), element('p', '', activity.tomorrow)]
       ];
       detailBody.replaceChildren();
+      detailArt.src = art.src;
+      detailArt.alt = art.alt;
+      detailBody.append(detailArt);
       sections.forEach(([label, content]) => {
         const section = element('section', 'nineties-detail-section');
         section.append(element('h3', '', label), content);

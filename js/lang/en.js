@@ -301,6 +301,7 @@ window.PP_LANG.en = {
   "mg.star": "⭐ A hidden star! ({n} of 3)",
   "n.close.aria": "Close activity details",
   "n.elder": "Elder's part",
+  "n.gallery": "Adventure gallery",
   "n.need": "What you need",
   "n.none": "No activities yet",
   "n.put": "Put in the box",

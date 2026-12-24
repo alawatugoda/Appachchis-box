@@ -214,7 +214,9 @@
       } catch (e) {
         toast(/theme/.test(e.message || '') ? t('a.world.sql') : (e.message || t('a.savefail')));
       }
-    } }, th.emoji + ' ' + THEMES.label(th.id))));
+    } }, th.preview
+      ? [el('img', { class: 'theme-preview', src: th.preview, alt: '', 'aria-hidden': 'true' }), el('span', { class: 'theme-choice-text' }, th.emoji + ' ' + THEMES.label(th.id))]
+      : th.emoji + ' ' + THEMES.label(th.id))));
     paint();
     themePanel.paint = paint;
     return el('div', { class: 'panel' }, el('h2', {}, '🌍 ' + t('a.world')),
