@@ -191,7 +191,7 @@
   }
 
   /* The version of the files this page is running. Keep it the same as VERSION in sw.js. */
-  const VERSION = 'pettiya-v65';
+  const VERSION = 'pettiya-v66';
 
   /* Staying up to date.
      An iPad keeps a Safari tab alive for days, so a page opened before an update would keep running the old code.

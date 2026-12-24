@@ -512,28 +512,42 @@
       timer.textContent = t('k.rec.got');
       onReady(true);
     }
+    function dropStream() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
     function stopAll() {
       clearInterval(tick);
-      if (rec && rec.state !== 'inactive') rec.stop();
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      stream = null;
+      // stop the recorder first; the microphone is let go in onstop, after the last piece of sound has arrived
+      // (on the iPad, letting go of the mic straight away could leave the recording empty)
+      if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) { dropStream(); } }
+      else dropStream();
     }
+    // the iPad records audio/mp4; Chrome and Android record webm
+    const TYPES = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
 
     btn.onclick = async () => {
       if (rec && rec.state === 'recording') { stopAll(); return; }
-      if (!navigator.mediaDevices || !window.MediaRecorder) { S.duckWhileAway(); fallback.click(); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { S.duckWhileAway(); fallback.click(); return; }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch (e) { toast(t('k.rec.allow')); return; }
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (e) {
+        toast(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? t('k.rec.allow') : t('k.rec.fail'));
+        return;
+      }
       chunks = [];
-      rec = new MediaRecorder(stream);
+      const type = TYPES.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+      try { rec = new MediaRecorder(stream, type ? { mimeType: type } : {}); }
+      catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { dropStream(); toast(t('k.rec.fail')); return; } }
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onerror = () => { stopAll(); toast(t('k.rec.fail')); };
       rec.onstop = () => {
+        dropStream();
         S.duck(false);
         btn.classList.remove('on'); btn.textContent = '🎙️';
-        if (chunks.length) { blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); showAudio(); }
+        if (chunks.length) { blob = new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] }); showAudio(); }
+        else { timer.textContent = t('k.rec.tap'); toast(t('k.rec.none')); }
       };
-      rec.start(); S.duck(true);
+      // a piece of sound every second, so nothing is lost if the iPad stops the recording on its own
+      try { rec.start(1000); } catch (e) { dropStream(); toast(t('k.rec.fail')); return; }
+      S.duck(true);
       btn.classList.add('on'); btn.textContent = '⏹️';
       t0 = Date.now(); audio.hidden = true; onReady(false);
       tick = setInterval(() => {
