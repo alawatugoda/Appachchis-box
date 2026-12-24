@@ -723,3 +723,117 @@ details.feedbox[open] .tally { display: none; }
 .sentbox li { padding: 8px 0; border-bottom: 1px solid #f1e6d3; }
 .sentbox .sentwho { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
 .sentbox .sentstat { font-weight: 400; color: var(--muted, #7a5a48); white-space: nowrap; }
+
+/* Fujairah hiking adventure: mountain rust, wadi turquoise, trail green. Everyone dances; Appachchi flies down for a hna */
+body[data-theme="fujairah"] { --gift: #5d7d5a; --gift-dark: #3e5a3c; background-image: radial-gradient(circle at 20% 10%, rgba(143,211,251,.18), transparent 40%), radial-gradient(circle at 85% 70%, rgba(196,122,70,.16), transparent 45%); }
+body[data-theme="fujairah"] .band { background: repeating-linear-gradient(90deg, #c47a46 0 18px, #f2d29b 18px 30px, #4dd0e1 30px 44px, #5d7d5a 44px 58px); }
+body[data-theme="fujairah"] .letter { background: #fffaf0; border-color: #e0a46e; }
+body[data-theme="fujairah"] .panel.newbox { border-top-color: #4dd0e1; background: linear-gradient(135deg, #c47a46, #9a5a30); }
+body[data-theme="fujairah"] .gate { background: rgba(154, 90, 48, .55); }
+body[data-theme="fujairah"] .gate-card { border-top-color: #00897b; background: linear-gradient(#fffaf0, #fde8c8); }
+body[data-theme="fujairah"] .gate-card .ayu { color: #00897b; }
+.reveal-fujairah { background: radial-gradient(circle at 50% 40%, rgba(143,211,251,.95), rgba(196,122,70,.96)); }
+.scene.fujairah .dancing .arm { animation: fj-wave .55s ease-in-out infinite alternate; }
+.scene.fujairah .dancing .armR { animation-delay: -.27s; }
+@keyframes fj-wave { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+.scene.fujairah .dad > .chibi { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene.fujairah .dad { animation: fj-sway 1.1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.scene.fujairah .dad .arm { animation: fj-wave .55s ease-in-out infinite alternate; }
+@keyframes fj-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(-4px); } }
+.scene.fujairah .fj-drift { animation: fj-drift 30s ease-in-out infinite alternate; }
+.scene.fujairah .fj-drift.d2 { animation-duration: 24s; }
+@keyframes fj-drift { to { translate: 60px 0; } }
+.scene.fujairah .fj-sail { animation: fj-sail 14s ease-in-out infinite alternate; }
+@keyframes fj-sail { to { translate: -40px 0; } }
+.scene.fujairah .fj-falls .fall { animation: fj-fall .6s linear infinite; }
+@keyframes fj-fall { to { stroke-dashoffset: -26; } }
+.scene.fujairah .fj-label { pointer-events: none; }
+.scene.fujairah .fjdad { transition: transform 1.1s cubic-bezier(.45,.05,.3,1.1); pointer-events: none; }
+.scene.fujairah .fjfloat { animation: fj-float 3s ease-in-out infinite; }
+@keyframes fj-float { 50% { transform: translateY(-14px); } }
+.scene.fujairah .fjdad .wing { animation: fj-flap 1.2s ease-in-out infinite alternate; }
+.scene.fujairah .fjdad .wr { animation-name: fj-flapR; }
+.scene.fujairah .fjdad.flying .wing { animation-duration: .16s; }
+@keyframes fj-flap { from { transform: rotate(8deg); } to { transform: rotate(-14deg); } }
+@keyframes fj-flapR { from { transform: rotate(-8deg); } to { transform: rotate(14deg); } }
+.scene.fujairah .fjlean { transition: transform .35s ease; }
+.scene.fujairah .fj-giggle > .bobber { animation: fj-giggle .25s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes fj-giggle { from { transform: rotate(-6deg) scale(1.04); } to { transform: rotate(6deg) scale(1.04); } }
+.scene.fujairah .fj-heart { animation: fj-rise 1.6s ease-out both; }
+@keyframes fj-rise { from { opacity: 1; transform: translateY(0) scale(.6); } to { opacity: 0; transform: translateY(-110px) scale(1.2); } }
+.scene.fujairah .fj-bubble { transform-box: fill-box; transform-origin: 50% 100%; animation: fj-pop 2s ease-out forwards; }
+@keyframes fj-pop { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; transform: scale(1.08); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+/* Fujairah: sneaky robbers and Appachchi's little lightning zap (comic: hair on end, then they run away) */
+.scene.fujairah .fj-sneak { animation: fj-tiptoe .5s ease-in-out infinite alternate; }
+@keyframes fj-tiptoe { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+.scene.fujairah .fj-bolt { animation: fj-bolt .7s steps(1) forwards; }
+@keyframes fj-bolt { 0% { opacity: 1; } 15% { opacity: .2; } 30% { opacity: 1; } 45% { opacity: .3; } 60% { opacity: 1; } 100% { opacity: 0; } }
+.scene.fujairah.fj-flash { filter: brightness(1.35) saturate(1.2); transition: filter .1s; }
+.scene.fujairah .fj-shock > .actor > .bobber { animation: fj-shock .08s linear infinite alternate; }
+@keyframes fj-shock { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+.scene.fujairah .fj-yaka { opacity: 0; transform: scale(.4); transition: opacity .15s, transform .25s cubic-bezier(.3,1.6,.5,1); }
+.scene.fujairah .fjdad.yaka .fj-yaka { opacity: 1; transform: scale(1); }
+
+/* Our Kingdom: a grand parade; touch the target and the confetti cannon fires; hits make the parade cheer */
+body[data-theme="kingdom"] { --gift: #1f3a6e; --gift-dark: #142a52; background-image: radial-gradient(circle at 20% 10%, rgba(100,181,246,.18), transparent 40%), radial-gradient(circle at 85% 70%, rgba(198,40,40,.12), transparent 45%); }
+body[data-theme="kingdom"] .band { background: repeating-linear-gradient(90deg, #1f3a6e 0 18px, #ffd54f 18px 30px, #c62828 30px 44px, #fffaf0 44px 54px); }
+body[data-theme="kingdom"] .letter { background: #fffaf0; border-color: #ffd54f; }
+body[data-theme="kingdom"] .panel.newbox { border-top-color: #ffd54f; background: linear-gradient(135deg, #1f3a6e, #142a52); }
+body[data-theme="kingdom"] .gate { background: rgba(31, 58, 110, .55); }
+body[data-theme="kingdom"] .gate-card { border-top-color: #c62828; background: linear-gradient(#fffaf0, #fff3d6); }
+body[data-theme="kingdom"] .gate-card .ayu { color: #1f3a6e; }
+.reveal-kingdom { background: radial-gradient(circle at 50% 40%, rgba(100,181,246,.95), rgba(31,58,110,.97)); }
+.scene.kingdom .dancing .arm { animation: fj-wave .55s ease-in-out infinite alternate; }
+.scene.kingdom .kg-drift { animation: fj-drift 28s ease-in-out infinite alternate; }
+.scene.kingdom .kg-drift.d2 { animation-duration: 22s; }
+.scene.kingdom .kg-flagwave { animation: kg-fw 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 100%; }
+@keyframes kg-fw { to { transform: skewY(-3deg); } }
+.scene.kingdom .kg-target { cursor: crosshair; }
+.scene.kingdom .kg-barrel.kick { animation: kg-kick .25s ease-out; }
+@keyframes kg-kick { 40% { transform: rotate(-6deg) translateX(-6px); } }
+.scene.kingdom .kg-jaya > .bobber { animation: kg-jaya .3s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kg-jaya { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-18px) rotate(3deg); } }
+.scene.kingdom .kg-squad { transform: translateX(-400px); visibility: hidden; pointer-events: none; }
+.scene.kingdom .kg-squad.go { visibility: visible; animation: kg-fly 3s cubic-bezier(.4,0,.6,1) forwards; }
+@keyframes kg-fly { from { transform: translateX(-400px); } to { transform: translateX(1500px); } }
+.scene.kingdom .dad.kg-point { animation: kg-jaya .3s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.scene.kingdom .kg-bit { animation: kg-bit 1.4s ease-out forwards; }
+@keyframes kg-bit { to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
+.scene.kingdom .kg-pop, .scene.kingdom .kg-bubble { transform-box: fill-box; transform-origin: 50% 100%; animation: fj-pop 1.4s ease-out forwards; }
+.scene.kingdom .kg-bubble { animation-duration: 2.2s; }
+.scene.kingdom .kg-petal { animation: kg-petal 3.4s linear forwards; }
+@keyframes kg-petal { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 50% { transform: translate(var(--sx), 220px) rotate(200deg); } 100% { opacity: 0; transform: translate(0, 460px) rotate(420deg); } }
+.scene.kingdom .kg-ammi .arm { animation: fj-wave .55s ease-in-out infinite alternate; }
+
+/* The Kandyan troop: maroon and gold in the misty hills; angampora moves; the gunner scares the redcoats away */
+body[data-theme="kandyan"] { --gift: #7f1d1d; --gift-dark: #5a1414; background-image: radial-gradient(circle at 20% 10%, rgba(255,204,128,.22), transparent 40%), radial-gradient(circle at 85% 70%, rgba(122,174,124,.16), transparent 45%); }
+body[data-theme="kandyan"] .band { background: repeating-linear-gradient(90deg, #7f1d1d 0 18px, #f2b705 18px 30px, #fffaf0 30px 40px); }
+body[data-theme="kandyan"] .letter { background: #fffaf0; border-color: #f2b705; }
+body[data-theme="kandyan"] .panel.newbox { border-top-color: #f2b705; background: linear-gradient(135deg, #7f1d1d, #5a1414); }
+body[data-theme="kandyan"] .gate { background: rgba(127, 29, 29, .55); }
+body[data-theme="kandyan"] .gate-card { border-top-color: #f2b705; background: linear-gradient(#fffaf0, #fff3e0); }
+body[data-theme="kandyan"] .gate-card .ayu { color: #7f1d1d; }
+.reveal-kandyan { background: radial-gradient(circle at 50% 40%, rgba(255,204,128,.95), rgba(127,29,29,.97)); }
+.scene.kandyan .kd-wave { animation: kg-fw 1.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; }
+.scene.kandyan .kd-mist { animation: fj-drift 26s ease-in-out infinite alternate; }
+.scene.kandyan .kd-ang .p1, .scene.kandyan .kd-ang .p2 { display: none; }
+.scene.kandyan .kd-ang[data-p="1"] .p0, .scene.kandyan .kd-ang[data-p="2"] .p0 { display: none; }
+.scene.kandyan .kd-ang[data-p="1"] .p1, .scene.kandyan .kd-ang[data-p="2"] .p2 { display: inline; }
+.scene.kandyan .kd-gun .g1 { display: none; }
+.scene.kandyan .kd-gun.firing .g0 { display: none; }
+.scene.kandyan .kd-gun.firing .g1 { display: inline; }
+.scene.kandyan .kd-smoke { transform-box: fill-box; transform-origin: center; animation: kd-smoke 1.5s ease-out forwards; }
+@keyframes kd-smoke { from { opacity: 1; transform: scale(.5); } to { opacity: 0; transform: scale(1.8) translate(20px, -20px); } }
+.scene.kandyan .kd-shock > .actor > .bobber, .scene.kandyan .kd-shock .bobber { animation: fj-shock .08s linear infinite alternate; }
+.scene.kandyan .kd-jaya > .bobber { animation: kg-jaya .3s ease-in-out 6 alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.scene.kandyan .kd-bubble { transform-box: fill-box; transform-origin: 50% 100%; animation: fj-pop 2.1s ease-out forwards; }
+.scene.kandyan .kd-waves { animation: kd-waves 4s linear infinite; }
+.scene.kandyan .kd-waves.d2 { animation-duration: 6s; animation-direction: reverse; }
+@keyframes kd-waves { to { transform: translateX(-50px); } }
+.scene.kandyan .kd-bob { animation: kd-bob 2.4s ease-in-out infinite alternate; }
+@keyframes kd-bob { from { transform: rotate(-2deg); } to { transform: rotate(2deg) translateY(2px); } }
+.scene.kandyan .kd-sink { animation: kd-sink 2.8s ease-in forwards; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes kd-sink { 0% { transform: none; opacity: 1; } 30% { transform: rotate(10deg); } 100% { transform: rotate(24deg) translateY(90px); opacity: 0; } }
+.scene.kandyan .kd-barrel { transition: transform .16s ease-out; }
+.scene.kandyan .kd-hist { animation: kd-hist 7s ease-out forwards; pointer-events: none; }
+@keyframes kd-hist { 0% { opacity: 0; transform: scale(.85); } 6% { opacity: 1; transform: none; } 88% { opacity: 1; } 100% { opacity: 0; } }

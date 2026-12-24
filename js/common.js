@@ -174,14 +174,14 @@
 
   let toastTimer;
   // toast(text) or toast(text, iconName) — the icon is one of our own drawings from folk.js
-  function toast(msg, iconName) {
+  function toast(msg, iconName, ms) {   // ms: how long it stays (default 2.6 s)
     const t = document.getElementById('toast');
     if (!t) return;
     if (iconName && window.Folk && Folk.icon) t.replaceChildren(Folk.icon(iconName), ' ', msg);
     else t.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+    toastTimer = setTimeout(() => { t.hidden = true; }, ms || 2600);
   }
 
   function shuffle(a) {
@@ -191,7 +191,7 @@
   }
 
   /* The version of the files this page is running. Keep it the same as VERSION in sw.js. */
-  const VERSION = 'pettiya-v51';
+  const VERSION = 'pettiya-v65';
 
   /* Staying up to date.
      An iPad keeps a Safari tab alive for days, so a page opened before an update would keep running the old code.
